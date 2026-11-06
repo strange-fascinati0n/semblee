@@ -217,7 +217,7 @@ async function main() {
     const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000);
 
     await db.insert(s.statusReport).values(
-      studentIds.flatMap((userId, i) => {
+      studentIds.flatMap((userId, i): (typeof s.statusReport.$inferInsert)[] => {
         if (i === 1 || i === 2 || i === 21) return []; // Unknown turns Overdue; 8 min have passed
         if (i === 4) {
           return [
