@@ -39,9 +39,7 @@ export type Actor = {
 };
 
 export type Scope =
-  | { kind: 'own'; userId: string }
-  | { kind: 'class'; classId: string }
-  | { kind: 'all' };
+  { kind: 'own'; userId: string } | { kind: 'class'; classId: string } | { kind: 'all' };
 
 export type PermissionContext = {
   /** Whether an alert is active now; contact and location views depend on it. */

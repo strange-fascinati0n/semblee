@@ -41,7 +41,12 @@ describe('can', () => {
   });
 
   it('lets everyone read the plan, hotlines and summary', () => {
-    for (const action of ['plan.view', 'hotline.view', 'summary.view', 'summary.names'] as Action[]) {
+    for (const action of [
+      'plan.view',
+      'hotline.view',
+      'summary.view',
+      'summary.names',
+    ] as Action[]) {
       for (const user of [student, teacher, admin]) expect(can(user, action)).toBe(true);
     }
   });
@@ -90,7 +95,9 @@ describe('can', () => {
     const scope = { kind: 'class', classId: 'c1' } as const;
     expect(can(teacher, 'location.view', scope)).toBe(false);
     expect(can(teacher, 'location.view', scope, { alertActive: true })).toBe(true);
-    expect(can(teacher, 'location.view', { kind: 'class', classId: 'c2' }, { alertActive: true })).toBe(false);
+    expect(
+      can(teacher, 'location.view', { kind: 'class', classId: 'c2' }, { alertActive: true }),
+    ).toBe(false);
     expect(can(admin, 'location.view', scope, { alertActive: true })).toBe(true);
     expect(can(student, 'location.view', scope, { alertActive: true })).toBe(false);
   });

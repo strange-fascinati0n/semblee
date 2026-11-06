@@ -13,10 +13,7 @@ export const GET = route(async (request) => {
   const rows = await db
     .select({ row: user, grade: schoolClass.grade, section: schoolClass.section })
     .from(user)
-    .leftJoin(
-      schoolClass,
-      and(eq(schoolClass.adviserId, user.id), isNull(schoolClass.archivedAt)),
-    )
+    .leftJoin(schoolClass, and(eq(schoolClass.adviserId, user.id), isNull(schoolClass.archivedAt)))
     .where(eq(user.role, 'teacher'))
     .orderBy(user.displayName);
   const teachers: TeacherItem[] = rows.map(({ row, grade, section }) => ({

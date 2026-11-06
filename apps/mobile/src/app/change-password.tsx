@@ -53,7 +53,9 @@ export default function ChangePassword() {
           />
         </View>
       ))}
-      {mismatch ? <Text className="font-semibold text-destructive">Passwords don’t match.</Text> : null}
+      {mismatch ? (
+        <Text className="font-semibold text-destructive">Passwords don’t match.</Text>
+      ) : null}
       {change.isError ? (
         <Text className="font-semibold text-destructive">{errorMessage(change.error)}</Text>
       ) : null}

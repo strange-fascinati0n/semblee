@@ -53,18 +53,16 @@ export async function sendPush(request: PushRequest): Promise<number> {
     .returning({ id: pushDelivery.id, deviceId: pushDelivery.deviceId });
   const deliveryByDevice = new Map(deliveries.map((d) => [d.deviceId, d.id]));
 
-  const messages = valid.map(
-    (d): ExpoPushMessage & { deliveryId: string } => ({
-      deliveryId: deliveryByDevice.get(d.id)!,
-      to: d.token,
-      title: request.title,
-      body: request.body,
-      priority: 'high',
-      channelId: request.channelId,
-      sound: SOUNDS[request.channelId],
-      data: { ...request.data, kind: request.kind, deliveryId: deliveryByDevice.get(d.id)! },
-    }),
-  );
+  const messages = valid.map((d): ExpoPushMessage & { deliveryId: string } => ({
+    deliveryId: deliveryByDevice.get(d.id)!,
+    to: d.token,
+    title: request.title,
+    body: request.body,
+    priority: 'high',
+    channelId: request.channelId,
+    sound: SOUNDS[request.channelId],
+    data: { ...request.data, kind: request.kind, deliveryId: deliveryByDevice.get(d.id)! },
+  }));
 
   await Promise.all(
     chunk(messages, PUSH_BATCH_SIZE).map(async (batch) => {

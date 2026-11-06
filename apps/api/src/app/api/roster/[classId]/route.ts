@@ -1,16 +1,7 @@
-import {
-  classDisplayName,
-  ringOutcomeText,
-  type Roster,
-  type StatusChip,
-} from '@semblee/shared';
+import { classDisplayName, ringOutcomeText, type Roster, type StatusChip } from '@semblee/shared';
 import { desc, eq, inArray } from 'drizzle-orm';
 import { getActiveAlert } from '@/features/alerts/active';
-import {
-  attendanceToday,
-  listStudents,
-  loadStatuses,
-} from '@/features/status/queries';
+import { attendanceToday, listStudents, loadStatuses } from '@/features/status/queries';
 import { requireClassAccess } from '@/server/authz';
 import { db } from '@/server/db';
 import { device, ringCommand, schoolClass } from '@/server/db/schema';
@@ -54,9 +45,7 @@ export const GET = route<{ classId: string }>(async (request, { classId }): Prom
         note: status?.note ?? null,
         attendance: attendance.get(student.id) ?? null,
         ringText: ring ? ringOutcomeText(ring, now) : null,
-        alertsOff: !devices.some(
-          (item) => item.userId === student.id && item.notificationsAllowed,
-        ),
+        alertsOff: !devices.some((item) => item.userId === student.id && item.notificationsAllowed),
       };
     }),
   };

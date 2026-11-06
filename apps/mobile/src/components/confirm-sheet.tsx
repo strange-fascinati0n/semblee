@@ -28,7 +28,11 @@ export function ConfirmSheet({
     <Sheet open={open} onClose={onClose} title={title}>
       {message ? <Text className="text-muted-foreground">{message}</Text> : null}
       <View className="gap-2">
-        <Button variant={destructive ? 'destructive' : 'default'} disabled={busy} onPress={onConfirm}>
+        <Button
+          variant={destructive ? 'destructive' : 'default'}
+          disabled={busy}
+          onPress={onConfirm}
+        >
           <Text>{confirmText}</Text>
         </Button>
         <Button variant="outline" onPress={onClose}>

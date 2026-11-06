@@ -38,7 +38,10 @@ export const POST = route<{ id: string }>(async (request, { id }) => {
       .from(pin)
       .where(and(eq(pin.classId, row.classId), eq(pin.kind, 'meetup'), isNull(pin.archivedAt)));
     if (existing) {
-      await db.update(pin).set({ ...location, label }).where(eq(pin.id, existing.id));
+      await db
+        .update(pin)
+        .set({ ...location, label })
+        .where(eq(pin.id, existing.id));
     } else {
       await db.insert(pin).values({
         ...location,

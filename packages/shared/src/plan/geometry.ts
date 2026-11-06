@@ -141,9 +141,7 @@ export function polygonsOverlap(a: Point[], b: Point[]): boolean {
   }
   if (a.some((point) => strictlyInside(point, b))) return true;
   if (b.some((point) => strictlyInside(point, a))) return true;
-  return (
-    strictlyInside(polygonCentroid(a), b) || strictlyInside(polygonCentroid(b), a)
-  );
+  return strictlyInside(polygonCentroid(a), b) || strictlyInside(polygonCentroid(b), a);
 }
 
 export function findOverlaps(rooms: Room[]): [Room, Room][] {

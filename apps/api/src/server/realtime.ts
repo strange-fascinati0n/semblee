@@ -13,13 +13,7 @@ export const CHANNELS = {
 const rest = new Ably.Rest({ key: env.ABLY_API_KEY, clientId: 'semblee-api' });
 
 export type ChangeKind =
-  | 'summary'
-  | 'roster'
-  | 'alert'
-  | 'plan'
-  | 'pins'
-  | 'requests'
-  | 'announcement';
+  'summary' | 'roster' | 'alert' | 'plan' | 'pins' | 'requests' | 'announcement';
 
 /** A small "changed" signal with no names or locations; apps refetch from the API. */
 export async function publishChange(channels: string[], kind: ChangeKind): Promise<void> {
@@ -33,7 +27,10 @@ export async function publishChange(channels: string[], kind: ChangeKind): Promi
   );
 }
 
-export function realtimeCapability(role: Role, classId: string | null): Record<string, string[]> | null {
+export function realtimeCapability(
+  role: Role,
+  classId: string | null,
+): Record<string, string[]> | null {
   if (role === 'admin') {
     return {
       [CHANNELS.summary]: ['subscribe'],

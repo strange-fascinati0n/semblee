@@ -15,8 +15,7 @@ export const POST = route(async (request) => {
   await requireClassAccess(request, 'student.manage', classId);
 
   const username =
-    input.username ??
-    (await freeUsername(suggestStudentUsername(input.firstName, input.lastName)));
+    input.username ?? (await freeUsername(suggestStudentUsername(input.firstName, input.lastName)));
   if (input.username && (await freeUsername(input.username)) !== input.username) {
     const free = await freeUsername(input.username);
     throw conflict(`That username is taken. Try ${free}.`, 'username_taken');

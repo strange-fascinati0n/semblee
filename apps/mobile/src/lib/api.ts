@@ -52,7 +52,8 @@ let clockOffset = 0;
 export async function syncClock(): Promise<void> {
   const sentAtDevice = Date.now();
   const { now } = await api('/api/time', TimeResponse).catch(() => ({ now: 0 }));
-  if (now) clockOffset = clockOffsetMs({ sentAtDevice, serverTime: now, receivedAtDevice: Date.now() });
+  if (now)
+    clockOffset = clockOffsetMs({ sentAtDevice, serverTime: now, receivedAtDevice: Date.now() });
 }
 
 export const getClockOffset = () => clockOffset;

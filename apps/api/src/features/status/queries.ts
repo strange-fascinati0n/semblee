@@ -64,7 +64,10 @@ export async function attendanceToday(studentIds: string[]) {
     .select({ studentId: attendance.studentId, status: attendance.status })
     .from(attendance)
     .where(
-      and(eq(attendance.date, manilaDateKey(new Date())), inArray(attendance.studentId, studentIds)),
+      and(
+        eq(attendance.date, manilaDateKey(new Date())),
+        inArray(attendance.studentId, studentIds),
+      ),
     );
   for (const row of rows) map.set(row.studentId, row.status);
   return map;

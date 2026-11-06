@@ -94,7 +94,9 @@ describe('first sign-in gate', () => {
     expect(firstSignInGate({ consentAcceptedAt: new Date(), mustChangePassword: true })).toBe(
       'password_change_required',
     );
-    expect(firstSignInGate({ consentAcceptedAt: new Date(), mustChangePassword: false })).toBeNull();
+    expect(
+      firstSignInGate({ consentAcceptedAt: new Date(), mustChangePassword: false }),
+    ).toBeNull();
   });
 
   it('words the turned-off message by role', () => {

@@ -31,8 +31,12 @@ export const schoolClass = pgTable(
     createdAt: created(),
   },
   (t) => [
-    uniqueIndex('class_adviser_uq').on(t.adviserId).where(sql`archived_at is null`),
-    uniqueIndex('class_name_uq').on(t.grade, t.section).where(sql`archived_at is null`),
+    uniqueIndex('class_adviser_uq')
+      .on(t.adviserId)
+      .where(sql`archived_at is null`),
+    uniqueIndex('class_name_uq')
+      .on(t.grade, t.section)
+      .where(sql`archived_at is null`),
   ],
 );
 
@@ -76,8 +80,12 @@ export const floorPlanVersion = pgTable(
     updatedAt: stamp('updated_at').notNull().defaultNow(),
   },
   (t) => [
-    uniqueIndex('one_draft_uq').on(t.status).where(sql`status = 'draft'`),
-    uniqueIndex('one_published_uq').on(t.status).where(sql`status = 'published'`),
+    uniqueIndex('one_draft_uq')
+      .on(t.status)
+      .where(sql`status = 'draft'`),
+    uniqueIndex('one_published_uq')
+      .on(t.status)
+      .where(sql`status = 'published'`),
   ],
 );
 
@@ -122,7 +130,10 @@ export const meetupRequest = pgTable(
     x: doublePrecision('x').notNull(),
     y: doublePrecision('y').notNull(),
     note: text('note'),
-    status: text('status').notNull().default('pending').$type<'pending' | 'approved' | 'rejected'>(),
+    status: text('status')
+      .notNull()
+      .default('pending')
+      .$type<'pending' | 'approved' | 'rejected'>(),
     reviewedBy: userRef('reviewed_by'),
     reviewNote: text('review_note'),
     reviewedAt: stamp('reviewed_at'),
@@ -156,7 +167,11 @@ export const alert = pgTable(
     endedBy: userRef('ended_by'),
     endNote: text('end_note'),
   },
-  (t) => [uniqueIndex('one_active_alert_uq').on(t.state).where(sql`state = 'active'`)],
+  (t) => [
+    uniqueIndex('one_active_alert_uq')
+      .on(t.state)
+      .where(sql`state = 'active'`),
+  ],
 );
 
 export const alertUpdate = pgTable(
@@ -187,8 +202,12 @@ export const studentLocation = pgTable(
     sharedAt: stamp('shared_at').notNull().defaultNow(),
   },
   (t) => [
-    uniqueIndex('location_alert_uq').on(t.userId, t.alertId).where(sql`alert_id is not null`),
-    uniqueIndex('location_manual_uq').on(t.userId).where(sql`alert_id is null`),
+    uniqueIndex('location_alert_uq')
+      .on(t.userId, t.alertId)
+      .where(sql`alert_id is not null`),
+    uniqueIndex('location_manual_uq')
+      .on(t.userId)
+      .where(sql`alert_id is null`),
   ],
 );
 
@@ -239,7 +258,9 @@ export const missingFlag = pgTable(
   },
   (t) => [
     index('missing_alert_idx').on(t.alertId),
-    uniqueIndex('missing_open_uq').on(t.alertId, t.studentId).where(sql`found_at is null`),
+    uniqueIndex('missing_open_uq')
+      .on(t.alertId, t.studentId)
+      .where(sql`found_at is null`),
   ],
 );
 

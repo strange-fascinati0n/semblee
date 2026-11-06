@@ -134,7 +134,9 @@ describe('isLateSync', () => {
 
 describe('summary counts', () => {
   it('counts each status and treats Found as Safe', () => {
-    expect(countAlertStatuses(['safe', 'found', 'missing', 'overdue', 'absent', 'unknown'])).toEqual({
+    expect(
+      countAlertStatuses(['safe', 'found', 'missing', 'overdue', 'absent', 'unknown']),
+    ).toEqual({
       missing: 1,
       needs_help: 0,
       overdue: 1,

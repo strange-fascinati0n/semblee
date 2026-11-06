@@ -8,7 +8,10 @@ import { loadLocalEnv } from './load-env';
 loadLocalEnv();
 assertDevDb();
 
-const FIRST = 'Ana Jomar Kyla Mark Lia Paolo Bea Miguel Rina Carlo Tess Enzo Mika Noel Ivy Rafa Gia Leo Nina Dan'.split(' ');
+const FIRST =
+  'Ana Jomar Kyla Mark Lia Paolo Bea Miguel Rina Carlo Tess Enzo Mika Noel Ivy Rafa Gia Leo Nina Dan'.split(
+    ' ',
+  );
 const LAST = 'Cruz Reyes Lim Santos Garcia Torres Ramos Flores Bautista Mendoza'.split(' ');
 
 function secretPassword(): string {
@@ -25,7 +28,8 @@ function square(x: number, y: number, w: number, h: number) {
 }
 
 async function main() {
-  const { defaultPlan, manilaDateKey, ROOM_COLORS, applyStagePrefix } = await import('@semblee/shared');
+  const { defaultPlan, manilaDateKey, ROOM_COLORS, applyStagePrefix } =
+    await import('@semblee/shared');
   const { createAccount } = await import('../src/server/accounts');
   const { db } = await import('../src/server/db');
   const s = await import('../src/server/db/schema');
@@ -40,8 +44,12 @@ async function main() {
     teacher: secretPassword(),
     student: secretPassword(),
   };
-  const account = (username: string, displayName: string, role: 'admin' | 'teacher' | 'student', password: string) =>
-    createAccount({ username, displayName, role, password, mustChangePassword: false });
+  const account = (
+    username: string,
+    displayName: string,
+    role: 'admin' | 'teacher' | 'student',
+    password: string,
+  ) => createAccount({ username, displayName, role, password, mustChangePassword: false });
 
   const adminId = await account('nsantos', 'Nurse Santos', 'admin', passwords.admin);
   const reyesId = await account('jreyes', 'Mr. Reyes', 'teacher', passwords.teacher);
@@ -142,10 +150,43 @@ async function main() {
   });
 
   await db.insert(s.pin).values([
-    { kind: 'assembly', label: 'Oval north', buildingId: 'grounds', levelId: 'grounds-out', x: 20, y: 10, createdBy: adminId },
-    { kind: 'safe_zone', label: 'Gym lobby', buildingId: 'main', levelId: 'main-1f', x: 25, y: 5, createdBy: adminId },
-    { kind: 'exit', label: 'East exit', buildingId: 'main', levelId: 'main-1f', x: 29, y: 5, createdBy: adminId },
-    { kind: 'meetup', label: '11-Newton meet-up', buildingId: 'grounds', levelId: 'grounds-out', x: 15, y: 12, classId: newton!.id, createdBy: adminId },
+    {
+      kind: 'assembly',
+      label: 'Oval north',
+      buildingId: 'grounds',
+      levelId: 'grounds-out',
+      x: 20,
+      y: 10,
+      createdBy: adminId,
+    },
+    {
+      kind: 'safe_zone',
+      label: 'Gym lobby',
+      buildingId: 'main',
+      levelId: 'main-1f',
+      x: 25,
+      y: 5,
+      createdBy: adminId,
+    },
+    {
+      kind: 'exit',
+      label: 'East exit',
+      buildingId: 'main',
+      levelId: 'main-1f',
+      x: 29,
+      y: 5,
+      createdBy: adminId,
+    },
+    {
+      kind: 'meetup',
+      label: '11-Newton meet-up',
+      buildingId: 'grounds',
+      levelId: 'grounds-out',
+      x: 15,
+      y: 12,
+      classId: newton!.id,
+      createdBy: adminId,
+    },
   ]);
 
   await db.insert(s.hotline).values([
@@ -163,7 +204,10 @@ async function main() {
       .values({
         type: 'fire',
         severity: 'critical',
-        message: applyStagePrefix('Evacuate using the nearest stairs. Go to the oval.', 'prelaunch'),
+        message: applyStagePrefix(
+          'Evacuate using the nearest stairs. Go to the oval.',
+          'prelaunch',
+        ),
         targetBuildingId: 'main',
         startedBy: adminId,
         startedAt,
@@ -176,16 +220,43 @@ async function main() {
       studentIds.flatMap((userId, i) => {
         if (i === 1 || i === 2 || i === 21) return []; // Unknown turns Overdue; 8 min have passed
         if (i === 4) {
-          return [{ alertId, userId, status: 'needs_help' as const, source: 'self' as const, note: 'Hurt ankle', createdAt: minutesAgo(2) }];
+          return [
+            {
+              alertId,
+              userId,
+              status: 'needs_help' as const,
+              source: 'self' as const,
+              note: 'Hurt ankle',
+              createdAt: minutesAgo(2),
+            },
+          ];
         }
         if (i === 5) {
-          return [{ alertId, userId, status: 'safe' as const, source: 'self' as const, createdAt: minutesAgo(7) }];
+          return [
+            {
+              alertId,
+              userId,
+              status: 'safe' as const,
+              source: 'self' as const,
+              createdAt: minutesAgo(7),
+            },
+          ];
         }
         if (i === 7 || i === 25) return [];
-        return [{ alertId, userId, status: 'safe' as const, source: 'self' as const, createdAt: minutesAgo(1) }];
+        return [
+          {
+            alertId,
+            userId,
+            status: 'safe' as const,
+            source: 'self' as const,
+            createdAt: minutesAgo(1),
+          },
+        ];
       }),
     );
-    await db.insert(s.missingFlag).values({ alertId, studentId: studentIds[2]!, flaggedBy: reyesId });
+    await db
+      .insert(s.missingFlag)
+      .values({ alertId, studentId: studentIds[2]!, flaggedBy: reyesId });
     await db.insert(s.studentLocation).values({
       userId: studentIds[0]!,
       alertId,

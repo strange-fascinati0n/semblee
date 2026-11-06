@@ -8,7 +8,10 @@ import { readBody, route } from '@/server/http';
 export const GET = route(async (request) => {
   const user = await requireUser(request);
   await requirePermission(request, 'contact.view', { kind: 'own', userId: user.id });
-  const [row] = await db.select().from(emergencyContact).where(eq(emergencyContact.userId, user.id));
+  const [row] = await db
+    .select()
+    .from(emergencyContact)
+    .where(eq(emergencyContact.userId, user.id));
   if (!row) return { contact: null };
   return {
     contact: {

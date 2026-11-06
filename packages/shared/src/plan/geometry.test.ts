@@ -42,7 +42,12 @@ describe('snap', () => {
 describe('polygons', () => {
   it('needs three points and no self-intersection', () => {
     expect(isValidPolygon(square(0, 0, 2))).toBe(true);
-    expect(isValidPolygon([{ x: 0, y: 0 }, { x: 1, y: 1 }])).toBe(false);
+    expect(
+      isValidPolygon([
+        { x: 0, y: 0 },
+        { x: 1, y: 1 },
+      ]),
+    ).toBe(false);
     expect(
       isValidPolygon([
         { x: 0, y: 0 },
@@ -54,11 +59,22 @@ describe('polygons', () => {
   });
 
   it('rejects collinear points', () => {
-    expect(isValidPolygon([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }])).toBe(false);
+    expect(
+      isValidPolygon([
+        { x: 0, y: 0 },
+        { x: 1, y: 0 },
+        { x: 2, y: 0 },
+      ]),
+    ).toBe(false);
   });
 
   it('measures area and size in meters', () => {
-    const rect = [{ x: 0, y: 0 }, { x: 8, y: 0 }, { x: 8, y: 7 }, { x: 0, y: 7 }];
+    const rect = [
+      { x: 0, y: 0 },
+      { x: 8, y: 0 },
+      { x: 8, y: 7 },
+      { x: 0, y: 7 },
+    ];
     expect(polygonArea(rect)).toBe(56);
     expect(polygonSize(rect)).toEqual({ area: 56, width: 8, length: 7 });
     expect(formatRoomSize(rect)).toBe('56.0 m² · 8.0 × 7.0 m');

@@ -1,10 +1,5 @@
 import { FloorPlanSchema, PLAN_MAX_BYTES } from '@semblee/shared';
-import {
-  backgroundUrls,
-  getOrCreateDraft,
-  lockStatus,
-  saveDraft,
-} from '@/features/plan/queries';
+import { backgroundUrls, getOrCreateDraft, lockStatus, saveDraft } from '@/features/plan/queries';
 import { requirePermission } from '@/server/authz';
 import { conflict, HttpError, readBody, route } from '@/server/http';
 

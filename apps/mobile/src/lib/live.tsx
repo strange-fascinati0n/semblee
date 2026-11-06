@@ -38,13 +38,16 @@ async function loadSavedLive(): Promise<LiveState | undefined> {
 export function LiveProvider({ me, children }: { me: Me; children: ReactNode }) {
   const { online } = useNetwork();
 
-  const { data: saved } = useQuery({ queryKey: ['live-saved'], queryFn: loadSavedLive, staleTime: Infinity });
+  const { data: saved } = useQuery({
+    queryKey: ['live-saved'],
+    queryFn: loadSavedLive,
+    staleTime: Infinity,
+  });
   const { data, isError } = useQuery({
     queryKey: ['live'],
     queryFn: fetchLive,
     refetchIntervalInBackground: false,
-    refetchInterval: (query) =>
-      query.state.data?.alert?.state === 'active' ? 15_000 : 60_000,
+    refetchInterval: (query) => (query.state.data?.alert?.state === 'active' ? 15_000 : 60_000),
   });
 
   useEffect(() => {

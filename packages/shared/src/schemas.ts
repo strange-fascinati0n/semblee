@@ -25,9 +25,7 @@ export const CreateTeacherInput = z.object({
   displayName: name,
   username,
   classId: uuid.optional(),
-  newClass: z
-    .object({ grade: z.union([z.literal(11), z.literal(12)]), section: name })
-    .optional(),
+  newClass: z.object({ grade: z.union([z.literal(11), z.literal(12)]), section: name }).optional(),
 });
 export type CreateTeacherInput = z.infer<typeof CreateTeacherInput>;
 

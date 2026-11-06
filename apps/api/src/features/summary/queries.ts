@@ -74,9 +74,7 @@ export async function buildSummary(): Promise<Summary> {
       alert: alertRow ? addAlertCounts(items.map((item) => item.alert!)) : null,
       calm: addCalmCounts(items.map((item) => item.calm)),
     },
-    staff: alertRow
-      ? countAlertStatuses(staffIds.map((id) => statuses.get(id)!.status))
-      : null,
+    staff: alertRow ? countAlertStatuses(staffIds.map((id) => statuses.get(id)!.status)) : null,
   };
 }
 

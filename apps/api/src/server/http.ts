@@ -26,7 +26,10 @@ export function route<P = Record<string, never>>(
       return result instanceof Response ? result : Response.json(result ?? { ok: true });
     } catch (error) {
       if (error instanceof HttpError) {
-        return Response.json({ error: error.code, message: error.message }, { status: error.status });
+        return Response.json(
+          { error: error.code, message: error.message },
+          { status: error.status },
+        );
       }
       if (error instanceof z.ZodError) {
         return Response.json(
@@ -43,7 +46,10 @@ export function route<P = Record<string, never>>(
   };
 }
 
-export async function readBody<S extends z.ZodType>(request: Request, schema: S): Promise<z.output<S>> {
+export async function readBody<S extends z.ZodType>(
+  request: Request,
+  schema: S,
+): Promise<z.output<S>> {
   const json: unknown = await request.json().catch(() => null);
   return schema.parse(json);
 }

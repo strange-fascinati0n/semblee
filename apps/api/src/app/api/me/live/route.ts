@@ -2,20 +2,10 @@ import type { LiveState } from '@semblee/shared';
 import { and, count, desc, eq, gt, isNull } from 'drizzle-orm';
 import { getBannerAlert, toAlertView } from '@/features/alerts/queries';
 import { getPublishedPlan } from '@/features/plan/queries';
-import {
-  attendanceToday,
-  getCheckinInterval,
-  loadStatuses,
-} from '@/features/status/queries';
+import { attendanceToday, getCheckinInterval, loadStatuses } from '@/features/status/queries';
 import { requireUser } from '@/server/authz';
 import { db } from '@/server/db';
-import {
-  announcement,
-  meetupRequest,
-  pin,
-  ringCommand,
-  statusReport,
-} from '@/server/db/schema';
+import { announcement, meetupRequest, pin, ringCommand, statusReport } from '@/server/db/schema';
 import { route } from '@/server/http';
 import { checkPushReceipts } from '@/server/push';
 
@@ -72,9 +62,7 @@ export const GET = route(async (request): Promise<LiveState> => {
     ? await db
         .select({ label: pin.label })
         .from(pin)
-        .where(
-          and(eq(pin.classId, user.classId), eq(pin.kind, 'meetup'), isNull(pin.archivedAt)),
-        )
+        .where(and(eq(pin.classId, user.classId), eq(pin.kind, 'meetup'), isNull(pin.archivedAt)))
     : [];
 
   const [latest] = await db

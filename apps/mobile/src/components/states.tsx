@@ -27,7 +27,9 @@ export function ErrorState({ error, onRetry }: { error?: unknown; onRetry?: () =
   return (
     <View className="flex-1 items-center justify-center gap-3 p-6">
       <Text className="text-center text-lg font-semibold">Something went wrong</Text>
-      {error ? <Text className="text-center text-muted-foreground">{errorMessage(error)}</Text> : null}
+      {error ? (
+        <Text className="text-center text-muted-foreground">{errorMessage(error)}</Text>
+      ) : null}
       {onRetry ? (
         <Button onPress={onRetry}>
           <Text>Try again</Text>

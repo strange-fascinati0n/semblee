@@ -10,7 +10,10 @@ import { sendPush } from '@/server/push';
 
 export const POST = route(async (request) => {
   const viewer = await requireUser(request);
-  const user = await requirePermission(request, 'status.report', { kind: 'own', userId: viewer.id });
+  const user = await requirePermission(request, 'status.report', {
+    kind: 'own',
+    userId: viewer.id,
+  });
   const input = await readBody(request, StatusReportInput);
   const [row] = await db.select().from(alert).where(eq(alert.id, input.alertId));
   if (!row) throw notFound();

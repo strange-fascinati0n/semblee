@@ -10,15 +10,18 @@ export async function createAccount(input: {
   mustChangePassword: boolean;
 }): Promise<string> {
   const context = await auth.$context;
-  const created = await context.internalAdapter.createUser({
-    email: internalEmail(input.username),
-    name: input.displayName,
-    username: input.username,
-    displayUsername: input.username,
-    role: input.role,
-    displayName: input.displayName,
-    mustChangePassword: input.mustChangePassword,
-  }, { method: 'admin' });
+  const created = await context.internalAdapter.createUser(
+    {
+      email: internalEmail(input.username),
+      name: input.displayName,
+      username: input.username,
+      displayUsername: input.username,
+      role: input.role,
+      displayName: input.displayName,
+      mustChangePassword: input.mustChangePassword,
+    },
+    { method: 'admin' },
+  );
   await context.internalAdapter.linkAccount({
     accountId: created.id,
     providerId: 'credential',

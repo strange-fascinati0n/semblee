@@ -1,4 +1,9 @@
-import { classDisplayName, findRoomAt, type MeetupRequestItem, type MapData } from '@semblee/shared';
+import {
+  classDisplayName,
+  findRoomAt,
+  type MeetupRequestItem,
+  type MapData,
+} from '@semblee/shared';
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { getActiveAlert } from '@/features/alerts/active';
 import { backgroundUrls, getPublishedPlan, visiblePins } from '@/features/plan/queries';
@@ -97,7 +102,12 @@ export const GET = route(async (request): Promise<MapData> => {
                 db
                   .select({ id: studentProfile.userId })
                   .from(studentProfile)
-                  .where(eq(studentProfile.classId, viewer.classId ?? '00000000-0000-0000-0000-000000000000')),
+                  .where(
+                    eq(
+                      studentProfile.classId,
+                      viewer.classId ?? '00000000-0000-0000-0000-000000000000',
+                    ),
+                  ),
               ),
         ),
       );

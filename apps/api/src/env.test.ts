@@ -46,15 +46,15 @@ describe('checkDevDb', () => {
   });
 
   it('refuses another database', () => {
-    expect(
-      checkDevDb({ ...good, DATABASE_URL: 'postgres://u:p@ep-prod-9.neon.tech/db' }),
-    ).toMatch(/not the dev/);
+    expect(checkDevDb({ ...good, DATABASE_URL: 'postgres://u:p@ep-prod-9.neon.tech/db' })).toMatch(
+      /not the dev/,
+    );
   });
 
   it('refuses a similar endpoint name', () => {
-    expect(
-      checkDevDb({ ...good, DATABASE_URL: 'postgres://u:p@ep-dev-10.neon.tech/db' }),
-    ).toMatch(/not the dev/);
+    expect(checkDevDb({ ...good, DATABASE_URL: 'postgres://u:p@ep-dev-10.neon.tech/db' })).toMatch(
+      /not the dev/,
+    );
   });
 
   it('refuses a missing endpoint', () => {

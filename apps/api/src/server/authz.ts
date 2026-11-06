@@ -1,4 +1,11 @@
-import { can, firstSignInGate, type Action, type Actor, type Role, type Scope } from '@semblee/shared';
+import {
+  can,
+  firstSignInGate,
+  type Action,
+  type Actor,
+  type Role,
+  type Scope,
+} from '@semblee/shared';
 import { eq } from 'drizzle-orm';
 import { auth } from './auth';
 import { db } from './db';

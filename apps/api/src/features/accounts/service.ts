@@ -1,7 +1,4 @@
-import {
-  generateTemporaryPassword,
-  withUsernameSuffix,
-} from '@semblee/shared';
+import { generateTemporaryPassword, withUsernameSuffix } from '@semblee/shared';
 import { like } from 'drizzle-orm';
 import { randomInt } from 'node:crypto';
 import { db } from '@/server/db';

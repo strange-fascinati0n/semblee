@@ -8,7 +8,10 @@ import { CHANNELS, publishChange } from '@/server/realtime';
 
 export const PATCH = route<{ id: string }>(async (request, { id }) => {
   await requirePermission(request, 'pin.manage');
-  await db.update(pin).set(await readBody(request, PinMoveInput)).where(eq(pin.id, id));
+  await db
+    .update(pin)
+    .set(await readBody(request, PinMoveInput))
+    .where(eq(pin.id, id));
   await publishChange([CHANNELS.plan], 'pins');
   return { ok: true };
 });

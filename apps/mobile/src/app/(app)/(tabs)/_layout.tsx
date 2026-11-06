@@ -66,11 +66,19 @@ export default function TabsLayout() {
         <Tabs.Screen name="map" options={{ title: 'Map', tabBarIcon: icon(MapIcon) }} />
         <Tabs.Screen
           name="my-class"
-          options={{ title: 'My Class', tabBarIcon: icon(Users), href: isTeacher ? undefined : null }}
+          options={{
+            title: 'My Class',
+            tabBarIcon: icon(Users),
+            href: isTeacher ? undefined : null,
+          }}
         />
         <Tabs.Screen
           name="hotlines"
-          options={{ title: 'Hotlines', tabBarIcon: icon(Phone), href: isStudent ? undefined : null }}
+          options={{
+            title: 'Hotlines',
+            tabBarIcon: icon(Phone),
+            href: isStudent ? undefined : null,
+          }}
         />
         <Tabs.Screen
           name="profile"
