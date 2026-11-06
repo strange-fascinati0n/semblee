@@ -8,8 +8,8 @@ import { View } from 'react-native';
 
 const TEACHER: { title: string; href: Href }[] = [
   { title: 'Announce', href: '/announce' },
-  { title: 'Hotlines', href: '/hotlines' },
-  { title: 'Profile', href: '/profile' },
+  { title: 'Hotlines', href: '/directory' },
+  { title: 'Profile', href: '/account' },
 ];
 
 const ADMIN: { title: string; href: Href }[] = [
@@ -19,8 +19,8 @@ const ADMIN: { title: string; href: Href }[] = [
   { title: 'Announce', href: '/announce' },
   { title: 'Hotline editor', href: '/hotline-editor' },
   { title: 'Settings', href: '/settings' },
-  { title: 'Hotlines', href: '/hotlines' },
-  { title: 'Profile', href: '/profile' },
+  { title: 'Hotlines', href: '/directory' },
+  { title: 'Profile', href: '/account' },
 ];
 
 export default function More() {

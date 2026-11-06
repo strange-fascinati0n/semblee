@@ -1,5 +1,5 @@
 import type { Role } from '@semblee/shared';
-import Ably from 'ably';
+import { createHttpClient } from '@ably/pubsub-server';
 import { env } from '@/env';
 
 export const CHANNELS = {
@@ -9,8 +9,8 @@ export const CHANNELS = {
   class: (classId: string) => `class:${classId}`,
 };
 
-/** The Ably key refuses requests with no client identity, so the server always names itself. */
-const rest = new Ably.Rest({ key: env.ABLY_API_KEY, clientId: 'semblee-api' });
+/** The server package marks this traffic as a server, so it needs no client ID. */
+const rest = createHttpClient({ key: env.ABLY_API_KEY });
 
 export type ChangeKind =
   'summary' | 'roster' | 'alert' | 'plan' | 'pins' | 'requests' | 'announcement';

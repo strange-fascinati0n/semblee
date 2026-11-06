@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -9,6 +9,9 @@ import {
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { cn } from '@/lib/utils';
+
+/** Inside tabs the tab bar already sits above the navigation bar. */
+export const InsideTabs = createContext(false);
 
 type Props = {
   children: ReactNode;
@@ -25,12 +28,14 @@ export function Screen({
   children,
   scroll = false,
   className,
-  edges = ['left', 'right', 'bottom'],
+  edges,
   refreshing,
   onRefresh,
 }: Props) {
+  const insideTabs = useContext(InsideTabs);
+  const safeEdges = edges ?? (insideTabs ? ['left', 'right'] : ['left', 'right', 'bottom']);
   return (
-    <SafeAreaView edges={edges} className="flex-1 bg-background">
+    <SafeAreaView edges={safeEdges} className="flex-1 bg-background">
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

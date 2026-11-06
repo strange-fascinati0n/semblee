@@ -1,5 +1,5 @@
 import { RealtimeTokenResponse, type Role } from '@semblee/shared';
-import Ably from 'ably';
+import { createClient, type TokenRequest } from '@ably/pubsub-device';
 import { api } from './api';
 import { queryClient } from './query';
 
@@ -7,10 +7,10 @@ import { queryClient } from './query';
 export function connectRealtime(role: Role, classId: string | null): () => void {
   if (role === 'student') return () => undefined;
 
-  const client = new Ably.Realtime({
+  const client = createClient({
     authCallback: (_params, callback) => {
       api('/api/realtime/token', RealtimeTokenResponse)
-        .then(({ tokenRequest }) => callback(null, tokenRequest as Ably.TokenRequest))
+        .then(({ tokenRequest }) => callback(null, tokenRequest as TokenRequest))
         .catch((error: Error) => callback(error.message, null));
     },
     autoConnect: true,
@@ -23,6 +23,12 @@ export function connectRealtime(role: Role, classId: string | null): () => void 
   const refresh = () => {
     void queryClient.invalidateQueries();
   };
-  names.forEach((name) => void client.channels.get(name).subscribe('changed', refresh));
+  names.forEach((name) => {
+    // A failed connection only means this phone falls back to polling.
+    client.channels
+      .get(name)
+      .subscribe('changed', refresh)
+      .catch(() => undefined);
+  });
   return () => client.close();
 }

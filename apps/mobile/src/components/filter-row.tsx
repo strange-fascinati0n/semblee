@@ -10,7 +10,12 @@ type Props<T extends string> = {
 
 export function FilterRow<T extends string>({ options, value, onChange }: Props<T>) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
+    <ScrollView
+      horizontal
+      className="grow-0"
+      showsHorizontalScrollIndicator={false}
+      contentContainerClassName="items-start gap-2"
+    >
       {options.map((option) => {
         const active = option.value === value;
         return (

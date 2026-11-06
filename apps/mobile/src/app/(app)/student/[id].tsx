@@ -99,10 +99,9 @@ export default function StudentDetail() {
     <Screen scroll>
       <Stack.Screen options={{ title: student.name }} />
       <View className="flex-row flex-wrap items-center gap-2">
-        <Text className="flex-1 text-xl font-bold">{student.name}</Text>
+        <Text className="flex-1 text-muted-foreground">{student.username}</Text>
         <StatusChip status={student.status} />
       </View>
-      <Text className="text-muted-foreground">{student.username}</Text>
       {student.note ? <Text className="font-semibold">{student.note}</Text> : null}
       {student.ringText ? <Text>Last ring: {student.ringText}</Text> : null}
       {student.alertsOff ? <Text className="font-semibold">Alerts off on this phone</Text> : null}

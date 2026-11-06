@@ -26,7 +26,7 @@ Check docs for the installed versions, not memory. Native library changes need a
 
 - NativeWind 4.2.7 needs `nodeLinker: hoisted` in `pnpm-workspace.yaml`: Metro can't resolve `react-native-css-interop` under pnpm's isolated linker.
 - pnpm 12 rejects packages newer than its `minimumReleaseAge`, and fails on unapproved build scripts. `eas-cli` is a global tool, not a project dependency, for both reasons.
-- The Ably key refuses requests with no client identity (error 40161). The API's REST client must set `clientId`.
+- This Ably account is billed by MAU and refuses the `ably` package (errors 40161, 40168). Use `@ably/pubsub-device` in the app and `@ably/pubsub-server` in the API. Device tokens must carry a client ID.
 - Cloudflare's API Tokens permission only exists in the "Create additional tokens" template, not the custom builder.
 - Local Android builds overflow Windows' 260-character limit (ninja 1.10 in CMake 3.22 refuses long paths, even with Windows long paths on). `apps/mobile/plugins/with-short-cxx.js` moves native staging folders to `C:/sbx` and selects CMake 3.31.6 on Windows only; that SDK package must be installed. `subst` doesn't work: Node resolves the real path and Gradle sees two roots.
 - Hermes rejects Unicode property escapes such as `\p{M}` at startup, and the whole bundle fails. Use explicit ranges in anything `packages/shared` runs on the phone.

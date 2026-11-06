@@ -15,6 +15,7 @@ import { AppState, View, type ColorValue } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AlertBanner } from '@/components/alert-banner';
 import { AlertsOffBar, OfflineBar } from '@/components/banners';
+import { InsideTabs } from '@/components/screen';
 import { useLive } from '@/lib/live';
 import { notificationsAllowed } from '@/lib/notifications';
 import { useMe } from '@/lib/session';
@@ -52,50 +53,56 @@ export default function TabsLayout() {
         <OfflineBar updatedAt={live?.serverTime} />
         <AlertBanner />
       </SafeAreaView>
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-          tabBarActiveTintColor: theme.text,
-          tabBarInactiveTintColor: theme.muted,
-          tabBarStyle: { backgroundColor: theme.card, borderTopColor: theme.border },
-        }}
-      >
-        <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: icon(House) }} />
-        <Tabs.Screen
-          name="alerts"
-          options={{ title: 'Alerts', tabBarIcon: icon(Bell), href: isAdmin ? undefined : null }}
-        />
-        <Tabs.Screen name="map" options={{ title: 'Map', tabBarIcon: icon(MapIcon) }} />
-        <Tabs.Screen
-          name="my-class"
-          options={{
-            title: 'My Class',
-            tabBarIcon: icon(Users),
-            href: isTeacher ? undefined : null,
+      <InsideTabs.Provider value>
+        <Tabs
+          screenOptions={{
+            headerShown: false,
+            tabBarActiveTintColor: theme.text,
+            tabBarInactiveTintColor: theme.muted,
+            tabBarStyle: { backgroundColor: theme.card, borderTopColor: theme.border },
           }}
-        />
-        <Tabs.Screen
-          name="hotlines"
-          options={{
-            title: 'Hotlines',
-            tabBarIcon: icon(Phone),
-            href: isStudent ? undefined : null,
-          }}
-        />
-        <Tabs.Screen
-          name="profile"
-          options={{ title: 'Profile', tabBarIcon: icon(User), href: isStudent ? undefined : null }}
-        />
-        <Tabs.Screen
-          name="more"
-          options={{
-            title: 'More',
-            tabBarIcon: icon(Ellipsis),
-            href: isStudent ? null : undefined,
-            tabBarBadge: live?.pendingRequests ? live.pendingRequests : undefined,
-          }}
-        />
-      </Tabs>
+        >
+          <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: icon(House) }} />
+          <Tabs.Screen
+            name="alerts"
+            options={{ title: 'Alerts', tabBarIcon: icon(Bell), href: isAdmin ? undefined : null }}
+          />
+          <Tabs.Screen name="map" options={{ title: 'Map', tabBarIcon: icon(MapIcon) }} />
+          <Tabs.Screen
+            name="my-class"
+            options={{
+              title: 'My Class',
+              tabBarIcon: icon(Users),
+              href: isTeacher ? undefined : null,
+            }}
+          />
+          <Tabs.Screen
+            name="hotlines"
+            options={{
+              title: 'Hotlines',
+              tabBarIcon: icon(Phone),
+              href: isStudent ? undefined : null,
+            }}
+          />
+          <Tabs.Screen
+            name="profile"
+            options={{
+              title: 'Profile',
+              tabBarIcon: icon(User),
+              href: isStudent ? undefined : null,
+            }}
+          />
+          <Tabs.Screen
+            name="more"
+            options={{
+              title: 'More',
+              tabBarIcon: icon(Ellipsis),
+              href: isStudent ? null : undefined,
+              tabBarBadge: live?.pendingRequests ? live.pendingRequests : undefined,
+            }}
+          />
+        </Tabs>
+      </InsideTabs.Provider>
     </View>
   );
 }

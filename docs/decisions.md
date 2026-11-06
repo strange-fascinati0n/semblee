@@ -11,7 +11,7 @@ Newest last.
 - **7 · Summary names** (owner): all roles see names and status chips of every class; details stay class-gated.
 - **8 · Test device** (owner, 2026-11-06): the owner has no Android phone. The Android emulator stands in for "my phone"; real-device behaviour and the paper's push speed, delivery rate and battery tests stay marked untested until a real phone is borrowed.
 - **9 · Cloudflare token** (default): Cloudflare's API Tokens permission only comes through the "Create additional tokens" template, so one such token creates the R2 tokens instead of a single token with both permissions.
-- **10 · Ably client identity** (default): the key refuses requests with no client identity (40161), so the API's REST client sets `clientId: semblee-api`.
+- **10 · Ably packages** (default): this account is billed by monthly active users and refuses the `ably` package (40168, and 40161 with no client ID). The app uses `@ably/pubsub-device` and the API uses `@ably/pubsub-server` instead.
 - **11 · pnpm linker** (default): `nodeLinker: hoisted`, because Metro could not resolve `react-native-css-interop` under the isolated linker.
 - **12 · eas-cli** (default): installed globally only; as a project dependency it breaks frozen installs under pnpm's minimum release age policy.
 - **13 · Expo push security** (default): off, so no `EXPO_ACCESS_TOKEN` for now.

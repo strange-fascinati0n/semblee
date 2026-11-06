@@ -36,7 +36,7 @@ Open the install link from the build on the Android device, allow "install unkno
 ## Rotate keys
 
 - **R2:** in Cloudflare, revoke the old bucket token. Create a new one with `POST /user/tokens`, using the "Workers R2 Storage Bucket Item Write" group on resource `com.cloudflare.edge.r2.bucket.<account>_default_<bucket>`. The S3 key ID is the token ID, and the secret is the SHA-256 of the token value. Update `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` with `vercel env add <NAME> <environment> --force`, piping the value in.
-- **Ably:** create a key in the app, update `ABLY_API_KEY` in all environments, then revoke the old key. The API sends `clientId: semblee-api`, because this app refuses requests with no client identity.
+- **Ably:** create a key in the app, update `ABLY_API_KEY` in all environments, then revoke the old key. The account is billed by monthly active users: the app must use `@ably/pubsub-device` and the API `@ably/pubsub-server`.
 - **Better Auth secret:** generate 32 random bytes and update `BETTER_AUTH_SECRET`. Everyone is signed out.
 - **Cron:** generate and update `CRON_SECRET`.
 - **FCM:** generate a new service account key in Firebase, upload it in EAS credentials, delete the file, and revoke the old key in Firebase.

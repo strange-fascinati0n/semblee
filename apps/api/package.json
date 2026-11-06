@@ -18,13 +18,13 @@
     "env:check": "tsx scripts/env-check.ts"
   },
   "dependencies": {
+    "@ably/pubsub-server": "^3.0.0",
     "@aws-sdk/client-s3": "^3.1162.0",
     "@aws-sdk/s3-request-presigner": "^3.1162.0",
     "@better-auth/expo": "^1.7.17",
     "@semblee/shared": "workspace:*",
     "@t3-oss/env-nextjs": "^0.13.11",
     "@vercel/functions": "^3.10.6",
-    "ably": "^2.30.0",
     "better-auth": "^1.7.17",
     "drizzle-orm": "^0.45.4",
     "expo-server-sdk": "^8.0.0",
