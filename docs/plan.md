@@ -32,6 +32,8 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
 
 ## Shipped
 
+- Feature: Delete this building in the plan editor (Layers panel), 2026-11-06. No migration. Update only.
+
 - Fix: first sign-in no longer repeats consent and password. No migration. Update only.
 
 - Fix: emulators now register for push, 2026-11-06. No migration. Update only.
