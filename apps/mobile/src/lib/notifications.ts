@@ -1,6 +1,5 @@
 import { correctDeviceTime, DeviceInput, OkResponse } from '@semblee/shared';
 import Constants from 'expo-constants';
-import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance as I, AndroidNotificationVisibility as V } from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
@@ -124,7 +123,6 @@ export const openNotificationSettings = () => Linking.openSettings();
 /** Registers this phone, recording honestly whether notifications are allowed. */
 export async function registerDevice(): Promise<boolean> {
   const allowed = await notificationsAllowed();
-  if (!Device.isDevice && !__DEV__) return allowed;
   const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
   try {
     const { data: expoPushToken } = await Notifications.getExpoPushTokenAsync({ projectId });
