@@ -1,0 +1,33 @@
+{
+  "name": "semblee",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.15.0",
+  "engines": {
+    "node": ">=24.3.0"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.0",
+    "prettier": "^3.9.10",
+    "tsx": "^4.23.15"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @semblee/api --filter @semblee/mobile dev",
+    "android": "pnpm --filter @semblee/mobile android",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "verify": "pnpm check && pnpm --filter @semblee/api build && node scripts/export-check.mjs",
+    "db:generate": "pnpm --filter @semblee/api db:generate",
+    "db:studio": "pnpm --filter @semblee/api db:studio",
+    "db:migrate": "pnpm --filter @semblee/api db:migrate",
+    "db:migrate:deploy": "pnpm --filter @semblee/api db:migrate:deploy",
+    "db:seed": "pnpm --filter @semblee/api db:seed",
+    "admin:bootstrap": "pnpm --filter @semblee/api admin:bootstrap",
+    "env:check": "pnpm --filter @semblee/api env:check",
+    "doctor": "pnpm --filter @semblee/mobile doctor",
+    "prepare": "husky"
+  }
+}
