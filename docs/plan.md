@@ -10,7 +10,7 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
 - [x] Phase 3: Provision
 - [x] Phase 4: Foundations
 - [x] Phase 5: First release (API live; APK build 166f93a5; owner bootstrap pending)
-- [ ] Phase 6: MVP
+- [x] Phase 6: MVP
   - [x] 1. Accounts and the three tiers
   - [x] 2. School summary dashboard
   - [x] 3. Floor plan maker and viewer, pins, meet-up requests, straight-line route
@@ -20,7 +20,7 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
   - [x] 7. Ring command
   - [x] 8. Class announcements
   - [x] Look check (not every screen; see final report)
-- [ ] Phase 7: Wrap-up
+- [x] Phase 7: Wrap-up
 
 ## Roadmap after the MVP
 
@@ -31,3 +31,5 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
 - Ops, after Apple account: iPhone support. Ops at launch: Play Store or managed install, preview environment, backups, wipe production test data.
 
 ## Shipped
+
+- MVP features 1-8, 2026-11-06. Migrations 0000-0002. Build 166f93a5 plus update 3ddd8594. Owner to-dos: run admin bootstrap, finish the FCM key, review consent text.
