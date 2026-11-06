@@ -16,3 +16,9 @@ Newest last.
 - **12 · eas-cli** (default): installed globally only; as a project dependency it breaks frozen installs under pnpm's minimum release age policy.
 - **13 · Expo push security** (default): off, so no `EXPO_ACCESS_TOKEN` for now.
 - **14 · Vercel config** (owner's prompt): `vercel.json` kept although Vercel now recommends `vercel.ts`.
+- **15 · FOR SCHOOL REVIEW: consent text** (default): the first sign-in notice is placeholder wording. It needs review against the Data Privacy Act of 2012 (RA 10173), plus school and parent consent, before real students use the app.
+- **16 · Sign-in limit** (default): five failed tries per username, not per IP, because a whole class shares one school IP. Failed tries are stored in Better Auth's `rate_limit` table.
+- **17 · One first migration** (default): all MVP tables shipped in the first migration, because access checks depend on classes and alerts from day one.
+- **18 · Found** (default): marking Found also records a Safe report, so the student doesn't turn Overdue from an old report.
+- **19 · Hoisted install and Reusables** (default): React Native Reusables Button, Text and Input come from its CLI; sheets, chips and rows are our own small components on the same tokens.
+- **20 · Emergency orange** (default): `#BF5B00` is used behind white text, because the brand `#F57C00` only reaches 2.9:1.

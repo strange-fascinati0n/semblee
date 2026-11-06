@@ -25,6 +25,8 @@ const icon = (Icon: LucideIcon) =>
     return <Icon color={color as string} size={size} />;
   };
 
+export const unstable_settings = { initialRouteName: 'home' };
+
 export default function TabsLayout() {
   const theme = useTheme();
   const { data: me } = useMe();

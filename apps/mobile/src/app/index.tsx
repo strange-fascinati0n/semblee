@@ -1,30 +1,14 @@
 import { ApiError } from '@semblee/shared';
 import { Redirect } from 'expo-router';
-import { useEffect } from 'react';
 import { Screen } from '@/components/screen';
 import { ErrorState, Loading } from '@/components/states';
-import { authClient } from '@/lib/auth';
-import { signOut, useMe } from '@/lib/session';
+import { useMe } from '@/lib/session';
 
-/** Sends each person to the first screen they may reach. */
+/** Sends each person to the first screen they may reach. The server decides who is signed in. */
 export default function Index() {
-  const session = authClient.useSession();
-  const signedIn = Boolean(session.data);
-  const me = useMe(signedIn);
-  const unauthorized = me.error instanceof ApiError && me.error.status === 401;
+  const me = useMe();
 
-  useEffect(() => {
-    if (unauthorized) void signOut();
-  }, [unauthorized]);
-
-  if (session.isPending) {
-    return (
-      <Screen>
-        <Loading />
-      </Screen>
-    );
-  }
-  if (!signedIn || unauthorized) return <Redirect href="/sign-in" />;
+  if (me.error instanceof ApiError && me.error.status === 401) return <Redirect href="/sign-in" />;
   if (me.isError) {
     return (
       <Screen>

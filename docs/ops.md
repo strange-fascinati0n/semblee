@@ -1,7 +1,78 @@
 # Operations
 
-Filled in during provisioning.
+## Resources
+
+| Resource | Name                                                                     | Region / plan        | Dashboard                                                      | Feeds                                        |
+| -------- | ------------------------------------------------------------------------ | -------------------- | -------------------------------------------------------------- | -------------------------------------------- |
+| GitHub   | `strange-fascinati0n/semblee` (private)                                  | personal             | https://github.com/strange-fascinati0n/semblee                 | Vercel deploys                               |
+| Vercel   | `semblee-api`, team scope `pul4ng-k4rtily4`                              | `sin1`, Hobby        | https://vercel.com/pul4ng-k4rtily4/semblee-api                 | https://semblee-api.vercel.app               |
+| Neon     | `semblee-db` (project `curly-dream-82557754`), branches `main` and `dev` | AWS Singapore, free  | Through the Vercel integration                                 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED`      |
+| R2       | `semblee-files`, `semblee-files-dev`                                     | APAC hint, free tier | https://dash.cloudflare.com                                    | `S3_*`; tokens are scoped to one bucket each |
+| Ably     | app `semblee`                                                            | free                 | https://ably.com/accounts                                      | `ABLY_API_KEY`                               |
+| Firebase | project ID `semblee-df9f6`, app `ph.tshs.semblee`                        | Spark                | https://console.firebase.google.com/project/semblee-df9f6      | `google-services.json`, FCM V1 key on EAS    |
+| EAS      | `@strange_fascinati0n/semblee` (`3a7c6d08-10fc-4b2e-8a38-1748cc5b54b8`)  | free                 | https://expo.dev/accounts/strange_fascinati0n/projects/semblee | builds, updates, push                        |
+
+## Environment variables
+
+- Production and preview: Neon's `DATABASE_URL` and `DATABASE_URL_UNPOOLED`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `S3_*`, `ABLY_API_KEY`, `CRON_SECRET`, `APP_STAGE`.
+- Production only: `BOOTSTRAP_TOKEN` (one-time use by `pnpm admin:bootstrap`).
+- Development: the `dev` branch URLs, `DEV_DATABASE_ENDPOINT`, and `semblee-files-dev` credentials.
+- EAS: `EXPO_PUBLIC_API_URL` (public by design), `GOOGLE_SERVICES_JSON` (file secret).
+
+Check them with `pnpm env:check`, which prints names only.
+
+## Ship
+
+Follow the Ship section in `CLAUDE.md`: API first, then an update or a build.
+
+- Roll back the API: `vercel rollback` (asks), then fix forward.
+- Roll back an app update: `eas update:republish` the previous update (asks), then fix forward.
+- Production migrations run only in the Vercel build, through `db:migrate:deploy`.
+
+## Install a new APK
+
+Open the install link from the build on the Android device, allow "install unknown apps" for the browser, and install. On the emulator, download the APK and run `adb install -r <file>.apk`.
+
+## Rotate keys
+
+- **R2:** in Cloudflare, revoke the old bucket token. Create a new one with `POST /user/tokens`, using the "Workers R2 Storage Bucket Item Write" group on resource `com.cloudflare.edge.r2.bucket.<account>_default_<bucket>`. The S3 key ID is the token ID, and the secret is the SHA-256 of the token value. Update `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` with `vercel env add <NAME> <environment> --force`, piping the value in.
+- **Ably:** create a key in the app, update `ABLY_API_KEY` in all environments, then revoke the old key. The API sends `clientId: semblee-api`, because this app refuses requests with no client identity.
+- **Better Auth secret:** generate 32 random bytes and update `BETTER_AUTH_SECRET`. Everyone is signed out.
+- **Cron:** generate and update `CRON_SECRET`.
+- **FCM:** generate a new service account key in Firebase, upload it in EAS credentials, delete the file, and revoke the old key in Firebase.
+
+The Cloudflare bootstrap token can create other tokens. Delete it from Cloudflare if you won't rotate soon, and create a new one from the "Create additional tokens" template when you need it.
+
+## Free-tier watch list
+
+| Service      | Limit we rely on                                                  | When to act                                                                          |
+| ------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| EAS          | 15 Android builds a month                                         | Prefer `eas update`; plan native changes together                                    |
+| Ably         | 200 connections, 6M messages a month                              | Students poll by design. Upgrade if staff connections or messages get near the limit |
+| Neon         | 1 GB storage, 100 compute hours a month                           | Upgrade before real use if compute runs out                                          |
+| Vercel Hobby | Non-commercial use, function and bandwidth limits, one daily cron | Move to Pro if the school adopts it officially                                       |
+| R2           | 10 GB, 1M writes and 10M reads a month                            | Plan backgrounds are small                                                           |
+
+## Local Android builds on this PC
+
+- The build needs CMake 3.31.6 from the Android SDK. See `.claude/rules/stack.md`.
+- Native files build in `C:\sbx`; it can be deleted while no build is running.
+- The PC has 16 GB of RAM. Gradle daemons plus the emulator can exhaust it and crash the emulator. Run `gradlew --stop` after a build, and start the emulator with `-memory 2048`.
+
+## Running the paper's tests
+
+No Android phone was available during setup. Everything below needs at least one real Android phone before it can be reported as a result.
+
+- **Push speed:** for one alert, compare `push_delivery.sent_at` with `device_received_at`. Device times are corrected by the clock offset from `GET /api/time`. A missing `device_received_at` means unknown, because Android may not run the background handler with the app closed.
+- **Delivery rate:** `receipt_status = 'ok'` means Expo handed the message to FCM. It doesn't prove the phone showed it. Pair it with a manual count of phones that rang.
+- **"I Am Safe" load:** have every test phone tap at once, then time `status_report.created_at` against the roster update.
+- **Battery:** measure standby and active use on real phones with Android's battery usage screen. Emulators can't measure this.
+- **Functional pass:** use the phone checklist from the final report.
 
 ## Honest limits
 
 Delivery is usually seconds but not guaranteed. Battery saver, phone-maker restrictions, Do Not Disturb and silent mode can delay or mute a notification. No full-screen takeover is promised.
+
+## At launch (through Ops prompts)
+
+iPhone support (Apple account), distribution to student phones (Play Store or managed install), a preview setup, backups and restore, wiping production test data, setting `APP_STAGE=live`, and replacing the consent placeholder after the school reviews it.
