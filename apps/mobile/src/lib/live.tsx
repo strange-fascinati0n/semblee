@@ -29,9 +29,9 @@ async function fetchLive(): Promise<LiveState> {
   return live;
 }
 
-async function loadSavedLive(): Promise<LiveState | undefined> {
+async function loadSavedLive(): Promise<LiveState | null> {
   const raw = await AsyncStorage.getItem(KEY).catch(() => null);
-  return raw ? LiveResponse.parse(JSON.parse(raw)) : undefined;
+  return raw ? LiveResponse.parse(JSON.parse(raw)) : null;
 }
 
 /** 15 s during an alert, 60 s otherwise, and only while the app is open. */

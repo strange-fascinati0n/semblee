@@ -1,0 +1,17 @@
+{
+  "cli": { "version": ">= 27.5.0", "appVersionSource": "local" },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "development",
+      "android": { "buildType": "apk" }
+    },
+    "production": {
+      "distribution": "internal",
+      "channel": "production",
+      "environment": "production",
+      "android": { "buildType": "apk" }
+    }
+  }
+}

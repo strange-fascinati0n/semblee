@@ -16,7 +16,7 @@ export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: 'pg', schema }),
   emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 8 },
   trustedOrigins: ['semblee://'],
-  advanced: { database: { generateId: 'uuid' } },
+  advanced: { database: { generateId: () => crypto.randomUUID() } },
   session: { expiresIn: 60 * 60 * 24 * 90, updateAge: 60 * 60 * 24 },
   rateLimit: {
     enabled: true,

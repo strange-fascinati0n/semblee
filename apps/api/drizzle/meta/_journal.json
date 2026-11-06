@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1793949501413,
+      "tag": "0000_dazzling_deathstrike",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793949508452,
+      "tag": "0001_overdue_view",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793950586661,
+      "tag": "0002_confused_viper",
+      "breakpoints": true
+    }
+  ]
+}

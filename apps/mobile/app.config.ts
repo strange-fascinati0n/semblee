@@ -48,7 +48,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
   ],
   experiments: { typedRoutes: true, reactCompiler: true },
+  owner: 'strange_fascinati0n',
+  updates: { url: 'https://u.expo.dev/3a7c6d08-10fc-4b2e-8a38-1748cc5b54b8' },
   extra: {
     ...config.extra,
+    eas: { projectId: '3a7c6d08-10fc-4b2e-8a38-1748cc5b54b8' },
   },
 });
