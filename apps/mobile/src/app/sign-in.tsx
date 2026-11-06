@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { authClient } from '@/lib/auth';
-import { queryClient } from '@/lib/query';
+import { refreshMe } from '@/lib/session';
 
 export default function SignIn() {
   const router = useRouter();
@@ -33,7 +33,7 @@ export default function SignIn() {
       }
       return;
     }
-    await queryClient.invalidateQueries();
+    await refreshMe();
     router.replace('/');
   }
 

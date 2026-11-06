@@ -32,6 +32,8 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
 
 ## Shipped
 
+- Fix: first sign-in no longer repeats consent and password. No migration. Update only.
+
 - Fix: emulators now register for push, 2026-11-06. No migration. Update only.
 
 - MVP features 1-8, 2026-11-06. Migrations 0000-0002. Build 166f93a5 plus update 3ddd8594. Owner to-dos: run admin bootstrap, finish the FCM key, review consent text.
