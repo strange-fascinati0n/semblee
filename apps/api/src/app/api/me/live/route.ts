@@ -1,0 +1,107 @@
+import type { LiveState } from '@semblee/shared';
+import { and, count, desc, eq, gt, isNull } from 'drizzle-orm';
+import { getBannerAlert, toAlertView } from '@/features/alerts/queries';
+import { getPublishedPlan } from '@/features/plan/queries';
+import {
+  attendanceToday,
+  getCheckinInterval,
+  loadStatuses,
+} from '@/features/status/queries';
+import { requireUser } from '@/server/authz';
+import { db } from '@/server/db';
+import {
+  announcement,
+  meetupRequest,
+  pin,
+  ringCommand,
+  statusReport,
+} from '@/server/db/schema';
+import { route } from '@/server/http';
+import { checkPushReceipts } from '@/server/push';
+
+/** Everything a polling app needs in one small response. */
+export const GET = route(async (request): Promise<LiveState> => {
+  const user = await requireUser(request);
+  const [alertRow, intervalMinutes, published] = await Promise.all([
+    getBannerAlert(),
+    getCheckinInterval(),
+    getPublishedPlan(),
+  ]);
+  if (Math.random() < 0.05) await checkPushReceipts().catch(() => undefined);
+
+  let my: LiveState['my'] = null;
+  if (alertRow?.state === 'active') {
+    const attendance = user.role === 'student' ? await attendanceToday([user.id]) : new Map();
+    const statuses = await loadStatuses(alertRow, [user.id], attendance);
+    const [last] = await db
+      .select({ createdAt: statusReport.createdAt })
+      .from(statusReport)
+      .where(and(eq(statusReport.alertId, alertRow.id), eq(statusReport.userId, user.id)))
+      .orderBy(desc(statusReport.createdAt))
+      .limit(1);
+    const since = last?.createdAt ?? alertRow.startedAt;
+    my = {
+      status: statuses.get(user.id)!.status,
+      lastReportAt: last?.createdAt ?? null,
+      nextCheckinAt: new Date(since.getTime() + intervalMinutes * 60_000),
+    };
+  }
+
+  const [ring] =
+    user.role === 'student'
+      ? await db
+          .select({
+            id: ringCommand.id,
+            sentAt: ringCommand.sentAt,
+            expiresAt: ringCommand.expiresAt,
+            dismissedAt: ringCommand.dismissedAt,
+          })
+          .from(ringCommand)
+          .where(
+            and(
+              eq(ringCommand.studentId, user.id),
+              isNull(ringCommand.dismissedAt),
+              gt(ringCommand.expiresAt, new Date()),
+            ),
+          )
+          .orderBy(desc(ringCommand.sentAt))
+          .limit(1)
+      : [];
+
+  const [meetup] = user.classId
+    ? await db
+        .select({ label: pin.label })
+        .from(pin)
+        .where(
+          and(eq(pin.classId, user.classId), eq(pin.kind, 'meetup'), isNull(pin.archivedAt)),
+        )
+    : [];
+
+  const [latest] = await db
+    .select({ id: announcement.id })
+    .from(announcement)
+    .where(user.role === 'admin' ? undefined : eq(announcement.classId, user.classId ?? ''))
+    .orderBy(desc(announcement.createdAt))
+    .limit(1)
+    .catch(() => []);
+
+  const [pending] =
+    user.role === 'admin'
+      ? await db
+          .select({ total: count() })
+          .from(meetupRequest)
+          .where(eq(meetupRequest.status, 'pending'))
+      : [];
+
+  return {
+    serverTime: Date.now(),
+    alert: alertRow ? await toAlertView(alertRow) : null,
+    my,
+    checkinIntervalMinutes: intervalMinutes,
+    planVersion: published?.number ?? null,
+    ring: ring ?? null,
+    meetup: meetup ?? null,
+    latestAnnouncementId: latest?.id ?? null,
+    pendingRequests: pending?.total ?? 0,
+  };
+});

@@ -1,0 +1,223 @@
+/** Dev database only. `--scenario alert` adds an active alert with every status represented. */
+import { randomBytes } from 'node:crypto';
+import { appendFileSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { assertDevDb } from './assert-dev-db';
+import { loadLocalEnv } from './load-env';
+
+loadLocalEnv();
+assertDevDb();
+
+const FIRST = 'Ana Jomar Kyla Mark Lia Paolo Bea Miguel Rina Carlo Tess Enzo Mika Noel Ivy Rafa Gia Leo Nina Dan'.split(' ');
+const LAST = 'Cruz Reyes Lim Santos Garcia Torres Ramos Flores Bautista Mendoza'.split(' ');
+
+function secretPassword(): string {
+  return `${randomBytes(8).toString('hex')}a1`;
+}
+
+function square(x: number, y: number, w: number, h: number) {
+  return [
+    { x, y },
+    { x: x + w, y },
+    { x: x + w, y: y + h },
+    { x, y: y + h },
+  ];
+}
+
+async function main() {
+  const { defaultPlan, manilaDateKey, ROOM_COLORS, applyStagePrefix } = await import('@semblee/shared');
+  const { createAccount } = await import('../src/server/accounts');
+  const { db } = await import('../src/server/db');
+  const s = await import('../src/server/db/schema');
+  const { sql } = await import('drizzle-orm');
+
+  await db.execute(sql`truncate table
+    "user", class, floor_plan_version, hotline, alert, setting, rate_limit, verification
+    restart identity cascade`);
+
+  const passwords = {
+    admin: secretPassword(),
+    teacher: secretPassword(),
+    student: secretPassword(),
+  };
+  const account = (username: string, displayName: string, role: 'admin' | 'teacher' | 'student', password: string) =>
+    createAccount({ username, displayName, role, password, mustChangePassword: false });
+
+  const adminId = await account('nsantos', 'Nurse Santos', 'admin', passwords.admin);
+  const reyesId = await account('jreyes', 'Mr. Reyes', 'teacher', passwords.teacher);
+  const dizonId = await account('mdizon', 'Ms. Dizon', 'teacher', secretPassword());
+
+  const [newton] = await db
+    .insert(s.schoolClass)
+    .values({ grade: 11, section: 'Newton', adviserId: reyesId })
+    .returning();
+  const [curie] = await db
+    .insert(s.schoolClass)
+    .values({ grade: 12, section: 'Curie', adviserId: dizonId })
+    .returning();
+
+  const studentIds: string[] = [];
+  const classOf: Record<string, string> = {};
+  for (let i = 0; i < 40; i++) {
+    const long = i === 3;
+    const firstName = long ? 'Maria Fernanda Concepcion Isabella' : FIRST[i % FIRST.length]!;
+    const lastName = long ? 'Villanueva-Dela Cruz y Bonifacio' : LAST[i % LAST.length]!;
+    const username = long ? 'maria.villanueva' : i === 0 ? 'ana.cruz' : `student${i}`;
+    const classId = i < 20 ? newton!.id : curie!.id;
+    const id = await account(
+      username,
+      `${firstName} ${lastName}`,
+      'student',
+      i === 0 ? passwords.student : secretPassword(),
+    );
+    await db.insert(s.studentProfile).values({ userId: id, classId, firstName, lastName });
+    studentIds.push(id);
+    classOf[id] = classId;
+  }
+
+  await db.update(s.user).set({ consentAcceptedAt: new Date() });
+
+  const today = manilaDateKey(new Date());
+  await db.insert(s.attendance).values(
+    studentIds.map((studentId, i) => ({
+      studentId,
+      date: today,
+      status: i === 7 || i === 25 ? ('absent' as const) : ('present' as const),
+      markedBy: i < 20 ? reyesId : dizonId,
+    })),
+  );
+
+  const plan = defaultPlan();
+  const main = plan.buildings[0]!;
+  main.levels.forEach((level, index) => {
+    level.exits = [{ id: `${level.id}-exit`, x: 0, y: 5, label: 'Stairs exit' }];
+    if (level.name === 'Rooftop') return;
+    const floor = index + 1;
+    level.rooms = [
+      {
+        id: `${level.id}-hall`,
+        name: 'Hallway',
+        type: 'hallway',
+        color: ROOM_COLORS.hallway,
+        polygon: square(0, 4, 30, 2),
+      },
+      ...[1, 2, 3].map((n) => ({
+        id: `${level.id}-r${n}`,
+        name: `Room ${floor}0${n}`,
+        type: 'classroom' as const,
+        color: ROOM_COLORS.classroom,
+        polygon: square((n - 1) * 10, 6, 10, 8),
+        capacity: 40,
+      })),
+    ];
+    level.stairs = [{ id: `${level.id}-st`, x: 0, y: 0, width: 3, height: 4 }];
+    level.doors = [{ id: `${level.id}-d1`, x: 5, y: 6, rotation: 0, width: 1 }];
+    level.labels = [{ id: `${level.id}-l1`, x: 12, y: 2, text: `${level.name} wing` }];
+  });
+  const grounds = plan.buildings[1]!.levels[0]!;
+  grounds.exits = [{ id: 'gate-exit', x: 0, y: 20, label: 'Gate' }];
+  grounds.rooms = [
+    {
+      id: 'oval',
+      name: 'Oval',
+      type: 'outdoor',
+      color: ROOM_COLORS.outdoor,
+      polygon: square(5, 5, 50, 30),
+    },
+    {
+      id: 'parking',
+      name: 'Parking',
+      type: 'outdoor',
+      color: ROOM_COLORS.outdoor,
+      polygon: square(60, 5, 20, 15),
+    },
+  ];
+
+  await db.insert(s.floorPlanVersion).values({
+    number: 1,
+    status: 'published',
+    json: plan,
+    publishedAt: new Date(),
+    publishedBy: adminId,
+  });
+
+  await db.insert(s.pin).values([
+    { kind: 'assembly', label: 'Oval north', buildingId: 'grounds', levelId: 'grounds-out', x: 20, y: 10, createdBy: adminId },
+    { kind: 'safe_zone', label: 'Gym lobby', buildingId: 'main', levelId: 'main-1f', x: 25, y: 5, createdBy: adminId },
+    { kind: 'exit', label: 'East exit', buildingId: 'main', levelId: 'main-1f', x: 29, y: 5, createdBy: adminId },
+    { kind: 'meetup', label: '11-Newton meet-up', buildingId: 'grounds', levelId: 'grounds-out', x: 15, y: 12, classId: newton!.id, createdBy: adminId },
+  ]);
+
+  await db.insert(s.hotline).values([
+    { name: 'School Clinic', number: '09000000001', description: 'Sample number', sortOrder: 0 },
+    { name: 'Fire Station', number: '0200000000', description: 'Sample number', sortOrder: 1 },
+    { name: 'Barangay Hall', number: '09000000002', description: 'Sample number', sortOrder: 2 },
+  ]);
+
+  await db.insert(s.setting).values({ id: 1 });
+
+  if (process.argv.includes('--scenario') && process.argv.includes('alert')) {
+    const startedAt = new Date(Date.now() - 8 * 60_000);
+    const [row] = await db
+      .insert(s.alert)
+      .values({
+        type: 'fire',
+        severity: 'critical',
+        message: applyStagePrefix('Evacuate using the nearest stairs. Go to the oval.', 'prelaunch'),
+        targetBuildingId: 'main',
+        startedBy: adminId,
+        startedAt,
+      })
+      .returning();
+    const alertId = row!.id;
+    const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000);
+
+    await db.insert(s.statusReport).values(
+      studentIds.flatMap((userId, i) => {
+        if (i === 1 || i === 2 || i === 21) return []; // Unknown turns Overdue; 8 min have passed
+        if (i === 4) {
+          return [{ alertId, userId, status: 'needs_help' as const, source: 'self' as const, note: 'Hurt ankle', createdAt: minutesAgo(2) }];
+        }
+        if (i === 5) {
+          return [{ alertId, userId, status: 'safe' as const, source: 'self' as const, createdAt: minutesAgo(7) }];
+        }
+        if (i === 7 || i === 25) return [];
+        return [{ alertId, userId, status: 'safe' as const, source: 'self' as const, createdAt: minutesAgo(1) }];
+      }),
+    );
+    await db.insert(s.missingFlag).values({ alertId, studentId: studentIds[2]!, flaggedBy: reyesId });
+    await db.insert(s.studentLocation).values({
+      userId: studentIds[0]!,
+      alertId,
+      buildingId: 'main',
+      levelId: 'main-3f',
+      x: 12,
+      y: 9,
+      roomId: 'main-3f-r2',
+    });
+  }
+
+  const file = join(import.meta.dirname, '../.env.local');
+  const lines = readFileSync(file, 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => !line.startsWith('SEED_'));
+  lines.push(
+    `SEED_ADMIN_USERNAME=nsantos`,
+    `SEED_ADMIN_PASSWORD=${passwords.admin}`,
+    `SEED_TEACHER_USERNAME=jreyes`,
+    `SEED_TEACHER_PASSWORD=${passwords.teacher}`,
+    `SEED_STUDENT_USERNAME=ana.cruz`,
+    `SEED_STUDENT_PASSWORD=${passwords.student}`,
+    '',
+  );
+  appendFileSync(file, '');
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(file, lines.join('\n'));
+  console.log('Seeded: 1 admin, 2 teachers, 2 classes, 40 students, plan, pins, hotlines.');
+  process.exit(0);
+}
+
+main().catch((error: Error) => {
+  console.error(error.message);
+  process.exit(1);
+});

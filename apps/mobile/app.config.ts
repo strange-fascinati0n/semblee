@@ -25,6 +25,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     predictiveBackGestureEnabled: false,
   },
   plugins: [
+    './plugins/with-short-cxx.js',
     'expo-router',
     [
       'expo-splash-screen',

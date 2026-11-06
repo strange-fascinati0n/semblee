@@ -1,0 +1,64 @@
+import { can, firstSignInGate, type Action, type Actor, type Role, type Scope } from '@semblee/shared';
+import { eq } from 'drizzle-orm';
+import { auth } from './auth';
+import { db } from './db';
+import { HttpError, forbidden } from './http';
+import { user as userTable } from './db/schema';
+import { advisoryClassId } from '@/features/accounts/queries';
+import { hasActiveAlert } from '@/features/alerts/active';
+
+export type CurrentUser = Actor & {
+  username: string;
+  displayName: string;
+  classId: string | null;
+  mustChangePassword: boolean;
+  consentAcceptedAt: Date | null;
+};
+
+async function loadUser(request: Request): Promise<CurrentUser> {
+  const session = await auth.api.getSession({ headers: request.headers });
+  if (!session) throw new HttpError(401, 'unauthorized', 'Please sign in.');
+
+  const [row] = await db.select().from(userTable).where(eq(userTable.id, session.user.id));
+  if (!row || row.archivedAt) throw new HttpError(401, 'unauthorized', 'Please sign in.');
+
+  const role = row.role as Role;
+  return {
+    id: row.id,
+    role,
+    username: row.username ?? '',
+    displayName: row.displayName,
+    archivedAt: row.archivedAt,
+    classId: await advisoryClassId(row.id, role),
+    mustChangePassword: row.mustChangePassword,
+    consentAcceptedAt: row.consentAcceptedAt,
+  };
+}
+
+/** Signed in, with the first sign-in steps done. Every protected route starts here. */
+export async function requireUser(request: Request): Promise<CurrentUser> {
+  const user = await loadUser(request);
+  const gate = firstSignInGate(user);
+  if (gate) throw new HttpError(403, gate, 'Finish setting up your account first.');
+  return user;
+}
+
+/** For the routes a user needs before the gate opens: me, consent and change password. */
+export const requireUserBeforeGate = loadUser;
+
+export async function requirePermission(
+  request: Request,
+  action: Action,
+  scope?: Scope,
+): Promise<CurrentUser> {
+  const user = await requireUser(request);
+  const alertActive =
+    action === 'contact.view' || action === 'location.view' ? await hasActiveAlert() : false;
+  if (!can(user, action, scope, { alertActive })) throw forbidden();
+  return user;
+}
+
+/** Class-scoped actions: the teacher of this class, or any admin. */
+export function requireClassAccess(request: Request, action: Action, classId: string) {
+  return requirePermission(request, action, { kind: 'class', classId });
+}

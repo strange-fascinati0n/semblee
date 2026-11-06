@@ -1,0 +1,5 @@
+{
+  "regions": ["sin1"],
+  "buildCommand": "pnpm db:migrate:deploy && pnpm build",
+  "crons": [{ "path": "/api/cron/purge-locations", "schedule": "0 18 * * *" }]
+}
