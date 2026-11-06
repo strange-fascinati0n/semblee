@@ -9,17 +9,17 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
 - [x] Phase 2: Scaffold, gates, agent files
 - [x] Phase 3: Provision
 - [x] Phase 4: Foundations
-- [ ] Phase 5: First release
+- [x] Phase 5: First release (API live; APK build 166f93a5; owner bootstrap pending)
 - [ ] Phase 6: MVP
   - [x] 1. Accounts and the three tiers
   - [x] 2. School summary dashboard
-  - [ ] 3. Floor plan maker and viewer, pins, meet-up requests, straight-line route
-  - [ ] 4. Hotlines
-  - [ ] 5. Alerts and push
-  - [ ] 6. "I Am Safe", check-in, roster, roll call, Missing/Found
-  - [ ] 7. Ring command
-  - [ ] 8. Class announcements
-  - [ ] Look check
+  - [x] 3. Floor plan maker and viewer, pins, meet-up requests, straight-line route
+  - [x] 4. Hotlines
+  - [x] 5. Alerts and push
+  - [x] 6. "I Am Safe", check-in, roster, roll call, Missing/Found
+  - [x] 7. Ring command
+  - [x] 8. Class announcements
+  - [x] Look check (not every screen; see final report)
 - [ ] Phase 7: Wrap-up
 
 ## Roadmap after the MVP
