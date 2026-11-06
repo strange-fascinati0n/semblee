@@ -877,6 +877,20 @@ export default function Editor() {
     <Text className="text-muted-foreground">Tap a room to see its properties.</Text>
   );
 
+  const switcher = (
+    <LevelSwitcher
+      plan={plan}
+      buildingId={building.id}
+      levelId={level.id}
+      onChange={(nextBuilding, nextLevel) => {
+        setBuildingId(nextBuilding);
+        setLevelId(nextLevel);
+        setSelectedId(null);
+        setPolyPoints([]);
+      }}
+    />
+  );
+
   const canvas = (
     <FloorCanvas
       level={level}
@@ -936,7 +950,7 @@ export default function Editor() {
   );
 
   return (
-    <Screen edges={['left', 'right', 'bottom']}>
+    <Screen edges={height > 500 ? ['left', 'right', 'bottom'] : ['top', 'left', 'right', 'bottom']}>
       <Stack.Screen
         options={{
           title: 'Edit plan',
@@ -955,19 +969,7 @@ export default function Editor() {
             <Text>Publish</Text>
           </Button>
         </View>
-        {height > 500 ? (
-          <LevelSwitcher
-            plan={plan}
-            buildingId={building.id}
-            levelId={level.id}
-            onChange={(nextBuilding, nextLevel) => {
-              setBuildingId(nextBuilding);
-              setLevelId(nextLevel);
-              setSelectedId(null);
-              setPolyPoints([]);
-            }}
-          />
-        ) : null}
+        {twoPane ? null : switcher}
         {readOnly && draft.lock ? (
           <View className="gap-2 rounded-lg bg-card p-3">
             <Text className="font-semibold">
@@ -985,15 +987,18 @@ export default function Editor() {
 
       <View className="flex-1 flex-row">
         {twoPane ? (
-          <ScrollView className="w-56 border-r border-border" contentContainerClassName="gap-2 p-3">
-            {layersPanel}
-          </ScrollView>
+          <View className="border-r border-border" style={{ width: 220 }}>
+            <ScrollView contentContainerClassName="gap-2 p-3">
+              {switcher}
+              {layersPanel}
+            </ScrollView>
+          </View>
         ) : null}
         <View className="flex-1">{canvas}</View>
         {twoPane ? (
-          <ScrollView className="w-64 border-l border-border" contentContainerClassName="gap-2 p-3">
-            {propsPanel}
-          </ScrollView>
+          <View className="border-l border-border" style={{ width: 240 }}>
+            <ScrollView contentContainerClassName="gap-2 p-3">{propsPanel}</ScrollView>
+          </View>
         ) : null}
       </View>
 

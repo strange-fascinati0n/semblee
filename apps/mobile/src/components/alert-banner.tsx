@@ -200,7 +200,8 @@ export function AlertBanner() {
           size="lg"
           variant="outline"
           className="border-2 bg-white active:bg-white"
-          style={{ borderColor: theme.red }}
+          // Set here, because the outline variant's dark mode fill would hide the red text.
+          style={{ borderColor: theme.red, backgroundColor: '#FFFFFF' }}
           onPress={() => setHelpOpen(true)}
           accessibilityLabel="Need help"
         >

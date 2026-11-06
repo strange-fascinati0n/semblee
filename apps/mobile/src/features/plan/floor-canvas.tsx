@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/refs -- the ref is only read inside gesture callbacks, never while rendering */
 import {
   polygonBounds,
   polygonCentroid,
@@ -5,7 +6,7 @@ import {
   type PinKind,
   type Point,
 } from '@semblee/shared';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -145,13 +146,19 @@ export function FloorCanvas({
     [fit, width, height],
   );
 
+  // A gesture keeps the callbacks it started with, so they read the latest handlers from here.
+  const handlers = useRef({ onTap, onDragStart, onDragMove, onDragEnd, toWorld });
+  useEffect(() => {
+    handlers.current = { onTap, onDragStart, onDragMove, onDragEnd, toWorld };
+  });
+
   const tapJs = (x: number, y: number, s: number, dx: number, dy: number) =>
-    onTap?.(toWorld(x, y, s, dx, dy));
+    handlers.current.onTap?.(handlers.current.toWorld(x, y, s, dx, dy));
   const dragStartJs = (x: number, y: number, s: number, dx: number, dy: number) =>
-    onDragStart?.(toWorld(x, y, s, dx, dy));
+    handlers.current.onDragStart?.(handlers.current.toWorld(x, y, s, dx, dy));
   const dragMoveJs = (x: number, y: number, s: number, dx: number, dy: number) =>
-    onDragMove?.(toWorld(x, y, s, dx, dy));
-  const dragEndJs = () => onDragEnd?.();
+    handlers.current.onDragMove?.(handlers.current.toWorld(x, y, s, dx, dy));
+  const dragEndJs = () => handlers.current.onDragEnd?.();
 
   const tap = Gesture.Tap().onEnd((event) => {
     scheduleOnRN(tapJs, event.x, event.y, scale.value, tx.value, ty.value);
