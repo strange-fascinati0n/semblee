@@ -9,6 +9,7 @@ import {
   PIN_LABELS,
   PlanVersionsResponse,
   polygonBounds,
+  removeBuilding,
   ROOM_COLORS,
   ROOM_TYPE_LABELS,
   ROOM_TYPES,
@@ -206,6 +207,7 @@ export default function Editor() {
   const [issues, setIssues] = useState<PublishIssue[]>([]);
   const [warnings, setWarnings] = useState<PublishIssue[]>([]);
   const [restoreId, setRestoreId] = useState<string | null>(null);
+  const [deleteBuilding, setDeleteBuilding] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -796,6 +798,16 @@ export default function Editor() {
       >
         <Text>+ Building</Text>
       </Button>
+      <Button
+        variant="destructive"
+        disabled={readOnly || plan.buildings.length <= 1}
+        onPress={() => {
+          setPanel(null);
+          setDeleteBuilding(true);
+        }}
+      >
+        <Text>Delete this building</Text>
+      </Button>
     </>
   );
 
@@ -1179,6 +1191,22 @@ export default function Editor() {
         busy={publish.isPending}
         onConfirm={() => publish.mutate(true)}
         onClose={() => setWarnings([])}
+      />
+      <ConfirmSheet
+        open={deleteBuilding}
+        title={`Delete ${building.name}?`}
+        message="This removes all its levels and rooms from the draft. Undo brings them back."
+        confirmText="Delete"
+        destructive
+        onConfirm={() => {
+          const next = removeBuilding(plan, building.id);
+          draft.commit(next);
+          setBuildingId(next.buildings[0]!.id);
+          setLevelId(next.buildings[0]!.levels[0]!.id);
+          setSelectedId(null);
+          setDeleteBuilding(false);
+        }}
+        onClose={() => setDeleteBuilding(false)}
       />
       <ConfirmSheet
         open={Boolean(restoreId)}

@@ -230,3 +230,9 @@ export function checkPublish(plan: FloorPlan): PublishCheck {
   }
   return check;
 }
+
+/** The last building stays, so the plan always has a level to open. */
+export function removeBuilding(plan: FloorPlan, buildingId: string): FloorPlan {
+  if (plan.buildings.length <= 1) return plan;
+  return { ...plan, buildings: plan.buildings.filter((building) => building.id !== buildingId) };
+}
