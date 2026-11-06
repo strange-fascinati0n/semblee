@@ -1,0 +1,159 @@
+import {
+  ALERT_SEVERITIES,
+  ALERT_TEMPLATES,
+  ALERT_TYPE_LABELS,
+  ALERT_TYPES,
+  AlertCreatedResponse,
+  alertTitle,
+  MapResponse,
+  SEVERITY_META,
+  TEST_PREFIX,
+  type AlertSeverity,
+  type AlertType,
+} from '@semblee/shared';
+import { Stack, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { Field } from '@/components/field';
+import { FilterRow } from '@/components/filter-row';
+import { Screen } from '@/components/screen';
+import { Sheet } from '@/components/sheet';
+import { SlideToSend } from '@/components/slide-to-send';
+import { Text } from '@/components/ui/text';
+import { Button } from '@/components/ui/button';
+import { api } from '@/lib/api';
+import { useApi, useSend } from '@/lib/hooks';
+import { useTheme } from '@/lib/theme';
+import { cn } from '@/lib/utils';
+
+export default function AlertNew() {
+  const router = useRouter();
+  const theme = useTheme();
+  const map = useApi(['map'], '/api/plan', MapResponse);
+  const [type, setType] = useState<AlertType>('fire');
+  const [severity, setSeverity] = useState<AlertSeverity>('critical');
+  const [message, setMessage] = useState('');
+  const [target, setTarget] = useState('all');
+  const [confirming, setConfirming] = useState(false);
+
+  const buildings = [
+    { value: 'all', label: 'Whole school' },
+    ...(map.data?.plan?.buildings ?? []).map((item) => ({ value: item.id, label: item.name })),
+  ];
+
+  const send = useSend(
+    () =>
+      api('/api/alerts', AlertCreatedResponse, {
+        method: 'POST',
+        body: {
+          type,
+          severity,
+          message,
+          targetBuildingId: target === 'all' ? null : target,
+        },
+      }),
+    {
+      success: 'Alert sent',
+      onDone: ({ alert }) => {
+        setConfirming(false);
+        router.replace(`/alert/${alert.id}`);
+      },
+    },
+  );
+
+  return (
+    <Screen scroll>
+      <Stack.Screen options={{ title: 'Trigger alert' }} />
+      <Text className="font-bold">Type</Text>
+      <View className="flex-row flex-wrap gap-2">
+        {ALERT_TYPES.map((item) => (
+          <Pressable
+            key={item}
+            accessibilityRole="button"
+            accessibilityState={{ selected: type === item }}
+            onPress={() => {
+              setType(item);
+              setMessage('');
+            }}
+            className={cn(
+              'min-h-16 min-w-[47%] flex-1 items-center justify-center rounded-xl border border-border bg-card',
+              type === item && 'bg-primary',
+            )}
+          >
+            <Text className={cn('text-lg font-bold', type === item && 'text-primary-foreground')}>
+              {ALERT_TYPE_LABELS[item]}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text className="font-bold">Severity</Text>
+      <View className="flex-row gap-2">
+        {ALERT_SEVERITIES.map((item) => {
+          const meta = SEVERITY_META[item];
+          return (
+            <Pressable
+              key={item}
+              accessibilityRole="button"
+              accessibilityState={{ selected: severity === item }}
+              onPress={() => setSeverity(item)}
+              className="min-h-16 flex-1 items-center justify-center rounded-xl"
+              style={{
+                backgroundColor: meta.background,
+                borderWidth: severity === item ? 4 : 0,
+                borderColor: theme.text,
+              }}
+            >
+              <Text className="font-extrabold" style={{ color: meta.text }}>
+                {meta.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text className="font-bold">Quick messages</Text>
+      {ALERT_TEMPLATES[type].map((template) => (
+        <Button
+          key={template}
+          variant="outline"
+          className="h-auto py-2"
+          onPress={() => setMessage(template)}
+        >
+          <Text className="text-left text-sm">{template}</Text>
+        </Button>
+      ))}
+      <Field
+        label="Message"
+        value={message}
+        onChangeText={setMessage}
+        multiline
+        maxLength={280}
+        className="min-h-24 py-3"
+        textAlignVertical="top"
+        hint={`Before launch, messages start with "${TEST_PREFIX.trim()}". ${message.length}/280`}
+      />
+      <Text className="font-bold">Building (optional)</Text>
+      <FilterRow options={buildings} value={target} onChange={setTarget} />
+      <Button
+        size="lg"
+        className="bg-emergency active:bg-emergency"
+        disabled={!message.trim()}
+        onPress={() => setConfirming(true)}
+      >
+        <Text className="font-extrabold text-white">Review</Text>
+      </Button>
+      <Sheet
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        title={`Send ${alertTitle(type, severity)
+          .replace(' · ', ' ')
+          .replace(/(\w+) (\w+)/, '$2 $1')} alert to everyone?`}
+      >
+        <Text>
+          {TEST_PREFIX}
+          {message}
+        </Text>
+        <SlideToSend disabled={send.isPending} onSend={() => send.mutate(undefined)} />
+      </Sheet>
+    </Screen>
+  );
+}

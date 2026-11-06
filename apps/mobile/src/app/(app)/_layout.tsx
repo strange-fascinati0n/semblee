@@ -2,6 +2,7 @@ import { Redirect, Stack } from 'expo-router';
 import { Screen } from '@/components/screen';
 import { Loading } from '@/components/states';
 import { NotificationsIntro } from '@/components/notifications-intro';
+import { RingOverlay } from '@/components/ring-overlay';
 import { LiveProvider } from '@/lib/live';
 import { useMe } from '@/lib/session';
 
@@ -22,6 +23,7 @@ export default function AppLayout() {
         <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         </Stack>
+        <RingOverlay />
       </NotificationsIntro>
     </LiveProvider>
   );

@@ -11,8 +11,8 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
 - [x] Phase 4: Foundations
 - [ ] Phase 5: First release
 - [ ] Phase 6: MVP
-  - [ ] 1. Accounts and the three tiers
-  - [ ] 2. School summary dashboard
+  - [x] 1. Accounts and the three tiers
+  - [x] 2. School summary dashboard
   - [ ] 3. Floor plan maker and viewer, pins, meet-up requests, straight-line route
   - [ ] 4. Hotlines
   - [ ] 5. Alerts and push
