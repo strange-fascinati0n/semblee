@@ -81,4 +81,5 @@ iPhone support (Apple account), distribution to student phones (Play Store or ma
 
 - 2026-11-06, emulator with the production APK: a TEST alert arrived with the app closed, and tapping it opened the banner. Delivery time was not measured. Run with `npx tsx scripts/test-alert.ts` in `apps/api`, which waits 30 s so one device can receive with the app closed. Swipe the app away; a force-stopped app gets no push. `npx tsx scripts/test-ring.ts` does the same for a ring, signed in as the adviser.
 - 2026-11-06, emulator: the first floor plan published and showed on the Map tab. Background photo upload is still untested.
-- Not yet tested: a real phone, ring, check-in and announcement notifications, and a full run with a separate teacher and student.
+- 2026-11-07, emulator: a ring arrived with the app closed, with sound on the notification and the ringing screen. Started without `-no-audio`, or nothing is audible.
+- Not yet tested: a real phone, check-in and announcement notifications, and a full run with a separate teacher and student.

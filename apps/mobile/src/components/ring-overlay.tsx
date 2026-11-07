@@ -26,7 +26,10 @@ export function RingOverlay() {
     player.play();
     Vibration.vibrate([0, 600, 300], true);
     return () => {
+      // On Android remove() only forgets the player, and a looping sound keeps playing.
+      player.pause();
       player.remove();
+      player.release();
       Vibration.cancel();
     };
   }, [ringing]);
