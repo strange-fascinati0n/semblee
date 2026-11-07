@@ -91,6 +91,9 @@ const TOOLS: { id: Tool; label: string; icon: LucideIcon }[] = [
   { id: 'pin', label: 'Pin', icon: MapPin },
 ];
 
+/** Pins are drawn large, so a tap this close counts as a tap on the pin. */
+const PIN_TAP_METERS = 2.5;
+
 const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
 const PublishResult = z.object({
@@ -334,6 +337,12 @@ export default function Editor() {
         const item = hitItem(raw);
         if (item) {
           setSelectedId(item.item.id);
+          return;
+        }
+        const pin = layers.pins ? pins.find((item) => distance(item, raw) < PIN_TAP_METERS) : null;
+        if (pin) {
+          setSelectedId(pin.id);
+          if (!twoPane) setPanel('props');
           return;
         }
         const found = findRoomAt(level!.rooms, raw);
@@ -874,6 +883,7 @@ export default function Editor() {
         onPress={() => {
           removePin.mutate(selectedId);
           setSelectedId(null);
+          setPanel(null);
         }}
       >
         <Text>Remove pin</Text>

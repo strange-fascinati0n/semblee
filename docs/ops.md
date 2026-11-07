@@ -85,4 +85,5 @@ iPhone support (Apple account), distribution to student phones (Play Store or ma
 - 2026-11-07, Redmi 14C with a different student account, the first real phone: a ring arrived with the app open, with sound, and I HEAR IT worked. Before the notification fix, its 8 s sound played on after I HEAR IT. After the fix, I HEAR IT stopped all sound with the app open.
 - 2026-11-07, same model, app closed and screen off, phone on silent plus Do Not Disturb: the ring still arrived and vibrated, with no notification sound. The ring screen stayed loud because it plays at media volume. One run on one phone, delivery time not measured. Battery saver is untested.
 - 2026-11-07, same model: the check-in reminder played its short sound after I AM SAFE during a test alert.
-- Not yet tested: announcement notifications, and a full run with a separate teacher and student.
+- 2026-11-07, emulator and Redmi 14C as separate roles: live roster updates, background photo upload, pinch zoom on the map and the look checks passed, except dark mode.
+- Not yet tested: announcement notifications and meet-up approval.
