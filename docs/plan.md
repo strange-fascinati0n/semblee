@@ -32,6 +32,8 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
 
 ## Shipped
 
+- Fix: admins can slide to send an alert on Android; merged drills keep cleared rooms; quick messages name School Grounds, 2026-11-07. No migration. Update only.
+
 - Feature B: class and school drills with Reached safe zone, adviser confirmation, room clearing and history, 2026-11-07. Migration 0003 (new tables only). Update only. Owner to-do: run a real drill.
 
 - Fix: the app follows system dark mode while open; every editor tool has a text label; routes guide the student floor by floor, 2026-11-07. No migration. Update only.

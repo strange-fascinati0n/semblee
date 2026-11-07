@@ -10,7 +10,7 @@ import { getActiveDrills, recipients, toDrillView } from '@/features/drills/quer
 import { requirePermission } from '@/server/authz';
 import { classChanged } from '@/server/changes';
 import { db } from '@/server/db';
-import { drill, drillArrival, schoolClass } from '@/server/db/schema';
+import { drill, drillArrival, drillRoom, schoolClass } from '@/server/db/schema';
 import { conflict, HttpError, readBody, route } from '@/server/http';
 import { sendPush } from '@/server/push';
 
@@ -87,6 +87,7 @@ export const POST = route(async (request) => {
       .update(drillArrival)
       .set({ drillId: row!.id })
       .where(inArray(drillArrival.drillId, merged));
+    await db.update(drillRoom).set({ drillId: row!.id }).where(inArray(drillRoom.drillId, merged));
     await db
       .update(drill)
       .set({ state: 'merged', endedAt: new Date(), mergedInto: row!.id })
