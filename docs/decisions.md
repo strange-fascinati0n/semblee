@@ -22,3 +22,4 @@ Newest last.
 - **18 · Found** (default): marking Found also records a Safe report, so the student doesn't turn Overdue from an old report.
 - **19 · Hoisted install and Reusables** (default): React Native Reusables Button, Text and Input come from its CLI; sheets, chips and rows are our own small components on the same tokens.
 - **20 · Emergency orange** (default): `#BF5B00` is used behind white text, because the brand `#F57C00` only reaches 2.9:1.
+- **21 · Floor plan measurements** (owner, 2026-11-07): the school has no real measurements, so the plan is traced at an assumed 0.04 m per image pixel. The app shows no room sizes or distances. Coordinates stay in meters internally; when real measurements exist, show them again.
