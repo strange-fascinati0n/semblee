@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { api } from '@/lib/api';
 import { useLive } from '@/lib/live';
+import { clearRingNotification } from '@/lib/notifications';
 
 const SOUND = require('../../assets/sounds/ring.wav');
 
@@ -48,6 +49,7 @@ export function RingOverlay() {
           accessibilityLabel="I hear it"
           onPress={() => {
             setDismissed(ring.id);
+            void clearRingNotification(ring.id).catch(() => undefined);
             void api(`/api/ring/${ring.id}/dismiss`, OkResponse, { method: 'POST' })
               .catch(() => undefined)
               .then(() => client.invalidateQueries({ queryKey: ['live'] }));

@@ -108,6 +108,15 @@ export function listenForNotifications(onData: (data: PushData) => void): () => 
   };
 }
 
+/** Clearing a ring's notification also stops its sound, which plays to the end otherwise. */
+export async function clearRingNotification(ringId: string) {
+  const shown = await Notifications.getPresentedNotificationsAsync();
+  const rings = shown.filter((item) => item.request.content.data?.ringId === ringId);
+  await Promise.all(
+    rings.map((item) => Notifications.dismissNotificationAsync(item.request.identifier)),
+  );
+}
+
 export async function notificationsAllowed(): Promise<boolean> {
   const { status } = await Notifications.getPermissionsAsync();
   return status === 'granted';

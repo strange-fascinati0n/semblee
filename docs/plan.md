@@ -32,6 +32,8 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
 
 ## Shipped
 
+- Fix: I HEAR IT clears the ring notification, so its sound stops with the app open, 2026-11-07. No migration. Update only.
+
 - Fix: the ring sound stops after I HEAR IT, 2026-11-07. No migration. Update only.
 
 - Fix: long room names wrap, so small rooms keep their label, 2026-11-07. No migration. Update only.
