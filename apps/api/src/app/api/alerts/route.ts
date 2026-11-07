@@ -45,7 +45,6 @@ export const POST = route(async (request) => {
       throw conflict('An alert is already active.', 'alert_active');
     });
 
-  await interruptDrills(row!.id);
   const view = await toAlertView(row!);
   const everyone = await db.select({ id: user.id }).from(user).where(isNull(user.archivedAt));
   await sendPush({
@@ -59,6 +58,8 @@ export const POST = route(async (request) => {
     body: view.message,
     data: { alertId: row!.id },
   });
+  // After the push, and never allowed to fail the alert: a drill must not get in its way.
+  await interruptDrills(row!.id).catch(() => console.error('Stopping drills failed'));
   await classChanged(null, 'alert');
   return { alert: view };
 });

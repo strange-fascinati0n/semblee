@@ -25,7 +25,8 @@ export const GET = route(async (request): Promise<LiveState> => {
     getBannerAlert(),
     getCheckinInterval(),
     getPublishedPlan(),
-    getActiveDrills(),
+    // Polling carries real alerts too, so a drill problem must not break it.
+    getActiveDrills().catch(() => []),
   ]);
   if (Math.random() < 0.05) await checkPushReceipts().catch(() => undefined);
 
