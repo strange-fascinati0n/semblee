@@ -86,4 +86,5 @@ iPhone support (Apple account), distribution to student phones (Play Store or ma
 - 2026-11-07, same model, app closed and screen off, phone on silent plus Do Not Disturb: the ring still arrived and vibrated, with no notification sound. The ring screen stayed loud because it plays at media volume. One run on one phone, delivery time not measured. Battery saver is untested.
 - 2026-11-07, same model: the check-in reminder played its short sound after I AM SAFE during a test alert.
 - 2026-11-07, emulator and Redmi 14C as separate roles: live roster updates, background photo upload, pinch zoom on the map and the look checks passed, except dark mode.
-- Not yet tested: announcement notifications and meet-up approval.
+- 2026-11-07: announcement notifications, meet-up approve and reject, and dark mode passed. Remove pin worked once the update loaded.
+- Not yet tested: Edit position then approve, after its fix.

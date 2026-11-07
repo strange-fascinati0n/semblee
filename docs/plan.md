@@ -32,6 +32,8 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
 
 ## Shipped
 
+- Requests screen: shows each request on a small map, and Edit position then approve accepts taps, 2026-11-07. No migration. Update only.
+
 - Fix: pins can be selected and removed in the plan editor, 2026-11-07. No migration. Update only.
 
 - Fix: I HEAR IT clears the ring notification, so its sound stops with the app open, 2026-11-07. No migration. Update only.

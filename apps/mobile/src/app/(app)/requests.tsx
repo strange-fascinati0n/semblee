@@ -2,12 +2,14 @@ import {
   formatDateTime,
   MeetupListResponse,
   OkResponse,
+  type FloorPlan,
   type MeetupRequestItem,
   type Point,
 } from '@semblee/shared';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Modal, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Field } from '@/components/field';
 import { Screen } from '@/components/screen';
 import { Sheet } from '@/components/sheet';
@@ -18,6 +20,26 @@ import { FloorCanvas } from '@/features/plan/floor-canvas';
 import { useMap } from '@/features/plan/use-map';
 import { api } from '@/lib/api';
 import { useApi, useSend } from '@/lib/hooks';
+
+/** A small look at where the adviser asked for the point. Pinch and pan wait for the larger map. */
+function RequestSpot({ item, plan }: { item: MeetupRequestItem; plan: FloorPlan | null }) {
+  const building = plan?.buildings.find((value) => value.id === item.buildingId);
+  const level = building?.levels.find((value) => value.id === item.levelId);
+  if (!building || !level) return null;
+  return (
+    <>
+      <Text className="text-sm font-semibold">
+        {building.name} · {level.name}
+      </Text>
+      <View className="h-52 overflow-hidden rounded-lg" pointerEvents="none">
+        <FloorCanvas
+          level={level}
+          pins={[{ id: item.id, kind: 'pending', label: item.className, x: item.x, y: item.y }]}
+        />
+      </View>
+    </>
+  );
+}
 
 export default function Requests() {
   const list = useApi(['meetups'], '/api/meetups', MeetupListResponse);
@@ -66,6 +88,7 @@ export default function Requests() {
             </Text>
             <Text className="text-sm text-muted-foreground">{formatDateTime(item.createdAt)}</Text>
             {item.note ? <Text>{item.note}</Text> : null}
+            <RequestSpot item={item} plan={map.plan} />
             <Button
               disabled={review.isPending}
               onPress={() => review.mutate({ id: item.id, decision: 'approve' })}
@@ -94,41 +117,46 @@ export default function Requests() {
         </Button>
       </Sheet>
       <Modal visible={Boolean(moving)} onRequestClose={() => setMoving(null)} animationType="slide">
-        <Screen edges={['top', 'left', 'right', 'bottom']}>
-          <Text className="p-4 font-semibold">Tap the new spot for {moving?.className}.</Text>
-          {movingLevel ? (
-            <FloorCanvas
-              level={movingLevel}
-              pins={
-                moving
-                  ? [
-                      {
-                        id: 'spot',
-                        kind: 'pending',
-                        label: moving.className,
-                        x: spot?.x ?? moving.x,
-                        y: spot?.y ?? moving.y,
-                      },
-                    ]
-                  : []
-              }
-              onTap={setSpot}
-            />
-          ) : null}
-          <View className="gap-2 p-4">
-            <Button
-              disabled={!spot || review.isPending}
-              onPress={() =>
-                moving && spot && review.mutate({ id: moving.id, decision: 'approve', point: spot })
-              }
-            >
-              <Text>Approve here</Text>
-            </Button>
-            <Button variant="outline" onPress={() => setMoving(null)}>
-              <Text>Cancel</Text>
-            </Button>
-          </View>
-        </Screen>
+        {/* Android modals sit outside the app's gesture root, so taps need their own. */}
+        <GestureHandlerRootView className="flex-1">
+          <Screen edges={['top', 'left', 'right', 'bottom']}>
+            <Text className="p-4 font-semibold">Tap the new spot for {moving?.className}.</Text>
+            {movingLevel ? (
+              <FloorCanvas
+                level={movingLevel}
+                pins={
+                  moving
+                    ? [
+                        {
+                          id: 'spot',
+                          kind: 'pending',
+                          label: moving.className,
+                          x: spot?.x ?? moving.x,
+                          y: spot?.y ?? moving.y,
+                        },
+                      ]
+                    : []
+                }
+                onTap={setSpot}
+              />
+            ) : null}
+            <View className="gap-2 p-4">
+              <Button
+                disabled={!spot || review.isPending}
+                onPress={() =>
+                  moving &&
+                  spot &&
+                  review.mutate({ id: moving.id, decision: 'approve', point: spot })
+                }
+              >
+                <Text>Approve here</Text>
+              </Button>
+              <Button variant="outline" onPress={() => setMoving(null)}>
+                <Text>Cancel</Text>
+              </Button>
+            </View>
+          </Screen>
+        </GestureHandlerRootView>
       </Modal>
     </Screen>
   );
