@@ -1,7 +1,6 @@
 import {
   ClassListResponse,
   formatDateTime,
-  formatRoomSize,
   isValidPolygon,
   MapResponse,
   OkResponse,
@@ -818,7 +817,6 @@ export default function Editor() {
         value={room.name}
         onChangeText={(name) => updateRoom(room.id, { name })}
       />
-      <Text className="text-muted-foreground">{formatRoomSize(room.polygon)}</Text>
       <Text className="font-semibold">Type</Text>
       <FilterRow
         options={ROOM_TYPES.map((value) => ({ value, label: ROOM_TYPE_LABELS[value] }))}

@@ -1,6 +1,5 @@
 import {
   can,
-  distance,
   findRoomAt,
   nearestPin,
   OkResponse,
@@ -256,7 +255,7 @@ export default function MapTab() {
                       ? 'Your room changed on the map. Tap your spot again.'
                       : `You are in ${my.roomName ?? 'an open area'}${
                           target && sameLevel
-                            ? ` · ${Math.round(distance(my, target))} m to ${target.label}`
+                            ? ` · Go to ${target.label}`
                             : target
                               ? ` · ${target.label} is on another level`
                               : ''

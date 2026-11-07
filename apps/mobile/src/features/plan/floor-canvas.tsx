@@ -1,5 +1,6 @@
-/* eslint-disable react-hooks/refs -- the ref is only read inside gesture callbacks, never while rendering */
+/* eslint-disable react-hooks/refs, react-hooks/immutability -- the ref is only read in gesture callbacks; shared values are meant to change there */
 import {
+  fitRoomLabel,
   polygonBounds,
   polygonCentroid,
   type Level,
@@ -60,6 +61,10 @@ export const PIN_LEGEND = PIN_STYLE;
 
 type ViewTransform = { ox: number; oy: number; ppm: number };
 const DEFAULT_FIT: ViewTransform = { ox: 0, oy: 0, ppm: 10 };
+const MIN_PPM = 2;
+const MAX_PPM = 120;
+const GRID_METERS = 5;
+const LABEL_MAX = 14;
 
 function fitLevel(level: Level, width: number, height: number): ViewTransform {
   const points: Point[] = [
@@ -128,59 +133,86 @@ export function FloorCanvas({
   }
   const fit = current?.fit ?? DEFAULT_FIT;
 
+  // A pan or pinch moves the picture while the fingers are down. When they lift, the move is
+  // folded into the fit and everything is redrawn, so the whole plan stays drawable and sharp.
   const scale = useSharedValue(1);
   const startScale = useSharedValue(1);
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
   const startX = useSharedValue(0);
   const startY = useSharedValue(0);
+  const gesturesDown = useSharedValue(0);
   const { width, height } = size;
+
+  useEffect(() => {
+    scale.set(1);
+    tx.set(0);
+    ty.set(0);
+  }, [fit, scale, tx, ty]);
 
   const toWorld = useMemo(
     () =>
-      (x: number, y: number, s: number, dx: number, dy: number): Point => {
-        const contentX = width / 2 + (x - width / 2 - dx) / s;
-        const contentY = height / 2 + (y - height / 2 - dy) / s;
-        return { x: (contentX - fit.ox) / fit.ppm, y: (contentY - fit.oy) / fit.ppm };
-      },
-    [fit, width, height],
+      (x: number, y: number): Point => ({ x: (x - fit.ox) / fit.ppm, y: (y - fit.oy) / fit.ppm }),
+    [fit],
   );
+  const foldMove = (s: number, dx: number, dy: number) => {
+    setStored({
+      key,
+      fit: {
+        ppm: fit.ppm * s,
+        ox: width / 2 + (fit.ox - width / 2) * s + dx,
+        oy: height / 2 + (fit.oy - height / 2) * s + dy,
+      },
+    });
+  };
 
   // A gesture keeps the callbacks it started with, so they read the latest handlers from here.
-  const handlers = useRef({ onTap, onDragStart, onDragMove, onDragEnd, toWorld });
+  const handlers = useRef({ onTap, onDragStart, onDragMove, onDragEnd, toWorld, foldMove });
   useEffect(() => {
-    handlers.current = { onTap, onDragStart, onDragMove, onDragEnd, toWorld };
+    handlers.current = { onTap, onDragStart, onDragMove, onDragEnd, toWorld, foldMove };
   });
 
-  const tapJs = (x: number, y: number, s: number, dx: number, dy: number) =>
-    handlers.current.onTap?.(handlers.current.toWorld(x, y, s, dx, dy));
-  const dragStartJs = (x: number, y: number, s: number, dx: number, dy: number) =>
-    handlers.current.onDragStart?.(handlers.current.toWorld(x, y, s, dx, dy));
-  const dragMoveJs = (x: number, y: number, s: number, dx: number, dy: number) =>
-    handlers.current.onDragMove?.(handlers.current.toWorld(x, y, s, dx, dy));
+  const tapJs = (x: number, y: number) => handlers.current.onTap?.(handlers.current.toWorld(x, y));
+  const dragStartJs = (x: number, y: number) =>
+    handlers.current.onDragStart?.(handlers.current.toWorld(x, y));
+  const dragMoveJs = (x: number, y: number) =>
+    handlers.current.onDragMove?.(handlers.current.toWorld(x, y));
   const dragEndJs = () => handlers.current.onDragEnd?.();
+  const foldMoveJs = (s: number, dx: number, dy: number) => handlers.current.foldMove(s, dx, dy);
 
   const tap = Gesture.Tap().onEnd((event) => {
-    scheduleOnRN(tapJs, event.x, event.y, scale.value, tx.value, ty.value);
+    scheduleOnRN(tapJs, event.x, event.y);
   });
 
+  const minScale = MIN_PPM / fit.ppm;
+  const maxScale = MAX_PPM / fit.ppm;
   const pinch = Gesture.Pinch()
     .onStart(() => {
+      gesturesDown.value += 1;
       startScale.value = scale.value;
     })
     .onUpdate((event) => {
-      scale.value = Math.min(12, Math.max(0.5, startScale.value * event.scale));
+      scale.value = Math.min(maxScale, Math.max(minScale, startScale.value * event.scale));
+    })
+    .onEnd(() => {
+      gesturesDown.value -= 1;
+      if (gesturesDown.value === 0) scheduleOnRN(foldMoveJs, scale.value, tx.value, ty.value);
     });
 
   const pan = Gesture.Pan()
     .minPointers(drawing ? 2 : 1)
     .onStart(() => {
+      gesturesDown.value += 1;
       startX.value = tx.value;
       startY.value = ty.value;
     })
     .onUpdate((event) => {
       tx.value = startX.value + event.translationX;
       ty.value = startY.value + event.translationY;
+    })
+    .onEnd(() => {
+      gesturesDown.value -= 1;
+      if (gesturesDown.value === 0) scheduleOnRN(foldMoveJs, scale.value, tx.value, ty.value);
     });
 
   const draw = Gesture.Pan()
@@ -188,10 +220,10 @@ export function FloorCanvas({
     .maxPointers(1)
     .minDistance(4)
     .onStart((event) => {
-      scheduleOnRN(dragStartJs, event.x, event.y, scale.value, tx.value, ty.value);
+      scheduleOnRN(dragStartJs, event.x, event.y);
     })
     .onUpdate((event) => {
-      scheduleOnRN(dragMoveJs, event.x, event.y, scale.value, tx.value, ty.value);
+      scheduleOnRN(dragMoveJs, event.x, event.y);
     })
     .onEnd(() => {
       scheduleOnRN(dragEndJs);
@@ -216,21 +248,27 @@ export function FloorCanvas({
 
   const gridLines = [];
   if (grid && width > 0) {
-    for (let v = -50; v <= 150; v += 5) {
+    const firstX = Math.floor(-fit.ox / m / GRID_METERS) * GRID_METERS;
+    const firstY = Math.floor(-fit.oy / m / GRID_METERS) * GRID_METERS;
+    for (let v = firstX; X(v) <= width; v += GRID_METERS) {
       gridLines.push(
         <Line
           key={`v${v}`}
           x1={X(v)}
           x2={X(v)}
-          y1={Y(-50)}
-          y2={Y(150)}
+          y1={0}
+          y2={height}
           stroke={theme.mapLine}
           strokeWidth={1}
         />,
+      );
+    }
+    for (let v = firstY; Y(v) <= height; v += GRID_METERS) {
+      gridLines.push(
         <Line
           key={`h${v}`}
-          x1={X(-50)}
-          x2={X(150)}
+          x1={0}
+          x2={width}
           y1={Y(v)}
           y2={Y(v)}
           stroke={theme.mapLine}
@@ -266,6 +304,13 @@ export function FloorCanvas({
                 ? level.rooms.map((room) => {
                     const center = polygonCentroid(room.polygon);
                     const selected = selectedRoomIds.includes(room.id);
+                    const bounds = polygonBounds(room.polygon);
+                    const label = fitRoomLabel(
+                      room.name,
+                      (bounds.maxX - bounds.minX) * m,
+                      (bounds.maxY - bounds.minY) * m,
+                      LABEL_MAX,
+                    );
                     return (
                       <G key={room.id}>
                         <Polygon
@@ -275,16 +320,29 @@ export function FloorCanvas({
                           stroke={selected ? theme.red : theme.chipGray}
                           strokeWidth={selected ? 3 : 1}
                         />
-                        <SvgText
-                          x={X(center.x)}
-                          y={Y(center.y)}
-                          fontSize={fontSize}
-                          fontWeight="600"
-                          fill={theme.text}
-                          textAnchor="middle"
+                        <G
+                          rotation={label.rotated ? -90 : 0}
+                          originX={X(center.x)}
+                          originY={Y(center.y)}
                         >
-                          {room.name}
-                        </SvgText>
+                          {label.lines.map((line, index) => (
+                            <SvgText
+                              key={index}
+                              x={X(center.x)}
+                              y={
+                                Y(center.y) +
+                                (index - (label.lines.length - 1) / 2) * label.fontSize * 1.15 +
+                                label.fontSize * 0.35
+                              }
+                              fontSize={label.fontSize}
+                              fontWeight="600"
+                              fill={theme.text}
+                              textAnchor="middle"
+                            >
+                              {line}
+                            </SvgText>
+                          ))}
+                        </G>
                       </G>
                     );
                   })

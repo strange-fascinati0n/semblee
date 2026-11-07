@@ -236,3 +236,35 @@ export function removeBuilding(plan: FloorPlan, buildingId: string): FloorPlan {
   if (plan.buildings.length <= 1) return plan;
   return { ...plan, buildings: plan.buildings.filter((building) => building.id !== buildingId) };
 }
+
+export type RoomLabel = { lines: string[]; fontSize: number; rotated: boolean };
+
+const CHARACTER_WIDTH = 0.56;
+const LINE_HEIGHT = 1.15;
+const SIDE_ROOM = 0.92;
+/** Smaller than this can't be read, so the name waits until the map is zoomed in. */
+export const MIN_LABEL_SIZE = 5;
+
+function largestFont(lines: string[], width: number, height: number, max: number) {
+  const longest = Math.max(...lines.map((line) => line.length));
+  return Math.min(
+    max,
+    (width * SIDE_ROOM) / (longest * CHARACTER_WIDTH),
+    (height * SIDE_ROOM) / (lines.length * LINE_HEIGHT),
+  );
+}
+
+/** Fits a room's name inside it: one line per " / " part, sideways in tall narrow rooms. */
+export function fitRoomLabel(name: string, width: number, height: number, max: number): RoomLabel {
+  const lines = name
+    .split(' / ')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (lines.length === 0) return { lines: [], fontSize: 0, rotated: false };
+  const flat = largestFont(lines, width, height, max);
+  const sideways = largestFont(lines, height, width, max);
+  const rotated = sideways > flat * 1.15;
+  const fontSize = rotated ? sideways : flat;
+  if (fontSize < MIN_LABEL_SIZE) return { lines: [], fontSize: 0, rotated };
+  return { lines, fontSize, rotated };
+}
