@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { toast } from 'sonner-native';
@@ -45,7 +45,7 @@ export function DrillBanner() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Open the running drill"
-        onPress={() => router.navigate('/drills')}
+        onPress={() => router.navigate('/drills' as Href)}
         className="min-h-12 justify-center px-4 py-2"
         style={{ backgroundColor: theme.drill }}
       >
