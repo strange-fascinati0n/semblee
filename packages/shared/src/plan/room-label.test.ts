@@ -25,6 +25,12 @@ describe('fitRoomLabel', () => {
     expect(fitRoomLabel('Stairs', 12, 100, 14).rotated).toBe(true);
   });
 
+  it('wraps a long name so a small room still shows it', () => {
+    const label = fitRoomLabel('Emergency Stairs', 33, 17, 11);
+    expect(label.lines).toEqual(['Emergency', 'Stairs']);
+    expect(label.fontSize).toBeGreaterThanOrEqual(MIN_LABEL_SIZE);
+  });
+
   it('hides a name that would be too small to read', () => {
     const label = fitRoomLabel('Science Laboratory (Sky Lab)', 8, 8, 14);
     expect(label.lines).toEqual([]);

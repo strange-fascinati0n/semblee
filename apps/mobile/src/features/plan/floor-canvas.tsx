@@ -64,7 +64,7 @@ const DEFAULT_FIT: ViewTransform = { ox: 0, oy: 0, ppm: 10 };
 const MIN_PPM = 2;
 const MAX_PPM = 120;
 const GRID_METERS = 5;
-const LABEL_MAX = 14;
+const LABEL_MAX = 11;
 
 function fitLevel(level: Level, width: number, height: number): ViewTransform {
   const points: Point[] = [

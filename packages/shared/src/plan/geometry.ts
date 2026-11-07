@@ -254,17 +254,33 @@ function largestFont(lines: string[], width: number, height: number, max: number
   );
 }
 
-/** Fits a room's name inside it: one line per " / " part, sideways in tall narrow rooms. */
+/** Fits a room's name inside it: one line per " / " part, wrapped or sideways when that reads larger. */
 export function fitRoomLabel(name: string, width: number, height: number, max: number): RoomLabel {
-  const lines = name
+  const parts = name
     .split(' / ')
     .map((line) => line.trim())
     .filter(Boolean);
-  if (lines.length === 0) return { lines: [], fontSize: 0, rotated: false };
-  const flat = largestFont(lines, width, height, max);
-  const sideways = largestFont(lines, height, width, max);
-  const rotated = sideways > flat * 1.15;
-  const fontSize = rotated ? sideways : flat;
-  if (fontSize < MIN_LABEL_SIZE) return { lines: [], fontSize: 0, rotated };
-  return { lines, fontSize, rotated };
+  if (parts.length === 0) return { lines: [], fontSize: 0, rotated: false };
+  let best: RoomLabel = { lines: [], fontSize: 0, rotated: false };
+  for (const lines of lineOptions(parts)) {
+    const flat = largestFont(lines, width, height, max);
+    const sideways = largestFont(lines, height, width, max);
+    const rotated = sideways > flat * 1.15;
+    const fontSize = rotated ? sideways : flat;
+    if (fontSize > best.fontSize) best = { lines, fontSize, rotated };
+  }
+  return best.fontSize < MIN_LABEL_SIZE ? { lines: [], fontSize: 0, rotated: false } : best;
+}
+
+/** The name as written, then a one-line name wrapped at each of its spaces. */
+function lineOptions(parts: string[]): string[][] {
+  const words = parts[0]!.split(' ');
+  if (parts.length > 1 || words.length < 2) return [parts];
+  const wrapped = words
+    .slice(1)
+    .map((_, index) => [words.slice(0, index + 1).join(' '), words.slice(index + 1).join(' ')]);
+  // "10 - Einstein" stays whole: the grade and section read as one name.
+  return [parts, ...wrapped.filter(([first]) => !first!.endsWith('-') && first !== '-')].filter(
+    (lines) => lines.length === 1 || !lines[1]!.startsWith('-'),
+  );
 }
