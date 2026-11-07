@@ -315,9 +315,68 @@ export const AnnouncementItem = z.object({
 export type AnnouncementItem = z.infer<typeof AnnouncementItem>;
 export const AnnouncementListResponse = z.object({ announcements: z.array(AnnouncementItem) });
 
+const DrillStateSchema = z.enum(['active', 'complete', 'ended', 'interrupted', 'merged']);
+
+export const DrillProgressView = z.object({
+  expected: z.number(),
+  reached: z.number(),
+  confirmed: z.number(),
+});
+
+export const DrillView = z.object({
+  id: z.string(),
+  scope: z.enum(['school', 'class']),
+  className: z.string().nullable(),
+  state: DrillStateSchema,
+  startedAt: date,
+  endedAt: nullableDate,
+  canEnd: z.boolean(),
+  progress: DrillProgressView,
+  classes: z.array(DrillProgressView.extend({ id: z.string(), name: z.string() })),
+  students: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      classId: z.string(),
+      state: z.enum(['waiting', 'reached', 'confirmed']),
+      reachedAt: nullableDate,
+      lateSync: z.boolean(),
+    }),
+  ),
+  rooms: z.array(z.object({ levelId: z.string(), roomId: z.string() })),
+});
+export type DrillView = z.infer<typeof DrillView>;
+
+export const DrillHistoryItem = z.object({
+  id: z.string(),
+  scope: z.enum(['school', 'class']),
+  className: z.string().nullable(),
+  state: DrillStateSchema,
+  startedAt: date,
+  endedAt: nullableDate,
+  expected: z.number().nullable(),
+  confirmed: z.number().nullable(),
+});
+export type DrillHistoryItem = z.infer<typeof DrillHistoryItem>;
+
+export const DrillListResponse = z.object({
+  active: z.array(DrillView),
+  history: z.array(DrillHistoryItem),
+});
+
+export const LiveDrill = z.object({
+  id: z.string(),
+  scope: z.enum(['school', 'class']),
+  className: z.string().nullable(),
+  startedAt: date,
+  /** Null for staff. */
+  myState: z.enum(['waiting', 'reached', 'confirmed']).nullable(),
+});
+
 export const LiveResponse = z.object({
   serverTime: z.number(),
   alert: AlertView.nullable(),
+  drill: LiveDrill.nullable().default(null),
   my: z
     .object({
       status: StatusChip,

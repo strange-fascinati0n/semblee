@@ -27,6 +27,10 @@ export const ACTIONS = [
   'hotline.edit',
   'teacher.manage',
   'settings.edit',
+  'drill.view',
+  'drill.start',
+  'drill.confirm',
+  'drill.report',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -83,6 +87,10 @@ const TABLE: Record<Action, Record<Role, Rule>> = {
   'hotline.edit': ADMIN_ONLY,
   'teacher.manage': ADMIN_ONLY,
   'settings.edit': ADMIN_ONLY,
+  'drill.view': CLASS_STAFF,
+  'drill.start': CLASS_STAFF,
+  'drill.confirm': CLASS_STAFF,
+  'drill.report': { student: 'own', teacher: null, admin: null },
 };
 
 /**

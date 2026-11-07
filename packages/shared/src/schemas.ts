@@ -101,6 +101,25 @@ export const StatusReportInput = z.object({
 });
 export type StatusReportInput = z.input<typeof StatusReportInput>;
 
+export const DrillStartInput = z.object({
+  scope: z.enum(['school', 'class']),
+  classId: uuid.nullable().optional(),
+});
+export type DrillStartInput = z.input<typeof DrillStartInput>;
+
+export const DrillReachInput = z.object({
+  deviceTime: isoDate,
+  queued: z.boolean().default(false),
+});
+
+export const DrillConfirmInput = z.object({ studentId: z.string().min(1), confirmed: z.boolean() });
+
+export const DrillRoomInput = z.object({
+  levelId: z.string().min(1),
+  roomId: z.string().min(1),
+  cleared: z.boolean(),
+});
+
 export const StatusOverrideInput = z.object({
   status: z.enum(['safe', 'needs_help']),
   note: z.string().trim().max(200).optional(),

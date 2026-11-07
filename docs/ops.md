@@ -87,4 +87,5 @@ iPhone support (Apple account), distribution to student phones (Play Store or ma
 - 2026-11-07, same model: the check-in reminder played its short sound after I AM SAFE during a test alert.
 - 2026-11-07, emulator and Redmi 14C as separate roles: live roster updates, background photo upload, pinch zoom on the map and the look checks passed, except dark mode.
 - 2026-11-07: announcement notifications, meet-up approve and reject, and dark mode passed. Remove pin worked once the update loaded.
-- Not yet tested: Edit position then approve, after its fix.
+- 2026-11-07: the assembly point is in School Grounds. Feature A routes showed correctly on 3F and 1F on the emulator.
+- Not yet tested: Edit position then approve after its fix, and drills on devices.

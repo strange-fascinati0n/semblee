@@ -1,21 +1,31 @@
-import type { LiveState } from '@semblee/shared';
+import { arrivalState, classDisplayName, type LiveState } from '@semblee/shared';
 import { and, count, desc, eq, gt, isNull } from 'drizzle-orm';
 import { getBannerAlert, toAlertView } from '@/features/alerts/queries';
+import { drillForClass, getActiveDrills } from '@/features/drills/queries';
 import { getPublishedPlan } from '@/features/plan/queries';
 import { attendanceToday, getCheckinInterval, loadStatuses } from '@/features/status/queries';
 import { requireUser } from '@/server/authz';
 import { db } from '@/server/db';
-import { announcement, meetupRequest, pin, ringCommand, statusReport } from '@/server/db/schema';
+import {
+  announcement,
+  drillArrival,
+  meetupRequest,
+  pin,
+  ringCommand,
+  schoolClass,
+  statusReport,
+} from '@/server/db/schema';
 import { route } from '@/server/http';
 import { checkPushReceipts } from '@/server/push';
 
 /** Everything a polling app needs in one small response. */
 export const GET = route(async (request): Promise<LiveState> => {
   const user = await requireUser(request);
-  const [alertRow, intervalMinutes, published] = await Promise.all([
+  const [alertRow, intervalMinutes, published, drills] = await Promise.all([
     getBannerAlert(),
     getCheckinInterval(),
     getPublishedPlan(),
+    getActiveDrills(),
   ]);
   if (Math.random() < 0.05) await checkPushReceipts().catch(() => undefined);
 
@@ -81,9 +91,37 @@ export const GET = route(async (request): Promise<LiveState> => {
           .where(eq(meetupRequest.status, 'pending'))
       : [];
 
+  let liveDrill: LiveState['drill'] = null;
+  if (drills.length > 0) {
+    const running =
+      user.role === 'admin'
+        ? (drills.find((item) => item.scope === 'school') ?? drills[0]!)
+        : drillForClass(drills, user.classId);
+    if (running) {
+      const [arrival] =
+        user.role === 'student'
+          ? await db
+              .select({ confirmedAt: drillArrival.confirmedAt })
+              .from(drillArrival)
+              .where(and(eq(drillArrival.drillId, running.id), eq(drillArrival.studentId, user.id)))
+          : [];
+      const [item] = running.classId
+        ? await db.select().from(schoolClass).where(eq(schoolClass.id, running.classId))
+        : [];
+      liveDrill = {
+        id: running.id,
+        scope: running.scope,
+        className: item ? classDisplayName(item.grade, item.section) : null,
+        startedAt: running.startedAt,
+        myState: user.role === 'student' ? arrivalState(arrival) : null,
+      };
+    }
+  }
+
   return {
     serverTime: Date.now(),
     alert: alertRow ? await toAlertView(alertRow) : null,
+    drill: liveDrill,
     my,
     checkinIntervalMinutes: intervalMinutes,
     planVersion: published?.number ?? null,

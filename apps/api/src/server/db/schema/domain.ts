@@ -277,6 +277,71 @@ export const ringCommand = pgTable(
   (t) => [index('ring_student_idx').on(t.studentId, t.sentAt)],
 );
 
+export const drill = pgTable(
+  'drill',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    scope: text('scope').notNull().$type<'school' | 'class'>(),
+    classId: uuid('class_id').references(() => schoolClass.id),
+    state: text('state')
+      .notNull()
+      .default('active')
+      .$type<'active' | 'complete' | 'ended' | 'interrupted' | 'merged'>(),
+    startedBy: userRef('started_by').notNull(),
+    startedAt: stamp('started_at').notNull().defaultNow(),
+    endedAt: stamp('ended_at'),
+    endedBy: userRef('ended_by'),
+    mergedInto: uuid('merged_into'),
+    interruptedByAlertId: uuid('interrupted_by_alert_id').references(() => alert.id),
+    expectedCount: integer('expected_count'),
+    confirmedCount: integer('confirmed_count'),
+    createdAt: created(),
+  },
+  (t) => [
+    uniqueIndex('one_active_school_drill_uq')
+      .on(t.scope)
+      .where(sql`state = 'active' and scope = 'school'`),
+    uniqueIndex('one_active_class_drill_uq')
+      .on(t.classId)
+      .where(sql`state = 'active' and class_id is not null`),
+  ],
+);
+
+export const drillArrival = pgTable(
+  'drill_arrival',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    drillId: uuid('drill_id')
+      .notNull()
+      .references(() => drill.id),
+    studentId: userRef('student_id').notNull(),
+    reachedAt: stamp('reached_at').notNull(),
+    reportedBy: userRef('reported_by').notNull(),
+    confirmedBy: userRef('confirmed_by'),
+    confirmedAt: stamp('confirmed_at'),
+    lateSync: boolean('late_sync').notNull().default(false),
+    createdAt: created(),
+  },
+  (t) => [uniqueIndex('drill_arrival_uq').on(t.drillId, t.studentId)],
+);
+
+export const drillRoom = pgTable(
+  'drill_room',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    drillId: uuid('drill_id')
+      .notNull()
+      .references(() => drill.id),
+    levelId: text('level_id').notNull(),
+    roomId: text('room_id').notNull(),
+    clearedBy: userRef('cleared_by').notNull(),
+    clearedAt: stamp('cleared_at').notNull().defaultNow(),
+    archivedAt: stamp('archived_at'),
+    createdAt: created(),
+  },
+  (t) => [uniqueIndex('drill_room_uq').on(t.drillId, t.levelId, t.roomId)],
+);
+
 export const announcement = pgTable(
   'announcement',
   {

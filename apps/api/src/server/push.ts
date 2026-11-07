@@ -20,7 +20,7 @@ const SOUNDS: Record<PushChannel, string> = {
 };
 
 export type PushRequest = {
-  kind: 'alert' | 'ring' | 'announcement' | 'status' | 'request';
+  kind: 'alert' | 'ring' | 'announcement' | 'status' | 'request' | 'drill';
   refId: string | null;
   userIds: string[];
   channelId: PushChannel;

@@ -34,7 +34,7 @@ async function loadSavedLive(): Promise<LiveState | null> {
   return raw ? LiveResponse.parse(JSON.parse(raw)) : null;
 }
 
-/** 15 s during an alert, 60 s otherwise, and only while the app is open. */
+/** 15 s during an alert or drill, 60 s otherwise, and only while the app is open. */
 export function LiveProvider({ me, children }: { me: Me; children: ReactNode }) {
   const { online } = useNetwork();
 
@@ -47,7 +47,10 @@ export function LiveProvider({ me, children }: { me: Me; children: ReactNode }) 
     queryKey: ['live'],
     queryFn: fetchLive,
     refetchIntervalInBackground: false,
-    refetchInterval: (query) => (query.state.data?.alert?.state === 'active' ? 15_000 : 60_000),
+    refetchInterval: (query) => {
+      const state = query.state.data;
+      return state?.alert?.state === 'active' || state?.drill ? 15_000 : 60_000;
+    },
   });
 
   useEffect(() => {

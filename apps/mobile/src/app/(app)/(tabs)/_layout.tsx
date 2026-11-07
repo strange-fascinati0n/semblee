@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router';
 import {
   Bell,
   Ellipsis,
+  Footprints,
   House,
   Map as MapIcon,
   Phone,
@@ -15,6 +16,7 @@ import { AppState, View, type ColorValue } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AlertBanner } from '@/components/alert-banner';
 import { AlertsOffBar, OfflineBar } from '@/components/banners';
+import { DrillBanner } from '@/components/drill-banner';
 import { InsideTabs } from '@/components/screen';
 import { useLive } from '@/lib/live';
 import { notificationsAllowed } from '@/lib/notifications';
@@ -52,6 +54,7 @@ export default function TabsLayout() {
         {allowed ? null : <AlertsOffBar />}
         <OfflineBar updatedAt={live?.serverTime} />
         <AlertBanner />
+        <DrillBanner />
       </SafeAreaView>
       <InsideTabs.Provider value>
         <Tabs
@@ -74,6 +77,14 @@ export default function TabsLayout() {
               title: 'My Class',
               tabBarIcon: icon(Users),
               href: isTeacher ? undefined : null,
+            }}
+          />
+          <Tabs.Screen
+            name="drills"
+            options={{
+              title: 'Drills',
+              tabBarIcon: icon(Footprints),
+              href: isStudent ? null : undefined,
             }}
           />
           <Tabs.Screen

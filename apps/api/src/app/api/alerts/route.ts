@@ -9,6 +9,7 @@ import { desc, isNull } from 'drizzle-orm';
 import { env } from '@/env';
 import { hasActiveAlert } from '@/features/alerts/active';
 import { toAlertView } from '@/features/alerts/queries';
+import { interruptDrills } from '@/features/drills/queries';
 import { requirePermission } from '@/server/authz';
 import { classChanged } from '@/server/changes';
 import { db } from '@/server/db';
@@ -44,6 +45,7 @@ export const POST = route(async (request) => {
       throw conflict('An alert is already active.', 'alert_active');
     });
 
+  await interruptDrills(row!.id);
   const view = await toAlertView(row!);
   const everyone = await db.select({ id: user.id }).from(user).where(isNull(user.archivedAt));
   await sendPush({
