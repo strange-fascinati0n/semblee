@@ -1,6 +1,10 @@
 import {
   can,
   findRoomAt,
+  findRoute,
+  type FloorPlan,
+  type Route,
+  type RoutePlace,
   nearestPin,
   OkResponse,
   ROOM_TYPE_LABELS,
@@ -10,7 +14,7 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Line } from 'react-native-svg';
+import { Polyline } from 'react-native-svg';
 import { toast } from 'sonner-native';
 import { z } from 'zod';
 import { Field } from '@/components/field';
@@ -29,6 +33,15 @@ import { useSend } from '@/lib/hooks';
 import { useLive } from '@/lib/live';
 import { useMe } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
+
+let lastRoute: { key: string; route: Route } | null = null;
+
+/** Finding a route is slow on a budget phone, and the map re-renders on every poll. */
+function routeFor(plan: FloorPlan, version: number | null, from: RoutePlace, to: RoutePlace) {
+  const key = JSON.stringify([version, from.levelId, from.x, from.y, to.levelId, to.x, to.y]);
+  if (lastRoute?.key !== key) lastRoute = { key, route: findRoute(plan, from, to) };
+  return lastRoute.route;
+}
 
 type Mode = 'view' | 'share' | 'meetup';
 
@@ -147,6 +160,8 @@ export default function MapTab() {
     ? (meetupPin ?? nearestPin(assemblies, { levelId: my.levelId, x: my.x, y: my.y }))
     : null;
   const sameLevel = Boolean(my && target && my.levelId === target.levelId);
+  const route = my && target ? routeFor(map.plan, data.version, my, target) : null;
+  const leg = route?.legs.find((item) => item.levelId === level.id);
   const staleRoom = Boolean(my?.roomName === null && my.levelId === level.id);
 
   if (my && here(my)) {
@@ -218,12 +233,10 @@ export default function MapTab() {
         pins={pins}
         onTap={tap}
         overlay={(X, Y) =>
-          my && target && sameLevel && here(my) ? (
-            <Line
-              x1={X(my.x)}
-              y1={Y(my.y)}
-              x2={X(target.x)}
-              y2={Y(target.y)}
+          leg && leg.points.length > 1 ? (
+            <Polyline
+              points={leg.points.map((point) => `${X(point.x)},${Y(point.y)}`).join(' ')}
+              fill="none"
               stroke={theme.purple}
               strokeWidth={3}
               strokeDasharray="8 6"
@@ -254,13 +267,18 @@ export default function MapTab() {
                     : staleRoom
                       ? 'Your room changed on the map. Tap your spot again.'
                       : `You are in ${my.roomName ?? 'an open area'}${
-                          target && sameLevel
-                            ? ` · Go to ${target.label}`
-                            : target
-                              ? ` · ${target.label} is on another level`
-                              : ''
+                          !target
+                            ? ''
+                            : !route?.direct
+                              ? ` · Suggested route to ${target.label}`
+                              : sameLevel
+                                ? ` · Direct line to ${target.label}`
+                                : ` · ${target.label} is on another level`
                         }`}
                 </Text>
+                {route?.instruction ? (
+                  <Text className="text-sm text-muted-foreground">{route.instruction}</Text>
+                ) : null}
                 <Button onPress={() => setMode('share')}>
                   <Text>Share my location</Text>
                 </Button>

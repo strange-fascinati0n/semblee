@@ -1,14 +1,21 @@
 import {
+  alignRooms,
   ClassListResponse,
+  distanceToSegment,
+  distributeRooms,
   formatDateTime,
   isValidPolygon,
   MapResponse,
   OkResponse,
+  pasteClip,
   PIN_KINDS,
   PIN_LABELS,
   PlanVersionsResponse,
   polygonBounds,
   removeBuilding,
+  ROTATE_STEP,
+  rotatePolygon,
+  rotateWall,
   ROOM_COLORS,
   ROOM_TYPE_LABELS,
   ROOM_TYPES,
@@ -17,19 +24,25 @@ import {
   UploadUrlResponse,
   distance,
   findRoomAt,
+  type AlignEdge,
   type Building,
+  type DistributeAxis,
   type FloorPlan,
   type Level,
   type PinKind,
+  type PlanClip,
   type Point,
   type PublishIssue,
   type Room,
   type RoomType,
+  type Wall,
 } from '@semblee/shared';
 import * as ImagePicker from 'expo-image-picker';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { Stack, useFocusEffect } from 'expo-router';
 import {
+  AppWindow,
+  ArrowUpDown,
   DoorOpen,
   Footprints,
   Hexagon,
@@ -37,18 +50,20 @@ import {
   Layers as LayersIcon,
   LogOut,
   MapPin,
+  Minus,
   MousePointer2,
   Redo2,
   Ruler,
   Settings2,
   Square,
+  SquareDashed,
   Type,
   Undo2,
   type LucideIcon,
 } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
-import { Circle, Polygon, Rect } from 'react-native-svg';
+import { Circle, Line, Polygon, Rect } from 'react-native-svg';
 import { toast } from 'sonner-native';
 import { z } from 'zod';
 import { ConfirmSheet } from '@/components/confirm-sheet';
@@ -75,8 +90,12 @@ type Tool =
   | 'door'
   | 'stairs'
   | 'exit'
+  | 'wall'
+  | 'window'
+  | 'elevator'
   | 'label'
   | 'pin'
+  | 'multi'
   | 'bg-move'
   | 'bg-scale';
 
@@ -87,12 +106,29 @@ const TOOLS: { id: Tool; label: string; icon: LucideIcon }[] = [
   { id: 'door', label: 'Door', icon: DoorOpen },
   { id: 'stairs', label: 'Stairs', icon: Footprints },
   { id: 'exit', label: 'Exit', icon: LogOut },
+  { id: 'wall', label: 'Wall', icon: Minus },
+  { id: 'window', label: 'Window', icon: AppWindow },
+  { id: 'elevator', label: 'Elevator', icon: ArrowUpDown },
   { id: 'label', label: 'Text label', icon: Type },
   { id: 'pin', label: 'Pin', icon: MapPin },
+  { id: 'multi', label: 'Select several rooms', icon: SquareDashed },
 ];
 
 /** Pins are drawn large, so a tap this close counts as a tap on the pin. */
 const PIN_TAP_METERS = 2.5;
+
+const ALIGN_EDGES: { edge: AlignEdge; label: string }[] = [
+  { edge: 'left', label: 'Left' },
+  { edge: 'center', label: 'Center' },
+  { edge: 'right', label: 'Right' },
+  { edge: 'top', label: 'Top' },
+  { edge: 'middle', label: 'Middle' },
+  { edge: 'bottom', label: 'Bottom' },
+];
+const DISTRIBUTE_AXES: { axis: DistributeAxis; label: string }[] = [
+  { axis: 'across', label: 'Space evenly across' },
+  { axis: 'down', label: 'Space evenly down' },
+];
 
 const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
@@ -125,13 +161,15 @@ type Drag =
   | { kind: 'vertex'; roomId: string; index: number; original: Point[] }
   | {
       kind: 'item';
-      list: 'doors' | 'stairs' | 'exits' | 'labels';
+      list: 'doors' | 'windows' | 'stairs' | 'elevators' | 'exits' | 'labels';
       id: string;
       start: Point;
       x: number;
       y: number;
     }
-  | { kind: 'background'; start: Point; x: number; y: number };
+  | { kind: 'background'; start: Point; x: number; y: number }
+  | { kind: 'wall-draw'; start: Point }
+  | { kind: 'wall'; id: string; start: Point; original: Wall };
 
 function replaceLevel(
   plan: FloorPlan,
@@ -200,7 +238,13 @@ export default function Editor() {
   const [rectPreview, setRectPreview] = useState<Point[] | null>(null);
   const [scalePoints, setScalePoints] = useState<Point[]>([]);
   const [scaleMeters, setScaleMeters] = useState('');
-  const [panel, setPanel] = useState<'layers' | 'props' | 'versions' | 'legend' | null>(null);
+  const [panel, setPanel] = useState<'layers' | 'props' | 'versions' | 'legend' | 'arrange' | null>(
+    null,
+  );
+  const [multiIds, setMultiIds] = useState<string[]>([]);
+  const [locks, setLocks] = useState({ rooms: false, structure: false, labels: false });
+  const [clip, setClip] = useState<PlanClip | null>(null);
+  const [wallPreview, setWallPreview] = useState<Wall | null>(null);
   const [labelAt, setLabelAt] = useState<Point | null>(null);
   const [labelText, setLabelText] = useState('');
   const [pinAt, setPinAt] = useState<Point | null>(null);
@@ -312,21 +356,42 @@ export default function Editor() {
 
   function hitItem(point: Point) {
     const near = (item: { x: number; y: number }) => distance(item, point) < 1.2;
-    const door = level!.doors.find(near);
-    if (door) return { list: 'doors' as const, item: door };
-    const exit = level!.exits.find(near);
-    if (exit) return { list: 'exits' as const, item: exit };
-    const stair = level!.stairs.find(
-      (item) =>
-        point.x >= item.x &&
-        point.x <= item.x + item.width &&
-        point.y >= item.y &&
-        point.y <= item.y + item.height,
-    );
-    if (stair) return { list: 'stairs' as const, item: stair };
-    const label = level!.labels.find(near);
-    if (label) return { list: 'labels' as const, item: label };
+    const inside = (item: { x: number; y: number; width: number; height: number }) =>
+      point.x >= item.x &&
+      point.x <= item.x + item.width &&
+      point.y >= item.y &&
+      point.y <= item.y + item.height;
+    if (!locks.structure) {
+      const door = level!.doors.find(near);
+      if (door) return { list: 'doors' as const, item: door };
+      const window = level!.windows.find(near);
+      if (window) return { list: 'windows' as const, item: window };
+      const exit = level!.exits.find(near);
+      if (exit) return { list: 'exits' as const, item: exit };
+      const stair = level!.stairs.find(inside);
+      if (stair) return { list: 'stairs' as const, item: stair };
+      const elevator = level!.elevators.find(inside);
+      if (elevator) return { list: 'elevators' as const, item: elevator };
+    }
+    if (!locks.labels) {
+      const label = level!.labels.find(near);
+      if (label) return { list: 'labels' as const, item: label };
+    }
     return null;
+  }
+
+  function hitWall(point: Point) {
+    if (locks.structure) return null;
+    return (
+      level!.walls.find(
+        (wall) =>
+          distanceToSegment(point, { x: wall.x1, y: wall.y1 }, { x: wall.x2, y: wall.y2 }) < 1,
+      ) ?? null
+    );
+  }
+
+  function hitRoom(point: Point) {
+    return locks.rooms ? null : findRoomAt(level!.rooms, point);
   }
 
   function tap(raw: Point) {
@@ -334,9 +399,10 @@ export default function Editor() {
     const point = snapPoint(raw);
     switch (tool) {
       case 'select': {
-        const item = hitItem(raw);
+        const item = hitItem(raw)?.item ?? hitWall(raw);
         if (item) {
-          setSelectedId(item.item.id);
+          setSelectedId(item.id);
+          if (!twoPane) setPanel('props');
           return;
         }
         const pin = layers.pins ? pins.find((item) => distance(item, raw) < PIN_TAP_METERS) : null;
@@ -345,11 +411,32 @@ export default function Editor() {
           if (!twoPane) setPanel('props');
           return;
         }
-        const found = findRoomAt(level!.rooms, raw);
+        const found = hitRoom(raw);
         setSelectedId(found?.id ?? null);
         if (found && !twoPane) setPanel('props');
         return;
       }
+      case 'multi': {
+        const found = hitRoom(raw);
+        if (found) {
+          setMultiIds((old) =>
+            old.includes(found.id) ? old.filter((id) => id !== found.id) : [...old, found.id],
+          );
+        }
+        return;
+      }
+      case 'window':
+        updateLevel((value) => ({
+          ...value,
+          windows: [...value.windows, { id: uid(), ...point, rotation: 0, width: 1.5 }],
+        }));
+        return;
+      case 'elevator':
+        updateLevel((value) => ({
+          ...value,
+          elevators: [...value.elevators, { id: uid(), ...point, width: 3, height: 3 }],
+        }));
+        return;
       case 'poly':
         setPolyPoints((old) => [...old, point]);
         return;
@@ -392,6 +479,10 @@ export default function Editor() {
       setDrag({ kind: 'draw', start: point });
       return;
     }
+    if (tool === 'wall') {
+      setDrag({ kind: 'wall-draw', start: point });
+      return;
+    }
     if (tool === 'bg-move' && level!.background) {
       setDrag({
         kind: 'background',
@@ -402,7 +493,7 @@ export default function Editor() {
       return;
     }
     if (tool !== 'select') return;
-    if (room) {
+    if (room && !locks.rooms) {
       const index = room.polygon.findIndex((vertex) => distance(vertex, raw) < 1.2);
       if (index >= 0) {
         setDrag({ kind: 'vertex', roomId: room.id, index, original: room.polygon });
@@ -422,7 +513,13 @@ export default function Editor() {
       });
       return;
     }
-    const found = findRoomAt(level!.rooms, raw);
+    const wall = hitWall(raw);
+    if (wall) {
+      setSelectedId(wall.id);
+      setDrag({ kind: 'wall', id: wall.id, start: point, original: wall });
+      return;
+    }
+    const found = hitRoom(raw);
     if (found) {
       setSelectedId(found.id);
       setDrag({ kind: 'move', roomId: found.id, start: point, original: found.polygon });
@@ -434,6 +531,32 @@ export default function Editor() {
     const point = snapPoint(raw);
     if (drag.kind === 'draw') {
       setRectPreview(rectangle(drag.start, point));
+    } else if (drag.kind === 'wall-draw') {
+      setWallPreview({
+        id: 'preview',
+        x1: drag.start.x,
+        y1: drag.start.y,
+        x2: point.x,
+        y2: point.y,
+      });
+    } else if (drag.kind === 'wall') {
+      const dx = point.x - drag.start.x;
+      const dy = point.y - drag.start.y;
+      const { original } = drag;
+      previewLevel((value) => ({
+        ...value,
+        walls: value.walls.map((item) =>
+          item.id === drag.id
+            ? {
+                ...item,
+                x1: original.x1 + dx,
+                y1: original.y1 + dy,
+                x2: original.x2 + dx,
+                y2: original.y2 + dy,
+              }
+            : item,
+        ),
+      }));
     } else if (drag.kind === 'move') {
       const dx = point.x - drag.start.x;
       const dy = point.y - drag.start.y;
@@ -503,6 +626,12 @@ export default function Editor() {
         setPanel('props');
       }
       setRectPreview(null);
+    } else if (drag?.kind === 'wall-draw') {
+      const wall = wallPreview;
+      if (wall && distance({ x: wall.x1, y: wall.y1 }, { x: wall.x2, y: wall.y2 }) >= 0.5) {
+        updateLevel((value) => ({ ...value, walls: [...value.walls, { ...wall, id: uid() }] }));
+      }
+      setWallPreview(null);
     } else if (drag && dragBefore && draft.plan) {
       draft.commit(draft.plan, dragBefore);
     }
@@ -534,11 +663,88 @@ export default function Editor() {
       ...value,
       rooms: value.rooms.filter((item) => item.id !== selectedId),
       doors: value.doors.filter((item) => item.id !== selectedId),
+      windows: value.windows.filter((item) => item.id !== selectedId),
+      walls: value.walls.filter((item) => item.id !== selectedId),
       stairs: value.stairs.filter((item) => item.id !== selectedId),
+      elevators: value.elevators.filter((item) => item.id !== selectedId),
       exits: value.exits.filter((item) => item.id !== selectedId),
       labels: value.labels.filter((item) => item.id !== selectedId),
     }));
     setSelectedId(null);
+    setPanel(null);
+  }
+
+  function selectedClip(): PlanClip | null {
+    if (!selectedId) return null;
+    const value = level!;
+    const found = <T extends { id: string }>(list: T[]) =>
+      list.find((item) => item.id === selectedId);
+    const roomItem = found(value.rooms);
+    if (roomItem) return { list: 'rooms', item: roomItem };
+    const door = found(value.doors);
+    if (door) return { list: 'doors', item: door };
+    const window = found(value.windows);
+    if (window) return { list: 'windows', item: window };
+    const wall = found(value.walls);
+    if (wall) return { list: 'walls', item: wall };
+    const stair = found(value.stairs);
+    if (stair) return { list: 'stairs', item: stair };
+    const elevator = found(value.elevators);
+    if (elevator) return { list: 'elevators', item: elevator };
+    const exit = found(value.exits);
+    if (exit) return { list: 'exits', item: exit };
+    const label = found(value.labels);
+    return label ? { list: 'labels', item: label } : null;
+  }
+
+  function rotateSelected(degrees: number) {
+    const current = selectedClip();
+    if (!current) return;
+    updateLevel((value) => {
+      if (current.list === 'rooms') {
+        const polygon = rotatePolygon(current.item.polygon, degrees);
+        return {
+          ...value,
+          rooms: value.rooms.map((item) =>
+            item.id === current.item.id ? { ...item, polygon } : item,
+          ),
+        };
+      }
+      if (current.list === 'walls') {
+        const wall = rotateWall(current.item, degrees);
+        return {
+          ...value,
+          walls: value.walls.map((item) => (item.id === wall.id ? wall : item)),
+        };
+      }
+      if (current.list === 'doors') {
+        return {
+          ...value,
+          doors: value.doors.map((item) =>
+            item.id === current.item.id ? { ...item, rotation: item.rotation + degrees } : item,
+          ),
+        };
+      }
+      if (current.list === 'windows') {
+        return {
+          ...value,
+          windows: value.windows.map((item) =>
+            item.id === current.item.id ? { ...item, rotation: item.rotation + degrees } : item,
+          ),
+        };
+      }
+      return value;
+    });
+  }
+
+  function placeCopy(source: PlanClip) {
+    const id = uid();
+    updateLevel((value) => pasteClip(value, source, id));
+    setSelectedId(id);
+  }
+
+  function arrange(change: (rooms: Room[]) => Room[]) {
+    updateLevel((value) => ({ ...value, rooms: change(value.rooms) }));
     setPanel(null);
   }
 
@@ -640,6 +846,18 @@ export default function Editor() {
         >
           <Text className="capitalize">
             {key}: {layers[key] ? 'shown' : 'hidden'}
+          </Text>
+        </Button>
+      ))}
+      <Text className="font-bold">Locks</Text>
+      {(Object.keys(locks) as (keyof typeof locks)[]).map((key) => (
+        <Button
+          key={key}
+          variant={locks[key] ? 'default' : 'outline'}
+          onPress={() => setLocks((old) => ({ ...old, [key]: !old[key] }))}
+        >
+          <Text className="capitalize">
+            {key}: {locks[key] ? 'locked' : 'unlocked'}
           </Text>
         </Button>
       ))}
@@ -760,6 +978,9 @@ export default function Editor() {
                         name: `Level ${value.levels.length + 1}`,
                         rooms: [],
                         doors: [],
+                        windows: [],
+                        walls: [],
+                        elevators: [],
                         stairs: [],
                         exits: [],
                         labels: [],
@@ -792,6 +1013,9 @@ export default function Editor() {
                   name: '1F',
                   rooms: [],
                   doors: [],
+                  windows: [],
+                  walls: [],
+                  elevators: [],
                   stairs: [],
                   exits: [],
                   labels: [],
@@ -818,6 +1042,48 @@ export default function Editor() {
       </Button>
     </>
   );
+
+  const selection = selectedClip();
+  const rotatable =
+    selection?.list === 'rooms' ||
+    selection?.list === 'walls' ||
+    selection?.list === 'doors' ||
+    selection?.list === 'windows';
+  const pasteButton = clip ? (
+    <Button variant="outline" onPress={() => placeCopy(clip)}>
+      <Text>Paste here</Text>
+    </Button>
+  ) : null;
+  const itemActions = selection ? (
+    <>
+      {rotatable ? (
+        <View className="flex-row gap-2">
+          <Button className="flex-1" variant="outline" onPress={() => rotateSelected(-ROTATE_STEP)}>
+            <Text>Turn left</Text>
+          </Button>
+          <Button className="flex-1" variant="outline" onPress={() => rotateSelected(ROTATE_STEP)}>
+            <Text>Turn right</Text>
+          </Button>
+        </View>
+      ) : null}
+      <View className="flex-row gap-2">
+        <Button className="flex-1" variant="outline" onPress={() => placeCopy(selection)}>
+          <Text>Duplicate</Text>
+        </Button>
+        <Button
+          className="flex-1"
+          variant="outline"
+          onPress={() => {
+            setClip(selection);
+            toast.success('Copied');
+          }}
+        >
+          <Text>Copy</Text>
+        </Button>
+      </View>
+      {pasteButton}
+    </>
+  ) : null;
 
   const propsPanel = room ? (
     <>
@@ -871,6 +1137,7 @@ export default function Editor() {
           updateRoom(room.id, { homeClassId: value === 'none' ? undefined : value })
         }
       />
+      {itemActions}
       <Button variant="destructive" onPress={deleteSelected}>
         <Text>Delete room</Text>
       </Button>
@@ -890,11 +1157,17 @@ export default function Editor() {
       </Button>
     </>
   ) : selectedId ? (
-    <Button variant="destructive" onPress={deleteSelected}>
-      <Text>Delete</Text>
-    </Button>
+    <>
+      {itemActions}
+      <Button variant="destructive" onPress={deleteSelected}>
+        <Text>Delete</Text>
+      </Button>
+    </>
   ) : (
-    <Text className="text-muted-foreground">Tap a room to see its properties.</Text>
+    <>
+      <Text className="text-muted-foreground">Tap a room to see its properties.</Text>
+      {pasteButton}
+    </>
   );
 
   const switcher = (
@@ -907,9 +1180,21 @@ export default function Editor() {
         setLevelId(nextLevel);
         setSelectedId(null);
         setPolyPoints([]);
+        setMultiIds([]);
       }}
     />
   );
+
+  const selectedSpot: Point | null = !selection
+    ? null
+    : selection.list === 'rooms'
+      ? null
+      : selection.list === 'walls'
+        ? {
+            x: (selection.item.x1 + selection.item.x2) / 2,
+            y: (selection.item.y1 + selection.item.y2) / 2,
+          }
+        : selection.item;
 
   const canvas = (
     <FloorCanvas
@@ -918,8 +1203,10 @@ export default function Editor() {
       pins={pins}
       layers={layers}
       grid
-      drawing={!readOnly && (tool === 'rect' || tool === 'select' || tool === 'bg-move')}
-      selectedRoomIds={selectedId ? [selectedId] : []}
+      drawing={
+        !readOnly && (tool === 'rect' || tool === 'wall' || tool === 'select' || tool === 'bg-move')
+      }
+      selectedRoomIds={tool === 'multi' ? multiIds : selectedId ? [selectedId] : []}
       onTap={tap}
       onDragStart={dragStart}
       onDragMove={dragMove}
@@ -935,6 +1222,26 @@ export default function Editor() {
               fill={theme.red}
               fillOpacity={0.2}
               stroke={theme.red}
+            />
+          ) : null}
+          {wallPreview ? (
+            <Line
+              x1={X(wallPreview.x1)}
+              y1={Y(wallPreview.y1)}
+              x2={X(wallPreview.x2)}
+              y2={Y(wallPreview.y2)}
+              stroke={theme.red}
+              strokeWidth={3}
+            />
+          ) : null}
+          {selectedSpot && tool === 'select' ? (
+            <Circle
+              cx={X(selectedSpot.x)}
+              cy={Y(selectedSpot.y)}
+              r={14}
+              fill="none"
+              stroke={theme.red}
+              strokeWidth={3}
             />
           ) : null}
           {polyPoints.length > 1 ? (
@@ -1060,6 +1367,15 @@ export default function Editor() {
           ) : null}
         </View>
       ) : null}
+      {tool === 'multi' ? (
+        <View className="px-3 pt-2">
+          <Button disabled={multiIds.length < 2} onPress={() => setPanel('arrange')}>
+            <Text>
+              {multiIds.length < 2 ? 'Tap two or more rooms' : `Arrange ${multiIds.length} rooms`}
+            </Text>
+          </Button>
+        </View>
+      ) : null}
       {tool === 'bg-move' ? (
         <View className="px-3 pt-2">
           <Button variant="outline" onPress={() => setTool('select')}>
@@ -1086,6 +1402,7 @@ export default function Editor() {
             onPress={() => {
               setTool(item.id);
               setPolyPoints([]);
+              setMultiIds([]);
             }}
           />
         ))}
@@ -1104,6 +1421,35 @@ export default function Editor() {
       </Sheet>
       <Sheet open={panel === 'props'} onClose={() => setPanel(null)} title="Properties">
         {propsPanel}
+      </Sheet>
+      <Sheet open={panel === 'arrange'} onClose={() => setPanel(null)} title="Arrange rooms">
+        <Text className="font-semibold">Line up</Text>
+        <View className="flex-row flex-wrap gap-2">
+          {ALIGN_EDGES.map(({ edge, label }) => (
+            <Button
+              key={edge}
+              className="grow"
+              variant="outline"
+              onPress={() => arrange((rooms) => alignRooms(rooms, multiIds, edge))}
+            >
+              <Text>{label}</Text>
+            </Button>
+          ))}
+        </View>
+        <Text className="font-semibold">Spacing</Text>
+        {multiIds.length < 3 ? (
+          <Text className="text-muted-foreground">Select three or more rooms to space them.</Text>
+        ) : (
+          DISTRIBUTE_AXES.map(({ axis, label }) => (
+            <Button
+              key={axis}
+              variant="outline"
+              onPress={() => arrange((rooms) => distributeRooms(rooms, multiIds, axis))}
+            >
+              <Text>{label}</Text>
+            </Button>
+          ))
+        )}
       </Sheet>
       <LegendSheet open={panel === 'legend'} onClose={() => setPanel(null)} level={level} />
       <Sheet open={panel === 'versions'} onClose={() => setPanel(null)} title="Versions">

@@ -81,6 +81,34 @@ export const StairSchema = z.object({
 });
 export type Stair = z.infer<typeof StairSchema>;
 
+export const ElevatorSchema = z.object({
+  id: z.string().min(1),
+  x: coordinate,
+  y: coordinate,
+  width: z.number().positive().default(3),
+  height: z.number().positive().default(3),
+  label: z.string().max(40).optional(),
+});
+export type Elevator = z.infer<typeof ElevatorSchema>;
+
+export const WindowSchema = z.object({
+  id: z.string().min(1),
+  x: coordinate,
+  y: coordinate,
+  rotation: z.number().finite().default(0),
+  width: z.number().positive().default(1.5),
+});
+export type Window = z.infer<typeof WindowSchema>;
+
+export const WallSchema = z.object({
+  id: z.string().min(1),
+  x1: coordinate,
+  y1: coordinate,
+  x2: coordinate,
+  y2: coordinate,
+});
+export type Wall = z.infer<typeof WallSchema>;
+
 export const ExitSchema = z.object({
   id: z.string().min(1),
   x: coordinate,
@@ -113,7 +141,10 @@ export const LevelSchema = z.object({
   name: z.string().min(1).max(40),
   rooms: z.array(RoomSchema).default([]),
   doors: z.array(DoorSchema).default([]),
+  windows: z.array(WindowSchema).default([]),
+  walls: z.array(WallSchema).default([]),
   stairs: z.array(StairSchema).default([]),
+  elevators: z.array(ElevatorSchema).default([]),
   exits: z.array(ExitSchema).default([]),
   labels: z.array(PlanLabelSchema).default([]),
   background: BackgroundSchema.nullable().default(null),
@@ -138,7 +169,19 @@ export function parseFloorPlan(json: unknown): FloorPlan {
 }
 
 function emptyLevel(id: string, name: string): Level {
-  return { id, name, rooms: [], doors: [], stairs: [], exits: [], labels: [], background: null };
+  return {
+    id,
+    name,
+    rooms: [],
+    doors: [],
+    windows: [],
+    walls: [],
+    stairs: [],
+    elevators: [],
+    exits: [],
+    labels: [],
+    background: null,
+  };
 }
 
 /** Main Building (1F to Rooftop) and Grounds, the school's starting structure. */

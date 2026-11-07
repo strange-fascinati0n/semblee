@@ -71,9 +71,13 @@ function fitLevel(level: Level, width: number, height: number): ViewTransform {
     ...level.rooms.flatMap((room) => room.polygon),
     ...level.exits,
     ...level.labels,
-    ...level.stairs.flatMap((stair) => [
-      stair,
-      { x: stair.x + stair.width, y: stair.y + stair.height },
+    ...level.walls.flatMap((wall) => [
+      { x: wall.x1, y: wall.y1 },
+      { x: wall.x2, y: wall.y2 },
+    ]),
+    ...[...level.stairs, ...level.elevators].flatMap((item) => [
+      item,
+      { x: item.x + item.width, y: item.y + item.height },
     ]),
   ];
   const bounds = points.length > 0 ? polygonBounds(points) : null;
@@ -125,7 +129,7 @@ export function FloorCanvas({
 
   // The fit stays put while editing, so a room doesn't jump as it is drawn.
   const [stored, setStored] = useState<{ key: string; fit: ViewTransform } | null>(null);
-  const key = `${level.id}:${size.width}:${size.height}`;
+  const key = `${level.id}:${size.width}`;
   let current = stored;
   if (size.width > 0 && stored?.key !== key) {
     current = { key, fit: fitLevel(level, size.width, size.height) };
@@ -360,6 +364,60 @@ export function FloorCanvas({
                       fillOpacity={0.5}
                       stroke={theme.text}
                     />
+                  ))}
+                  {level.walls.map((wall) => (
+                    <Line
+                      key={wall.id}
+                      x1={X(wall.x1)}
+                      y1={Y(wall.y1)}
+                      x2={X(wall.x2)}
+                      y2={Y(wall.y2)}
+                      stroke={theme.text}
+                      strokeWidth={3}
+                      strokeLinecap="round"
+                    />
+                  ))}
+                  {level.windows.map((item) => {
+                    const half = (item.width / 2) * m;
+                    const angle = (item.rotation * Math.PI) / 180;
+                    return (
+                      <Line
+                        key={item.id}
+                        x1={X(item.x) - Math.cos(angle) * half}
+                        y1={Y(item.y) - Math.sin(angle) * half}
+                        x2={X(item.x) + Math.cos(angle) * half}
+                        y2={Y(item.y) + Math.sin(angle) * half}
+                        stroke={theme.muted}
+                        strokeWidth={4}
+                        strokeDasharray="3 3"
+                      />
+                    );
+                  })}
+                  {level.elevators.map((item) => (
+                    <G key={item.id}>
+                      <Rect
+                        x={X(item.x)}
+                        y={Y(item.y)}
+                        width={item.width * m}
+                        height={item.height * m}
+                        fill={theme.mapBackground}
+                        stroke={theme.text}
+                      />
+                      <Line
+                        x1={X(item.x)}
+                        y1={Y(item.y)}
+                        x2={X(item.x + item.width)}
+                        y2={Y(item.y + item.height)}
+                        stroke={theme.text}
+                      />
+                      <Line
+                        x1={X(item.x + item.width)}
+                        y1={Y(item.y)}
+                        x2={X(item.x)}
+                        y2={Y(item.y + item.height)}
+                        stroke={theme.text}
+                      />
+                    </G>
                   ))}
                   {level.doors.map((door) => {
                     const half = (door.width / 2) * m;

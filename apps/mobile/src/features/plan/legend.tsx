@@ -8,6 +8,7 @@ import {
 import { View } from 'react-native';
 import { Sheet } from '@/components/sheet';
 import { Text } from '@/components/ui/text';
+import { useTheme } from '@/lib/theme';
 import { PIN_LEGEND } from './floor-canvas';
 
 /** Lists the room types actually used on this level. */
@@ -21,6 +22,11 @@ export function LegendSheet({
   level: Level | undefined;
 }) {
   const types = [...new Set(level?.rooms.map((room) => room.type) ?? [])];
+  const theme = useTheme();
+  const parts = [
+    { key: 'walls', label: 'Wall', used: Boolean(level?.walls.length), dashed: false },
+    { key: 'windows', label: 'Window', used: Boolean(level?.windows.length), dashed: true },
+  ];
   return (
     <Sheet open={open} onClose={onClose} title="Legend">
       {(Object.keys(PIN_LABELS) as PinKind[]).map((kind) => (
@@ -50,6 +56,29 @@ export function LegendSheet({
         </View>
         <Text>Pending request</Text>
       </View>
+      {parts
+        .filter((part) => part.used)
+        .map((part) => (
+          <View key={part.key} className="flex-row items-center gap-3">
+            <View
+              className="h-0 w-8"
+              style={{
+                borderTopWidth: 3,
+                borderColor: part.dashed ? theme.muted : theme.text,
+                borderStyle: part.dashed ? 'dashed' : 'solid',
+              }}
+            />
+            <Text>{part.label}</Text>
+          </View>
+        ))}
+      {level?.elevators.length ? (
+        <View className="flex-row items-center gap-3">
+          <View className="h-8 w-8 items-center justify-center border border-foreground">
+            <Text className="font-bold">✕</Text>
+          </View>
+          <Text>Elevator. Not used in routes.</Text>
+        </View>
+      ) : null}
       {types.map((type) => (
         <View key={type} className="flex-row items-center gap-3">
           <View className="h-8 w-8 rounded" style={{ backgroundColor: ROOM_COLORS[type] }} />

@@ -23,3 +23,6 @@ Newest last.
 - **19 · Hoisted install and Reusables** (default): React Native Reusables Button, Text and Input come from its CLI; sheets, chips and rows are our own small components on the same tokens.
 - **20 · Emergency orange** (default): `#BF5B00` is used behind white text, because the brand `#F57C00` only reaches 2.9:1.
 - **21 · Floor plan measurements** (owner, 2026-11-07): the school has no real measurements, so the plan is traced at an assumed 0.04 m per image pixel. The app shows no room sizes or distances. Coordinates stay in meters internally; when real measurements exist, show them again.
+- **22 · No measure tool** (owner, 2026-11-07): feature A leaves it out, because decision 21 hides measurements and it would only show guesses.
+- **23 · Hallway routes** (default): routes run on the device over hallway and stairs rooms. A room connects to any hallway within 1 m, so doors aren't required. Stairs connect when they overlap on neighbouring levels. Elevators are never used. With no path, the map shows a direct line and says so. Routes are labeled "Suggested route", because the plan is traced from images, not surveyed.
+- **24 · Layer locks** (default): they last for the editing session and aren't saved with the plan.

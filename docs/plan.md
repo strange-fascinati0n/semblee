@@ -24,13 +24,15 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
 
 ## Roadmap after the MVP
 
-- Feature prompt A: advanced editor tools and hallway-following routes.
+- [x] Feature prompt A: advanced editor tools and hallway-following routes. Built from the roadmap line; the prompt file was not available.
 - Feature prompt B: drills.
 - Feature prompt C: post-drill report, headline part.
 - Feature prompt D: heat map, PDF and CSV export, trends, notes and action items.
 - Ops, after Apple account: iPhone support. Ops at launch: Play Store or managed install, preview environment, backups, wipe production test data.
 
 ## Shipped
+
+- Feature A: walls, windows, elevators, rotate, duplicate, copy and paste, layer locks, align and distribute, hallway routes, 2026-11-07. No migration. Update only. Owner to-do: add an assembly point, then check multi-select and a route on a device.
 
 - Requests screen: shows each request on a small map, and Edit position then approve accepts taps, 2026-11-07. No migration. Update only.
 
