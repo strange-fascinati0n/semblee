@@ -99,19 +99,19 @@ type Tool =
   | 'bg-move'
   | 'bg-scale';
 
-const TOOLS: { id: Tool; label: string; icon: LucideIcon }[] = [
-  { id: 'select', label: 'Select', icon: MousePointer2 },
-  { id: 'rect', label: 'Rectangle room', icon: Square },
-  { id: 'poly', label: 'Polygon room', icon: Hexagon },
-  { id: 'door', label: 'Door', icon: DoorOpen },
-  { id: 'stairs', label: 'Stairs', icon: Footprints },
-  { id: 'exit', label: 'Exit', icon: LogOut },
-  { id: 'wall', label: 'Wall', icon: Minus },
-  { id: 'window', label: 'Window', icon: AppWindow },
-  { id: 'elevator', label: 'Elevator', icon: ArrowUpDown },
-  { id: 'label', label: 'Text label', icon: Type },
-  { id: 'pin', label: 'Pin', icon: MapPin },
-  { id: 'multi', label: 'Select several rooms', icon: SquareDashed },
+const TOOLS: { id: Tool; label: string; caption: string; icon: LucideIcon }[] = [
+  { id: 'select', label: 'Select', caption: 'Select', icon: MousePointer2 },
+  { id: 'rect', label: 'Rectangle room', caption: 'Room', icon: Square },
+  { id: 'poly', label: 'Polygon room', caption: 'Shape', icon: Hexagon },
+  { id: 'door', label: 'Door', caption: 'Door', icon: DoorOpen },
+  { id: 'stairs', label: 'Stairs', caption: 'Stairs', icon: Footprints },
+  { id: 'exit', label: 'Exit', caption: 'Exit', icon: LogOut },
+  { id: 'wall', label: 'Wall', caption: 'Wall', icon: Minus },
+  { id: 'window', label: 'Window', caption: 'Window', icon: AppWindow },
+  { id: 'elevator', label: 'Elevator', caption: 'Elevator', icon: ArrowUpDown },
+  { id: 'label', label: 'Text label', caption: 'Text', icon: Type },
+  { id: 'pin', label: 'Pin', caption: 'Pin', icon: MapPin },
+  { id: 'multi', label: 'Select several rooms', caption: 'Several', icon: SquareDashed },
 ];
 
 /** Pins are drawn large, so a tap this close counts as a tap on the pin. */
@@ -192,18 +192,21 @@ function replaceLevel(
 
 function ToolButton({
   label,
+  caption = label,
   icon: Icon,
   active,
   disabled,
   onPress,
 }: {
   label: string;
+  caption?: string;
   icon: LucideIcon;
   active?: boolean;
   disabled?: boolean;
   onPress: () => void;
 }) {
   const theme = useTheme();
+  const color = disabled ? theme.muted : active ? theme.onPrimary : theme.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -211,9 +214,15 @@ function ToolButton({
       accessibilityState={{ selected: Boolean(active), disabled: Boolean(disabled) }}
       disabled={disabled}
       onPress={onPress}
-      className={cn('h-12 w-12 items-center justify-center rounded-lg', active && 'bg-primary')}
+      className={cn(
+        'h-14 min-w-16 items-center justify-center gap-0.5 rounded-lg px-1',
+        active && 'bg-primary',
+      )}
     >
-      <Icon size={22} color={disabled ? theme.border : active ? theme.onPrimary : theme.text} />
+      <Icon size={20} color={color} />
+      <Text numberOfLines={1} maxFontSizeMultiplier={1.2} className="text-xs" style={{ color }}>
+        {caption}
+      </Text>
     </Pressable>
   );
 }
@@ -1386,7 +1395,7 @@ export default function Editor() {
 
       <ScrollView
         horizontal
-        className="max-h-16 border-t border-border bg-card"
+        className="max-h-20 border-t border-border bg-card"
         contentContainerClassName="items-center gap-1 px-2 py-1"
         showsHorizontalScrollIndicator={false}
       >
@@ -1396,6 +1405,7 @@ export default function Editor() {
           <ToolButton
             key={item.id}
             label={item.label}
+            caption={item.caption}
             icon={item.icon}
             active={tool === item.id}
             disabled={readOnly}

@@ -8,13 +8,22 @@ const STAIR_COST = 6;
 const MAX_SNAP = 6;
 
 export type RoutePlace = Point & { levelId: string };
-export type RouteLeg = { levelId: string; points: Point[] };
+export type RouteLeg = {
+  levelId: string;
+  points: Point[];
+  /** What to do on this floor; null when the route stays on one floor. */
+  note: string | null;
+  /** Where this floor's stairs are, so the map can mark them. */
+  stairs: Point[];
+};
 export type Route = {
   /** True when no walkable path was found and the legs are a straight line. */
   direct: boolean;
   legs: RouteLeg[];
-  /** Spoken direction when the route changes floor. */
+  /** The whole journey in a line, when it changes floor. */
   instruction: string | null;
+  /** Which way the stairs go, when it changes floor. */
+  direction: 'up' | 'down' | null;
 };
 
 type Grid = {
@@ -31,12 +40,13 @@ const direct = (from: RoutePlace, to: RoutePlace): Route => ({
   direct: true,
   legs:
     from.levelId === to.levelId
-      ? [{ levelId: from.levelId, points: [from, to] }]
+      ? [{ levelId: from.levelId, points: [from, to], note: null, stairs: [] }]
       : [
-          { levelId: from.levelId, points: [from] },
-          { levelId: to.levelId, points: [to] },
+          { levelId: from.levelId, points: [from], note: null, stairs: [] },
+          { levelId: to.levelId, points: [to], note: null, stairs: [] },
         ],
   instruction: null,
+  direction: null,
 });
 
 export function distanceToSegment(point: Point, a: Point, b: Point): number {
@@ -185,11 +195,37 @@ function stairLinks(grids: Grid[], offsets: number[]) {
   return links;
 }
 
-function instructionFor(building: Building, fromLevel: string, toLevel: string) {
-  const from = building.levels.findIndex((level) => level.id === fromLevel);
-  const to = building.levels.findIndex((level) => level.id === toLevel);
-  if (from === to) return null;
-  return `Take the stairs ${to < from ? 'down' : 'up'} to ${building.levels[to]!.name}`;
+function legNote(index: number, count: number, direction: 'up' | 'down', floor: string) {
+  if (count < 2) return null;
+  if (index === 0) return `Follow the line to the stairs, then go ${direction} to ${floor}.`;
+  if (index === count - 1) return `Leave the stairs here and follow the line.`;
+  return `Stay on the stairs and keep going ${direction} to ${floor}.`;
+}
+
+function describeLegs(legs: Omit<RouteLeg, 'note' | 'stairs'>[], building: Building) {
+  const position = (levelId: string) => building.levels.findIndex((item) => item.id === levelId);
+  const last = legs[legs.length - 1]!;
+  const direction: 'up' | 'down' =
+    position(last.levelId) < position(legs[0]!.levelId) ? 'down' : 'up';
+  const floor = building.levels[position(last.levelId)]!.name;
+  return {
+    direction: legs.length > 1 ? direction : null,
+    instruction: legs.length > 1 ? `Take the stairs ${direction} to ${floor}` : null,
+    legs: legs.map((leg, index): RouteLeg => {
+      const points = simplify(leg.points);
+      const stairs: Point[] = [];
+      if (legs.length > 1 && index > 0) stairs.push(points[0]!);
+      if (legs.length > 1 && index < legs.length - 1 && (index === 0 || points.length > 1)) {
+        stairs.push(points[points.length - 1]!);
+      }
+      return {
+        levelId: leg.levelId,
+        points,
+        stairs,
+        note: legNote(index, legs.length, direction, floor),
+      };
+    }),
+  };
 }
 
 /**
@@ -287,7 +323,7 @@ export function findRoute(plan: FloorPlan, from: RoutePlace, to: RoutePlace): Ro
   const path: number[] = [];
   for (let node = goal; node !== -1; node = previous[node]!) path.unshift(node);
 
-  const legs: RouteLeg[] = [];
+  const legs: { levelId: string; points: Point[] }[] = [];
   for (const node of path) {
     const { g, cell } = locate(node);
     const grid = grids[g]!;
@@ -298,9 +334,5 @@ export function findRoute(plan: FloorPlan, from: RoutePlace, to: RoutePlace): Ro
   }
   legs[0]!.points.unshift(from);
   legs[legs.length - 1]!.points.push(to);
-  return {
-    direct: false,
-    legs: legs.map((leg) => ({ ...leg, points: simplify(leg.points) })),
-    instruction: instructionFor(building, from.levelId, to.levelId),
-  };
+  return { direct: false, ...describeLegs(legs, building) };
 }

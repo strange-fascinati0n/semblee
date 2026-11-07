@@ -14,7 +14,7 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Polyline } from 'react-native-svg';
+import { Circle, G, Polyline, Text as SvgText } from 'react-native-svg';
 import { toast } from 'sonner-native';
 import { z } from 'zod';
 import { Field } from '@/components/field';
@@ -233,14 +233,40 @@ export default function MapTab() {
         pins={pins}
         onTap={tap}
         overlay={(X, Y) =>
-          leg && leg.points.length > 1 ? (
-            <Polyline
-              points={leg.points.map((point) => `${X(point.x)},${Y(point.y)}`).join(' ')}
-              fill="none"
-              stroke={theme.purple}
-              strokeWidth={3}
-              strokeDasharray="8 6"
-            />
+          leg ? (
+            <>
+              {leg.points.length > 1 ? (
+                <Polyline
+                  points={leg.points.map((point) => `${X(point.x)},${Y(point.y)}`).join(' ')}
+                  fill="none"
+                  stroke={theme.purple}
+                  strokeWidth={3}
+                  strokeDasharray="8 6"
+                />
+              ) : null}
+              {leg.stairs.map((point, index) => (
+                <G key={index}>
+                  <Circle
+                    cx={X(point.x)}
+                    cy={Y(point.y)}
+                    r={13}
+                    fill={theme.purple}
+                    stroke="#FFFFFF"
+                    strokeWidth={2}
+                  />
+                  <SvgText
+                    x={X(point.x)}
+                    y={Y(point.y) + 6}
+                    fontSize={17}
+                    fontWeight="800"
+                    fill="#FFFFFF"
+                    textAnchor="middle"
+                  >
+                    {route?.direction === 'up' ? '↑' : '↓'}
+                  </SvgText>
+                </G>
+              ))}
+            </>
           ) : null
         }
       />
@@ -276,8 +302,10 @@ export default function MapTab() {
                                 : ` · ${target.label} is on another level`
                         }`}
                 </Text>
-                {route?.instruction ? (
-                  <Text className="text-sm text-muted-foreground">{route.instruction}</Text>
+                {leg?.note ? (
+                  <Text>{leg.note}</Text>
+                ) : route?.instruction && !leg ? (
+                  <Text>{route.instruction}</Text>
                 ) : null}
                 <Button onPress={() => setMode('share')}>
                   <Text>Share my location</Text>

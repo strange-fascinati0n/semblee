@@ -13,7 +13,7 @@ import { Toaster } from 'sonner-native';
 import { NetworkProvider } from '@/components/network';
 import { ErrorState } from '@/components/states';
 import { queryClient } from '@/lib/query';
-import { ThemeContext, useResolvedTheme } from '@/lib/theme';
+import { ThemeContext, useResolvedTheme, useThemeChoice } from '@/lib/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -23,9 +23,12 @@ export function ErrorBoundary({ retry }: { error: Error; retry: () => Promise<vo
 
 function Themed({ children }: { children: ReactNode }) {
   const theme = useResolvedTheme();
+  const choice = useThemeChoice();
+  // NativeWind passes this to Android as a fixed setting, so a resolved light or dark here
+  // would stop the app following the system until it restarts.
   useEffect(() => {
-    colorScheme.set(theme.dark ? 'dark' : 'light');
-  }, [theme.dark]);
+    colorScheme.set(choice);
+  }, [choice]);
   return (
     <ThemeContext.Provider value={theme}>
       <ThemeProvider value={theme.dark ? DarkTheme : DefaultTheme}>

@@ -32,6 +32,8 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
 
 ## Shipped
 
+- Fix: the app follows system dark mode while open; every editor tool has a text label; routes guide the student floor by floor, 2026-11-07. No migration. Update only.
+
 - Feature A: walls, windows, elevators, rotate, duplicate, copy and paste, layer locks, align and distribute, hallway routes, 2026-11-07. No migration. Update only. Owner to-do: add an assembly point, then check multi-select and a route on a device.
 
 - Requests screen: shows each request on a small map, and Edit position then approve accepts taps, 2026-11-07. No migration. Update only.

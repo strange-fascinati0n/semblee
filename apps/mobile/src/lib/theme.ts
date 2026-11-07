@@ -67,13 +67,18 @@ export const saveThemeChoice = (choice: ThemeChoice) => AsyncStorage.setItem(KEY
 export const ThemeContext = createContext<Theme>(lightTheme);
 export const useTheme = () => useContext(ThemeContext);
 
-export function useResolvedTheme(): Theme {
-  const system = useColorScheme();
-  const { data: choice = 'system' } = useQuery({
+export function useThemeChoice(): ThemeChoice {
+  const { data = 'system' } = useQuery({
     queryKey: ['theme-choice'],
     queryFn: loadThemeChoice,
     staleTime: Infinity,
   });
+  return data;
+}
+
+export function useResolvedTheme(): Theme {
+  const system = useColorScheme();
+  const choice = useThemeChoice();
   const scheme = choice === 'system' ? system : choice;
   return scheme === 'dark' ? darkTheme : lightTheme;
 }

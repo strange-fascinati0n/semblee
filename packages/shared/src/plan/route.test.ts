@@ -70,6 +70,41 @@ describe('findRoute', () => {
     expect(route.instruction).toBe('Take the stairs down to 1F');
   });
 
+  it('tells the student what to do on every floor of the way', () => {
+    const three = plan();
+    const levels = three.buildings[0]!.levels;
+    levels[2]!.rooms = [
+      room('hall-3', 'hallway', 0, 8, 40, 2),
+      room('stairs-3', 'stairs', 0, 10, 4, 6),
+      room('d', 'classroom', 30, 0, 10, 8),
+    ];
+    const route = findRoute(three, { levelId: 'main-3f', x: 35, y: 4 }, b);
+    expect(route.direction).toBe('down');
+    expect(route.legs.map((leg) => leg.note)).toEqual([
+      'Follow the line to the stairs, then go down to 1F.',
+      'Stay on the stairs and keep going down to 1F.',
+      'Leave the stairs here and follow the line.',
+    ]);
+  });
+
+  it('marks the stairs on every floor, including floors with no walking', () => {
+    const three = plan();
+    const levels = three.buildings[0]!.levels;
+    levels[2]!.rooms = [
+      room('hall-3', 'hallway', 0, 8, 40, 2),
+      room('stairs-3', 'stairs', 0, 10, 4, 6),
+      room('d', 'classroom', 30, 0, 10, 8),
+    ];
+    const route = findRoute(three, { levelId: 'main-3f', x: 35, y: 4 }, b);
+    expect(route.legs.every((leg) => leg.stairs.length > 0)).toBe(true);
+  });
+
+  it('has no floor notes on a one-floor route', () => {
+    const route = findRoute(plan(), first(), b);
+    expect(route.legs[0]!.note).toBeNull();
+    expect(route.direction).toBeNull();
+  });
+
   it('says up when the target is higher', () => {
     const route = findRoute(plan(), b, { levelId: 'main-2f', x: 35, y: 4 });
     expect(route.instruction).toBe('Take the stairs up to 2F');
