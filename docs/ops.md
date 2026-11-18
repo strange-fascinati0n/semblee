@@ -80,6 +80,7 @@ iPhone support (Apple account), distribution to student phones (Play Store or ma
 ## Test results so far
 
 - 2026-11-06, emulator with the production APK: a TEST alert arrived with the app closed, and tapping it opened the banner. Delivery time was not measured. Run with `npx tsx scripts/test-alert.ts` in `apps/api`, which waits 30 s so one device can receive with the app closed. Swipe the app away; a force-stopped app gets no push. `npx tsx scripts/test-ring.ts` does the same for a ring, signed in as the adviser.
+- `npx tsx scripts/test-drill.ts` in `apps/api` starts a class drill as the adviser (optional 30 s wait for a closed-app test), so the emulator can stay signed in as a student; press Enter to end it.
 - 2026-11-06, emulator: the first floor plan published and showed on the Map tab. Background photo upload is still untested.
 - 2026-11-07, emulator: a ring arrived with the app closed, with sound on the notification and the ringing screen. Started without `-no-audio`, or nothing is audible.
 - 2026-11-07, Redmi 14C with a different student account, the first real phone: a ring arrived with the app open, with sound, and I HEAR IT worked. Before the notification fix, its 8 s sound played on after I HEAR IT. After the fix, I HEAR IT stopped all sound with the app open.
