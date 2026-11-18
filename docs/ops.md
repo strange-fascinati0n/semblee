@@ -89,4 +89,5 @@ iPhone support (Apple account), distribution to student phones (Play Store or ma
 - 2026-11-07, emulator and Redmi 14C as separate roles: live roster updates, background photo upload, pinch zoom on the map and the look checks passed, except dark mode.
 - 2026-11-07: announcement notifications, meet-up approve and reject, and dark mode passed. Remove pin worked once the update loaded.
 - 2026-11-07: the assembly point is in School Grounds. Feature A routes showed correctly on 3F and 1F on the emulator.
-- Not yet tested: Edit position then approve after its fix, and drills on devices.
+- 2026-11-18, emulator, production app: the staff drill banner opens Drills; End drill early asks first and shows Ended early; the back button closes the confirmation box and leaves Drills; large text fits on Drills. As a student with the app closed, the drill notification arrived and opened the blue banner; Reached safe zone tapped offline said it would send later, synced when back online, and the adviser saw Reached · sent late. The Drill ended notification arrived. The drill sound was not heard by Claude (owner to confirm).
+- Not yet tested: Edit position then approve after its fix, drills on a real phone, and merged drills keeping cleared rooms.
