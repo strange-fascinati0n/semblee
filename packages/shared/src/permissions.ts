@@ -31,6 +31,7 @@ export const ACTIONS = [
   'drill.start',
   'drill.confirm',
   'drill.report',
+  'drill.review',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -91,6 +92,8 @@ const TABLE: Record<Action, Record<Role, Rule>> = {
   'drill.start': CLASS_STAFF,
   'drill.confirm': CLASS_STAFF,
   'drill.report': { student: 'own', teacher: null, admin: null },
+  /** Reading post-drill reports; which drills and names is narrowed in drills/report.ts. */
+  'drill.review': CLASS_STAFF,
 };
 
 /**

@@ -2,6 +2,7 @@ export * from './accounts/service';
 export * from './alerts/service';
 export * from './api-client';
 export * from './api-types';
+export * from './drills/report';
 export * from './drills/service';
 export * from './format';
 export * from './permissions';
