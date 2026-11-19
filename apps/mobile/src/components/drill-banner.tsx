@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter, type Href } from 'expo-router';
+import { usePathname, useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { toast } from 'sonner-native';
@@ -17,6 +17,7 @@ const WHITE = { color: '#FFFFFF' };
 export function DrillBanner() {
   const theme = useTheme();
   const router = useRouter();
+  const pathname = usePathname();
   const client = useQueryClient();
   const { data: me } = useMe();
   const { live } = useLive();
@@ -41,6 +42,8 @@ export function DrillBanner() {
   }
 
   if (me?.role !== 'student') {
+    // The Drills tab already shows the running drill, so a link to it would be doubled.
+    if (pathname === '/drills') return null;
     return (
       <Pressable
         accessibilityRole="button"
