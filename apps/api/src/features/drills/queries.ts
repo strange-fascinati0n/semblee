@@ -10,13 +10,15 @@ import {
   type Role,
 } from '@semblee/shared';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
-import { attendanceToday, listStudents } from '@/features/status/queries';
+import { listStudents } from '@/features/status/queries';
 import { classChanged } from '@/server/changes';
 import { db } from '@/server/db';
 import { drill, drillArrival, drillRoom, schoolClass, user } from '@/server/db/schema';
 import { sendPush } from '@/server/push';
+import { freezeDrillReport } from './report';
+import { drillStudents, type DrillRow } from './roster';
 
-export type DrillRow = typeof drill.$inferSelect;
+export type { DrillRow } from './roster';
 type Viewer = { id: string; role: Role; classId: string | null };
 
 /**
@@ -53,15 +55,6 @@ export function drillForClass(drills: DrillRow[], classId: string | null): Drill
     drills.find((item) => classId !== null && item.classId === classId) ??
     null
   );
-}
-
-async function drillStudents(row: DrillRow) {
-  const students = await listStudents(row.classId ?? undefined);
-  const attendance = await attendanceToday(students.map((student) => student.id));
-  return students.map((student) => ({
-    ...student,
-    absent: attendance.get(student.id) === 'absent',
-  }));
 }
 
 function toCounted(arrival: typeof drillArrival.$inferSelect) {
@@ -170,6 +163,7 @@ export async function closeDrill(
     })
     .where(and(eq(drill.id, row.id), eq(drill.state, 'active')))
     .returning();
+  if (closed) await freezeDrillReport(closed);
   return closed ?? null;
 }
 

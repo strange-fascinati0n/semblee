@@ -99,6 +99,8 @@ export const DrillReport = z.object({
 });
 export type DrillReport = z.infer<typeof DrillReport>;
 
+export const DrillReportResponse = z.object({ report: DrillReport });
+
 type Viewer = { role: Role; classId: string | null };
 
 /** Admins see every drill's report; an adviser sees their own class's and school drills. */
@@ -266,4 +268,9 @@ export function describeCurve(report: DrillReport): string {
   return `${reached} of ${expected} arrived. ${halfText} The last arrival was at minute ${minutes(
     report.curve.reached.at(-1)!,
   )}.`;
+}
+
+/** Rooms an adviser can mark cleared: not hallways, stairs or outdoor areas. */
+export function isClearableRoom(type: string): boolean {
+  return !['hallway', 'stairs', 'outdoor'].includes(type);
 }

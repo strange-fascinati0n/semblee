@@ -1,4 +1,4 @@
-import type { FloorPlan } from '@semblee/shared';
+import type { DrillSnapshot, FloorPlan } from '@semblee/shared';
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -341,6 +341,17 @@ export const drillRoom = pgTable(
   },
   (t) => [uniqueIndex('drill_room_uq').on(t.drillId, t.levelId, t.roomId)],
 );
+
+/** A drill's roster and arrivals, frozen when it ends so later changes never alter its report. */
+export const drillReport = pgTable('drill_report', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  drillId: uuid('drill_id')
+    .notNull()
+    .unique()
+    .references(() => drill.id),
+  snapshot: jsonb('snapshot').notNull().$type<DrillSnapshot>(),
+  createdAt: created(),
+});
 
 export const announcement = pgTable(
   'announcement',

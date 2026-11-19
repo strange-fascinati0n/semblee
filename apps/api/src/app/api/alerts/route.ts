@@ -58,8 +58,9 @@ export const POST = route(async (request) => {
     body: view.message,
     data: { alertId: row!.id },
   });
-  // After the push, and never allowed to fail the alert: a drill must not get in its way.
-  await interruptDrills(row!.id).catch(() => console.error('Stopping drills failed'));
+  // Open apps hear about the alert first. Stopping drills (and freezing their reports) comes
+  // after the push and is never allowed to fail the alert: a drill must not get in its way.
   await classChanged(null, 'alert');
+  await interruptDrills(row!.id).catch(() => console.error('Stopping drills failed'));
   return { alert: view };
 });
