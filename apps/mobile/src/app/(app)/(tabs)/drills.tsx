@@ -3,15 +3,18 @@ import {
   DRILL_STATE_LABELS,
   distinctRoomLabels,
   DrillListResponse,
+  isClearableRoom,
   formatDateTime,
   formatDuration,
   OkResponse,
   type DrillView,
 } from '@semblee/shared';
+import { useRouter, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { FilterRow } from '@/components/filter-row';
+import { ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
 import { Empty, ErrorState, Loading } from '@/components/states';
 import { Button } from '@/components/ui/button';
@@ -24,7 +27,6 @@ import { useMe } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
 
 const WHITE = { color: '#FFFFFF' };
-const ROOM_TYPES_TO_SKIP = ['hallway', 'stairs', 'outdoor'];
 const STATE_TEXT = { waiting: 'Not yet', reached: 'Reached', confirmed: 'Confirmed' };
 
 type Start = { scope: 'school' | 'class'; classId: string | null; name: string };
@@ -38,7 +40,7 @@ function Rooms({ drill }: { drill: DrillView }) {
     api(`/api/drills/${drill.id}/rooms`, OkResponse, { method: 'POST', body: input }),
   );
   if (!level) return null;
-  const rooms = level.rooms.filter((room) => !ROOM_TYPES_TO_SKIP.includes(room.type));
+  const rooms = level.rooms.filter((room) => isClearableRoom(room.type));
   const labels = distinctRoomLabels(rooms);
   const numbered = rooms.some((room) => labels.get(room.id) !== room.name);
   return (
@@ -166,6 +168,7 @@ function RunningDrill({ drill }: { drill: DrillView }) {
 
 export default function Drills() {
   const theme = useTheme();
+  const router = useRouter();
   const { data: me } = useMe();
   const { live } = useLive();
   const list = useApi(['drills'], '/api/drills', DrillListResponse, { refetchInterval: 10_000 });
@@ -254,27 +257,25 @@ export default function Drills() {
       {history.length === 0 ? (
         <Empty title="No drills yet" />
       ) : (
-        history.map((item) => (
-          <View key={item.id} className="gap-1 rounded-xl bg-card p-4">
-            <Text className="font-semibold">
-              {item.scope === 'school' ? 'Whole school' : item.className} ·{' '}
-              {DRILL_STATE_LABELS[item.state]}
-            </Text>
-            <Text className="text-sm text-muted-foreground">
-              {formatDateTime(item.startedAt)}
-              {item.endedAt
-                ? ` · ${formatDuration(
-                    new Date(item.endedAt).getTime() - new Date(item.startedAt).getTime(),
-                  )}`
-                : ''}
-            </Text>
-            {item.expected === null ? null : (
-              <Text className="text-sm text-muted-foreground">
-                {item.confirmed} of {item.expected} accounted for
-              </Text>
-            )}
-          </View>
-        ))
+        history.map((item) => {
+          const duration = item.endedAt
+            ? ` · ${formatDuration(
+                new Date(item.endedAt).getTime() - new Date(item.startedAt).getTime(),
+              )}`
+            : '';
+          const counts =
+            item.expected === null ? '' : `\n${item.confirmed} of ${item.expected} accounted for`;
+          return (
+            <ListRow
+              key={item.id}
+              title={`${item.scope === 'school' ? 'Whole school' : item.className} · ${
+                DRILL_STATE_LABELS[item.state]
+              }`}
+              subtitle={`${formatDateTime(item.startedAt)}${duration}${counts}`}
+              onPress={() => router.push(`/drill/${item.id}` as Href)}
+            />
+          );
+        })
       )}
 
       <ConfirmSheet

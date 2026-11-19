@@ -33,6 +33,8 @@ export const lightTheme = {
   mapBackground: '#FFFFFF',
   mapLine: '#E6E9EC',
   danger: '#C62828',
+  /** Drill-blue chart lines; dark mode needs a lighter blue to stand out from the card. */
+  drillLine: '#1565C0',
 };
 
 export const darkTheme: typeof lightTheme = {
@@ -50,6 +52,7 @@ export const darkTheme: typeof lightTheme = {
   mapBackground: '#14181D',
   mapLine: '#262D35',
   danger: '#EF9A9A',
+  drillLine: '#64B5F6',
 };
 
 export type Theme = typeof lightTheme;
