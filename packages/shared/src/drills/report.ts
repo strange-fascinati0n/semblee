@@ -261,14 +261,19 @@ export function describeCurve(report: DrillReport): string {
   if (expected === 0) return 'Nobody was expected in this drill.';
   if (report.curve.reached.length === 0) return 'Nobody reported arriving.';
   const half = report.curve.reached[Math.ceil(expected / 2) - 1];
-  const minutes = (value: number) => Math.max(1, Math.round(value / 60_000));
+  const minute = (value: number) => Math.round(value / 60_000);
   const halfText =
     half === undefined
       ? 'Fewer than half arrived.'
-      : `Half had arrived by minute ${minutes(half)}.`;
-  return `${reached} of ${expected} arrived. ${halfText} The last arrival was at minute ${minutes(
-    report.curve.reached.at(-1)!,
-  )}.`;
+      : half < 60_000
+        ? 'Half had arrived in the first minute.'
+        : `Half had arrived by minute ${minute(half)}.`;
+  const last = report.curve.reached.at(-1)!;
+  const lastText =
+    last < 60_000
+      ? 'The last arrival was in the first minute.'
+      : `The last arrival was at minute ${minute(last)}.`;
+  return `${reached} of ${expected} arrived. ${halfText} ${lastText}`;
 }
 
 /** Rooms an adviser can mark cleared: not hallways, stairs or outdoor areas. */

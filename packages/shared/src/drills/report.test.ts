@@ -213,6 +213,16 @@ describe('median and describeCurve', () => {
       '3 of 4 arrived. Half had arrived by minute 6. The last arrival was at minute 8.',
     );
   });
+
+  it('says "in the first minute" rather than rounding up', () => {
+    const quick = {
+      ...snapshot,
+      students: [student('a1', 'A', { tappedAt: at(0.2), confirmedAt: at(0.5) })],
+    };
+    expect(describeCurve(buildDrillReport('d1', quick, admin, noPush))).toBe(
+      '1 of 1 arrived. Half had arrived in the first minute. The last arrival was in the first minute.',
+    );
+  });
 });
 
 describe('homePlace', () => {
