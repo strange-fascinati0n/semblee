@@ -1,6 +1,7 @@
 import {
   ClassListResponse,
   DRILL_STATE_LABELS,
+  distinctRoomLabels,
   DrillListResponse,
   formatDateTime,
   formatDuration,
@@ -38,6 +39,8 @@ function Rooms({ drill }: { drill: DrillView }) {
   );
   if (!level) return null;
   const rooms = level.rooms.filter((room) => !ROOM_TYPES_TO_SKIP.includes(room.type));
+  const labels = distinctRoomLabels(rooms);
+  const numbered = rooms.some((room) => labels.get(room.id) !== room.name);
   return (
     <View className="gap-2">
       <Text className="font-bold">Rooms cleared · {drill.rooms.length}</Text>
@@ -46,8 +49,14 @@ function Rooms({ drill }: { drill: DrillView }) {
         value={level.id}
         onChange={setLevelId}
       />
+      {numbered ? (
+        <Text className="text-sm text-muted-foreground">
+          Rooms with the same name are numbered left to right, as on the map.
+        </Text>
+      ) : null}
       <View className="flex-row flex-wrap gap-2">
         {rooms.map((room) => {
+          const label = labels.get(room.id) ?? room.name;
           const cleared = drill.rooms.some(
             (item) => item.levelId === level.id && item.roomId === room.id,
           );
@@ -56,13 +65,13 @@ function Rooms({ drill }: { drill: DrillView }) {
               key={room.id}
               size="sm"
               variant={cleared ? 'default' : 'outline'}
-              accessibilityLabel={`${room.name}, ${cleared ? 'cleared' : 'not cleared'}`}
+              accessibilityLabel={`${label}, ${cleared ? 'cleared' : 'not cleared'}`}
               disabled={mark.isPending}
               onPress={() => mark.mutate({ levelId: level.id, roomId: room.id, cleared: !cleared })}
             >
               <Text>
                 {cleared ? '✓ ' : ''}
-                {room.name}
+                {label}
               </Text>
             </Button>
           );

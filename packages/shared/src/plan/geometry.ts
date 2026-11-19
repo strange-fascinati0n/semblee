@@ -284,3 +284,27 @@ function lineOptions(parts: string[]): string[][] {
     (lines) => lines.length === 1 || !lines[1]!.startsWith('-'),
   );
 }
+
+/**
+ * Labels that tell same-named rooms on one floor apart, numbered left to right as they sit on
+ * the map ("Wash 1", "Wash 2"). Rooms with a unique name keep it unchanged.
+ */
+export function distinctRoomLabels(rooms: Pick<Room, 'id' | 'name' | 'polygon'>[]) {
+  const groups = new Map<string, typeof rooms>();
+  for (const room of rooms) {
+    const key = room.name.trim().toLowerCase();
+    groups.set(key, [...(groups.get(key) ?? []), room]);
+  }
+  const labels = new Map<string, string>();
+  for (const group of groups.values()) {
+    if (group.length === 1) {
+      labels.set(group[0]!.id, group[0]!.name);
+      continue;
+    }
+    const placed = group
+      .map((room) => ({ room, center: polygonCentroid(room.polygon) }))
+      .sort((a, b) => a.center.x - b.center.x || a.center.y - b.center.y);
+    placed.forEach(({ room }, index) => labels.set(room.id, `${room.name.trim()} ${index + 1}`));
+  }
+  return labels;
+}

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   checkPublish,
   distance,
+  distinctRoomLabels,
   findRoomAt,
   formatRoomSize,
   isValidPolygon,
@@ -216,5 +217,27 @@ describe('FloorPlanSchema', () => {
       metersPerPixel: 0.05,
     };
     expect(FloorPlanSchema.safeParse(plan).success).toBe(false);
+  });
+});
+
+describe('distinctRoomLabels', () => {
+  const square = (x: number, y: number) => [
+    { x, y },
+    { x: x + 1, y },
+    { x: x + 1, y: y + 1 },
+    { x, y: y + 1 },
+  ];
+
+  it('numbers same-named rooms left to right and leaves unique names alone', () => {
+    const labels = distinctRoomLabels([
+      { id: 'w2', name: 'Wash', polygon: square(10, 0) },
+      { id: 'lib', name: 'Library', polygon: square(5, 0) },
+      { id: 'w1', name: 'Wash', polygon: square(0, 0) },
+      { id: 'w3', name: 'wash ', polygon: square(10, 5) },
+    ]);
+    expect(labels.get('lib')).toBe('Library');
+    expect(labels.get('w1')).toBe('Wash 1');
+    expect(labels.get('w2')).toBe('Wash 2');
+    expect(labels.get('w3')).toBe('wash 3');
   });
 });
