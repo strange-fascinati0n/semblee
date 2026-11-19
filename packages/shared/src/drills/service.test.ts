@@ -8,6 +8,7 @@ import {
   drillProgress,
   formatDuration,
   isDrillComplete,
+  staleDrillEnd,
 } from './service';
 
 const classA = { id: 'd1', scope: 'class' as const, classId: 'a' };
@@ -192,5 +193,18 @@ describe('formatDuration', () => {
 
   it('switches to hours', () => {
     expect(formatDuration(3_900_000)).toBe('1 h 5 min');
+  });
+});
+
+describe('staleDrillEnd', () => {
+  const start = new Date('2026-11-07T01:00:00Z');
+
+  it('leaves a drill alone before 2 hours', () => {
+    expect(staleDrillEnd(start, new Date('2026-11-07T02:59:59Z'))).toBeNull();
+  });
+
+  it('ends a forgotten drill at the 2-hour mark, not when it was noticed', () => {
+    const end = staleDrillEnd(start, new Date('2026-11-18T13:00:00Z'));
+    expect(end?.toISOString()).toBe('2026-11-07T03:00:00.000Z');
   });
 });

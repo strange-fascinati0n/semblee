@@ -106,3 +106,12 @@ export function formatDuration(ms: number): string {
     ? `${Math.floor(minutes / 60)} h ${minutes % 60} min`
     : `${minutes} min ${seconds % 60} s`;
 }
+
+/** A drill still running after this long was almost certainly left on by mistake. */
+export const DRILL_MAX_MS = 2 * 60 * 60 * 1000;
+
+/** When a forgotten drill should have ended, or null while it is still within the limit. */
+export function staleDrillEnd(startedAt: Date, now: Date): Date | null {
+  const limit = startedAt.getTime() + DRILL_MAX_MS;
+  return now.getTime() >= limit ? new Date(limit) : null;
+}

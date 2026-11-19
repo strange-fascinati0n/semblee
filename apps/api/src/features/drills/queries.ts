@@ -2,6 +2,7 @@ import {
   arrivalState,
   canEndDrill,
   selfReported,
+  staleDrillEnd,
   classDisplayName,
   drillProgress,
   isDrillComplete,
@@ -18,8 +19,31 @@ import { sendPush } from '@/server/push';
 export type DrillRow = typeof drill.$inferSelect;
 type Viewer = { id: string; role: Role; classId: string | null };
 
+/**
+ * Running drills. A drill left on past the time limit is ended here, the next time anyone
+ * looks, and saved as ending at the limit: there is no long-running job to do it sooner.
+ */
 export async function getActiveDrills(): Promise<DrillRow[]> {
-  return db.select().from(drill).where(eq(drill.state, 'active'));
+  const rows = await db.select().from(drill).where(eq(drill.state, 'active'));
+  const now = new Date();
+  const stale = rows.filter((row) => staleDrillEnd(row.startedAt, now));
+  await Promise.all(stale.map((row) => endForgottenDrill(row, staleDrillEnd(row.startedAt, now)!)));
+  return rows.filter((row) => !stale.includes(row));
+}
+
+async function endForgottenDrill(row: DrillRow, endedAt: Date) {
+  const closed = await closeDrill(row, 'ended', { endedAt });
+  if (!closed) return;
+  await sendPush({
+    kind: 'drill',
+    refId: row.id,
+    userIds: await recipients(row),
+    channelId: 'general-v1',
+    title: 'Drill ended',
+    body: 'This was a drill. You may return.',
+    data: { drillId: row.id },
+  });
+  await classChanged(row.classId, 'alert');
 }
 
 /** The running drill that includes this class, if any. */
@@ -128,7 +152,7 @@ export async function recipients(row: Pick<DrillRow, 'classId'>): Promise<string
 export async function closeDrill(
   row: DrillRow,
   state: 'complete' | 'ended' | 'interrupted',
-  changes: { endedBy?: string; interruptedByAlertId?: string } = {},
+  changes: { endedBy?: string; interruptedByAlertId?: string; endedAt?: Date } = {},
 ) {
   const [students, arrivals] = await Promise.all([
     drillStudents(row),
