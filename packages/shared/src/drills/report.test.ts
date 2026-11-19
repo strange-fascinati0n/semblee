@@ -239,13 +239,30 @@ describe('homePlace', () => {
       buildings: [{ id: 'b', name: 'Main Building', levels }],
     });
   const CLASS_ID = '11111111-1111-4111-8111-111111111111';
-  const bouman = { id: CLASS_ID, grade: 12, section: 'Bouman', homeRoomId: null };
+  const bouman = { id: CLASS_ID, name: '12-Bouman', homeRoomId: null };
 
   it('finds the room named like the class', () => {
     const map = plan(level('l2', '2F', [room('r1', '12 - Bouman')]));
     expect(homePlace(map, bouman)).toBe('Main Building · 2F');
     const bySection = plan(level('l3', '3F', [room('r1', 'Bouman')]));
     expect(homePlace(bySection, bouman)).toBe('Main Building · 3F');
+  });
+
+  it('reads rooms shared by two classes and small spelling slips', () => {
+    const map = plan(
+      level('l2', '2F', [room('r1', '12 - Boumann / 11 - Franklin')]),
+      level('l3', '3F', [room('r2', '12 - Grahambell / 11 - Johnson')]),
+    );
+    expect(homePlace(map, bouman)).toBe('Main Building · 2F');
+    const grahambell = { id: CLASS_ID, name: '12-Grahambell', homeRoomId: null };
+    expect(homePlace(map, grahambell)).toBe('Main Building · 3F');
+    const franklin = { id: CLASS_ID, name: '11-Franklin', homeRoomId: null };
+    expect(homePlace(map, franklin)).toBe('Main Building · 2F');
+  });
+
+  it('does not match a different class that starts the same way', () => {
+    const map = plan(level('l2', '2F', [room('r1', '12 - Boumanderson')]));
+    expect(homePlace(map, bouman)).toBeNull();
   });
 
   it('prefers the home room marked in the editor', () => {

@@ -58,7 +58,7 @@ async function buildSnapshot(row: DrillRow, rebuilt: boolean): Promise<DrillSnap
     classes: classRows.map((item) => ({
       id: item.id,
       name: classDisplayName(item.grade, item.section),
-      place: homePlace(plan, item),
+      place: homePlace(plan, { ...item, name: classDisplayName(item.grade, item.section) }),
     })),
     students: students.map((student) => {
       const arrival = byStudent.get(student.id);
@@ -103,11 +103,28 @@ export async function freezeDrillReport(row: DrillRow) {
 export async function getSnapshot(row: DrillRow): Promise<DrillSnapshot | null> {
   const [saved] = await db.select().from(drillReport).where(eq(drillReport.drillId, row.id));
   // Stored as JSON, so dates come back as text until parsed.
-  if (saved) return DrillSnapshot.parse(saved.snapshot);
-  const snapshot = await buildSnapshot(row, true);
+  const snapshot = saved ? DrillSnapshot.parse(saved.snapshot) : await buildSnapshot(row, true);
   if (!snapshot) return null;
-  await db.insert(drillReport).values({ drillId: row.id, snapshot }).onConflictDoNothing();
-  return snapshot;
+  if (!saved) {
+    await db.insert(drillReport).values({ drillId: row.id, snapshot }).onConflictDoNothing();
+  }
+  return fillMissingPlaces(snapshot);
+}
+
+/**
+ * A class with no home room when the drill ended gets one from today's plan, so naming or
+ * marking the room later still fills in the floor breakdown. Known floors stay frozen.
+ */
+async function fillMissingPlaces(snapshot: DrillSnapshot): Promise<DrillSnapshot> {
+  if (snapshot.classes.every((item) => item.place !== null)) return snapshot;
+  const plan = (await getPublishedPlan())?.json ?? null;
+  return {
+    ...snapshot,
+    classes: snapshot.classes.map((item) => ({
+      ...item,
+      place: item.place ?? homePlace(plan, { ...item, homeRoomId: null }),
+    })),
+  };
 }
 
 /** Only the start notification: the drill's later "ended" or "complete" pushes come after. */

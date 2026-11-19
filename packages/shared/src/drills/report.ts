@@ -279,12 +279,26 @@ export function isClearableRoom(type: string): boolean {
 const squash = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /**
+ * Whether one part of a room name names this class. "12 - Boumann" names 12-Bouman: a
+ * couple of extra letters are allowed for spelling slips, and the section alone also counts.
+ */
+function namesClass(part: string, className: string): boolean {
+  const room = squash(part);
+  const full = squash(className);
+  const section = squash(className.slice(className.indexOf('-') + 1));
+  if (!room || !full) return false;
+  if (room === full || room === section) return true;
+  return room.startsWith(full) && room.length - full.length <= 2;
+}
+
+/**
  * "Main Building · 2F" for a class's home room. A room the editor marks as the home room wins;
- * otherwise the one room named like the class ("12-Bouman", "12 - Bouman" or "Bouman").
+ * otherwise the one room named for the class. Shared rooms list classes with "/", as in
+ * "12 - Boumann / 11 - Franklin".
  */
 export function homePlace(
   plan: FloorPlan | null,
-  item: { id: string; grade: number; section: string; homeRoomId: string | null },
+  item: { id: string; name: string; homeRoomId: string | null },
 ): string | null {
   const levels = (plan?.buildings ?? []).flatMap((building) =>
     building.levels.map((level) => ({ place: `${building.name} · ${level.name}`, level })),
@@ -297,9 +311,10 @@ export function homePlace(
   );
   if (marked) return marked.place;
 
-  const names = new Set([squash(`${item.grade}-${item.section}`), squash(item.section)]);
   const named = levels.flatMap(({ place, level }) =>
-    level.rooms.filter((room) => names.has(squash(room.name))).map(() => place),
+    level.rooms
+      .filter((room) => room.name.split('/').some((part) => namesClass(part, item.name)))
+      .map(() => place),
   );
   return named.length === 1 ? named[0]! : null;
 }
