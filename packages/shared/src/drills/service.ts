@@ -38,7 +38,8 @@ export function decideDrillStart(input: {
 }
 
 export type DrillStudent = { id: string; absent: boolean };
-export type DrillArrival = { studentId: string; confirmed: boolean };
+/** `reached` is the student's own tap; an adviser's confirmation alone doesn't set it. */
+export type DrillArrival = { studentId: string; reached: boolean; confirmed: boolean };
 export type DrillProgress = { expected: number; reached: number; confirmed: number };
 
 /** Students marked absent today were never in the building, so they aren't expected. */
@@ -48,7 +49,7 @@ export function drillProgress(students: DrillStudent[], arrivals: DrillArrival[]
   const counted = arrivals.filter((arrival) => ids.has(arrival.studentId));
   return {
     expected: expected.length,
-    reached: counted.length,
+    reached: counted.filter((arrival) => arrival.reached || arrival.confirmed).length,
     confirmed: counted.filter((arrival) => arrival.confirmed).length,
   };
 }
@@ -58,11 +59,22 @@ export function isDrillComplete(progress: DrillProgress): boolean {
   return progress.expected > 0 && progress.confirmed >= progress.expected;
 }
 
+/** Whether the arrival came from the student's own tap rather than an adviser's check. */
+export function selfReported(arrival: { studentId: string; reportedBy: string }): boolean {
+  return arrival.reportedBy === arrival.studentId;
+}
+
+/**
+ * An adviser can confirm a student who never tapped. Undoing that check sends the student
+ * back to waiting, not to reached, because the student never reported arriving.
+ */
 export function arrivalState(
-  arrival: { confirmedAt: Date | string | null } | null | undefined,
+  arrival:
+    { confirmedAt: Date | string | null; studentId: string; reportedBy: string } | null | undefined,
 ): ArrivalState {
   if (!arrival) return 'waiting';
-  return arrival.confirmedAt ? 'confirmed' : 'reached';
+  if (arrival.confirmedAt) return 'confirmed';
+  return selfReported(arrival) ? 'reached' : 'waiting';
 }
 
 /** The time a student arrived, corrected for a phone clock that may be wrong or a late sync. */

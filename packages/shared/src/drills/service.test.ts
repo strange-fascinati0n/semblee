@@ -69,14 +69,21 @@ describe('drillProgress', () => {
 
   it('counts reached and confirmed separately', () => {
     const progress = drillProgress(students, [
-      { studentId: 'a', confirmed: true },
-      { studentId: 'b', confirmed: false },
+      { studentId: 'a', reached: true, confirmed: true },
+      { studentId: 'b', reached: true, confirmed: false },
     ]);
     expect(progress).toEqual({ expected: 2, reached: 2, confirmed: 1 });
   });
 
+  it('does not count an undone adviser check as reached', () => {
+    const progress = drillProgress(students, [
+      { studentId: 'a', reached: false, confirmed: false },
+    ]);
+    expect(progress).toEqual({ expected: 2, reached: 0, confirmed: 0 });
+  });
+
   it('ignores an absent student who still tapped', () => {
-    const progress = drillProgress(students, [{ studentId: 'c', confirmed: true }]);
+    const progress = drillProgress(students, [{ studentId: 'c', reached: true, confirmed: true }]);
     expect(progress.reached).toBe(0);
   });
 });
@@ -94,9 +101,16 @@ describe('isDrillComplete', () => {
 
 describe('arrivalState', () => {
   it('moves from waiting to reached to confirmed', () => {
+    const own = { studentId: 's', reportedBy: 's' };
     expect(arrivalState(null)).toBe('waiting');
-    expect(arrivalState({ confirmedAt: null })).toBe('reached');
-    expect(arrivalState({ confirmedAt: new Date() })).toBe('confirmed');
+    expect(arrivalState({ ...own, confirmedAt: null })).toBe('reached');
+    expect(arrivalState({ ...own, confirmedAt: new Date() })).toBe('confirmed');
+  });
+
+  it('sends an adviser-only check back to waiting when undone', () => {
+    const byAdviser = { studentId: 's', reportedBy: 't' };
+    expect(arrivalState({ ...byAdviser, confirmedAt: new Date() })).toBe('confirmed');
+    expect(arrivalState({ ...byAdviser, confirmedAt: null })).toBe('waiting');
   });
 });
 

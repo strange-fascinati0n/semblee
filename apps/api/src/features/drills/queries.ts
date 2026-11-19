@@ -1,6 +1,7 @@
 import {
   arrivalState,
   canEndDrill,
+  selfReported,
   classDisplayName,
   drillProgress,
   isDrillComplete,
@@ -39,6 +40,14 @@ async function drillStudents(row: DrillRow) {
   }));
 }
 
+function toCounted(arrival: typeof drillArrival.$inferSelect) {
+  return {
+    studentId: arrival.studentId,
+    reached: selfReported(arrival),
+    confirmed: Boolean(arrival.confirmedAt),
+  };
+}
+
 async function className(classId: string | null) {
   if (!classId) return null;
   const [row] = await db.select().from(schoolClass).where(eq(schoolClass.id, classId));
@@ -56,10 +65,7 @@ export async function toDrillView(row: DrillRow, viewer: Viewer): Promise<DrillV
       .where(and(eq(drillRoom.drillId, row.id), isNull(drillRoom.archivedAt))),
   ]);
   const byStudent = new Map(arrivals.map((arrival) => [arrival.studentId, arrival]));
-  const counted = arrivals.map((arrival) => ({
-    studentId: arrival.studentId,
-    confirmed: Boolean(arrival.confirmedAt),
-  }));
+  const counted = arrivals.map(toCounted);
 
   const classIds = [...new Set(students.map((student) => student.classId))];
   const classRows = classIds.length
@@ -128,13 +134,7 @@ export async function closeDrill(
     drillStudents(row),
     db.select().from(drillArrival).where(eq(drillArrival.drillId, row.id)),
   ]);
-  const progress = drillProgress(
-    students,
-    arrivals.map((arrival) => ({
-      studentId: arrival.studentId,
-      confirmed: Boolean(arrival.confirmedAt),
-    })),
-  );
+  const progress = drillProgress(students, arrivals.map(toCounted));
   const [closed] = await db
     .update(drill)
     .set({
@@ -156,13 +156,7 @@ export async function finishIfComplete(row: DrillRow) {
     drillStudents(row),
     db.select().from(drillArrival).where(eq(drillArrival.drillId, row.id)),
   ]);
-  const progress = drillProgress(
-    students,
-    arrivals.map((arrival) => ({
-      studentId: arrival.studentId,
-      confirmed: Boolean(arrival.confirmedAt),
-    })),
-  );
+  const progress = drillProgress(students, arrivals.map(toCounted));
   if (!isDrillComplete(progress)) return;
   const closed = await closeDrill(row, 'complete');
   if (!closed) return;

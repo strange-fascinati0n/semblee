@@ -1,5 +1,5 @@
 import { arrivalTime, DrillReachInput, isLateSync } from '@semblee/shared';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { finishIfComplete } from '@/features/drills/queries';
 import { requirePermission, requireUser } from '@/server/authz';
 import { classChanged } from '@/server/changes';
@@ -27,16 +27,21 @@ export const POST = route<{ id: string }>(async (request, { id }) => {
   if (!inScope) throw notFound();
 
   const serverTime = new Date();
+  const own = {
+    reachedAt: arrivalTime(input.deviceTime, serverTime, row.startedAt),
+    reportedBy: user.id,
+    lateSync: isLateSync({ queued: input.queued, deviceTime: input.deviceTime, serverTime }),
+  };
+  // A first tap wins. An adviser's earlier check is replaced by the student's own tap,
+  // keeping the confirmation, so the student's arrival time is the one recorded.
   await db
     .insert(drillArrival)
-    .values({
-      drillId: row.id,
-      studentId: user.id,
-      reachedAt: arrivalTime(input.deviceTime, serverTime, row.startedAt),
-      reportedBy: user.id,
-      lateSync: isLateSync({ queued: input.queued, deviceTime: input.deviceTime, serverTime }),
-    })
-    .onConflictDoNothing();
+    .values({ drillId: row.id, studentId: user.id, ...own })
+    .onConflictDoUpdate({
+      target: [drillArrival.drillId, drillArrival.studentId],
+      set: own,
+      setWhere: sql`${drillArrival.reportedBy} <> ${drillArrival.studentId}`,
+    });
 
   await finishIfComplete(row);
   await classChanged(user.classId, 'alert');

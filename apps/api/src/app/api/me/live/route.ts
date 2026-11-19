@@ -102,7 +102,11 @@ export const GET = route(async (request): Promise<LiveState> => {
       const [arrival] =
         user.role === 'student'
           ? await db
-              .select({ confirmedAt: drillArrival.confirmedAt })
+              .select({
+                confirmedAt: drillArrival.confirmedAt,
+                studentId: drillArrival.studentId,
+                reportedBy: drillArrival.reportedBy,
+              })
               .from(drillArrival)
               .where(and(eq(drillArrival.drillId, running.id), eq(drillArrival.studentId, user.id)))
           : [];
