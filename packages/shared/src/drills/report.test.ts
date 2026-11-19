@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { can } from '../permissions';
+import { parseFloorPlan, PLAN_SCHEMA_VERSION } from '../plan/schema';
 import {
   buildDrillReport,
   canViewDrillReport,
   describeCurve,
+  homePlace,
   median,
   summarizePush,
   type DrillSnapshot,
@@ -210,5 +212,54 @@ describe('median and describeCurve', () => {
     expect(describeCurve(report)).toBe(
       '3 of 4 arrived. Half had arrived by minute 6. The last arrival was at minute 8.',
     );
+  });
+});
+
+describe('homePlace', () => {
+  const room = (id: string, name: string, homeClassId?: string) => ({
+    id,
+    name,
+    type: 'classroom' as const,
+    color: '#FFFFFF',
+    polygon: [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 1, y: 1 },
+    ],
+    homeClassId,
+  });
+  const level = (id: string, name: string, rooms: ReturnType<typeof room>[]) =>
+    parseFloorPlan({
+      schemaVersion: PLAN_SCHEMA_VERSION,
+      buildings: [{ id: 'b', name: 'Main Building', levels: [{ id, name, rooms }] }],
+    }).buildings[0]!.levels[0]!;
+  const plan = (...levels: ReturnType<typeof level>[]) =>
+    parseFloorPlan({
+      schemaVersion: PLAN_SCHEMA_VERSION,
+      buildings: [{ id: 'b', name: 'Main Building', levels }],
+    });
+  const CLASS_ID = '11111111-1111-4111-8111-111111111111';
+  const bouman = { id: CLASS_ID, grade: 12, section: 'Bouman', homeRoomId: null };
+
+  it('finds the room named like the class', () => {
+    const map = plan(level('l2', '2F', [room('r1', '12 - Bouman')]));
+    expect(homePlace(map, bouman)).toBe('Main Building · 2F');
+    const bySection = plan(level('l3', '3F', [room('r1', 'Bouman')]));
+    expect(homePlace(bySection, bouman)).toBe('Main Building · 3F');
+  });
+
+  it('prefers the home room marked in the editor', () => {
+    const map = plan(
+      level('l2', '2F', [room('r1', 'Bouman')]),
+      level('l4', '4F', [room('r2', 'Physics Lab', CLASS_ID)]),
+    );
+    expect(homePlace(map, bouman)).toBe('Main Building · 4F');
+  });
+
+  it('gives up when no room, or more than one, has the name', () => {
+    expect(homePlace(plan(level('l1', '1F', [room('r1', 'Library')])), bouman)).toBeNull();
+    const twice = plan(level('l1', '1F', [room('r1', 'Bouman'), room('r2', '12-Bouman')]));
+    expect(homePlace(twice, bouman)).toBeNull();
+    expect(homePlace(null, bouman)).toBeNull();
   });
 });

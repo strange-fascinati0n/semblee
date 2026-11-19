@@ -1,9 +1,9 @@
 import {
   classDisplayName,
   DrillSnapshot,
+  homePlace,
   isClearableRoom,
   selfReported,
-  type FloorPlan,
 } from '@semblee/shared';
 import { and, eq, inArray, isNull, lt } from 'drizzle-orm';
 import { getPublishedPlan } from '@/features/plan/queries';
@@ -19,19 +19,6 @@ import {
 import { drillStudents, type DrillRow } from './roster';
 
 type ClosedState = DrillSnapshot['state'];
-
-/** "Main Building · 2F" for the room the editor marks as this class's home room. */
-function homePlace(plan: FloorPlan | null, classId: string, homeRoomId: string | null) {
-  for (const building of plan?.buildings ?? []) {
-    for (const level of building.levels) {
-      const home = level.rooms.some(
-        (room) => room.homeClassId === classId || (homeRoomId !== null && room.id === homeRoomId),
-      );
-      if (home) return `${building.name} · ${level.name}`;
-    }
-  }
-  return null;
-}
 
 async function buildSnapshot(row: DrillRow, rebuilt: boolean): Promise<DrillSnapshot | null> {
   if (row.state === 'active' || row.state === 'merged' || !row.endedAt) return null;
@@ -71,7 +58,7 @@ async function buildSnapshot(row: DrillRow, rebuilt: boolean): Promise<DrillSnap
     classes: classRows.map((item) => ({
       id: item.id,
       name: classDisplayName(item.grade, item.section),
-      place: homePlace(plan, item.id, item.homeRoomId),
+      place: homePlace(plan, item),
     })),
     students: students.map((student) => {
       const arrival = byStudent.get(student.id);

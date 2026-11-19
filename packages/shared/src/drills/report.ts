@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Role } from '../permissions';
+import type { FloorPlan } from '../plan/schema';
 
 /**
  * The post-drill report. When a drill ends, its roster and arrivals are frozen into a snapshot,
@@ -273,4 +274,32 @@ export function describeCurve(report: DrillReport): string {
 /** Rooms an adviser can mark cleared: not hallways, stairs or outdoor areas. */
 export function isClearableRoom(type: string): boolean {
   return !['hallway', 'stairs', 'outdoor'].includes(type);
+}
+
+const squash = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
+ * "Main Building · 2F" for a class's home room. A room the editor marks as the home room wins;
+ * otherwise the one room named like the class ("12-Bouman", "12 - Bouman" or "Bouman").
+ */
+export function homePlace(
+  plan: FloorPlan | null,
+  item: { id: string; grade: number; section: string; homeRoomId: string | null },
+): string | null {
+  const levels = (plan?.buildings ?? []).flatMap((building) =>
+    building.levels.map((level) => ({ place: `${building.name} · ${level.name}`, level })),
+  );
+  const marked = levels.find(({ level }) =>
+    level.rooms.some(
+      (room) =>
+        room.homeClassId === item.id || (item.homeRoomId !== null && room.id === item.homeRoomId),
+    ),
+  );
+  if (marked) return marked.place;
+
+  const names = new Set([squash(`${item.grade}-${item.section}`), squash(item.section)]);
+  const named = levels.flatMap(({ place, level }) =>
+    level.rooms.filter((room) => names.has(squash(room.name))).map(() => place),
+  );
+  return named.length === 1 ? named[0]! : null;
 }
