@@ -1,13 +1,6 @@
-import type { Role } from '@semblee/shared';
+import { channelsFor, type Role } from '@semblee/shared';
 import { createHttpClient } from '@ably/pubsub-server';
 import { env } from '@/env';
-
-export const CHANNELS = {
-  summary: 'school:summary',
-  admin: 'admin',
-  plan: 'plan',
-  class: (classId: string) => `class:${classId}`,
-};
 
 /** The server package marks this traffic as a server, so it needs no client ID. */
 const rest = createHttpClient({ key: env.ABLY_API_KEY });
@@ -27,27 +20,19 @@ export async function publishChange(channels: string[], kind: ChangeKind): Promi
   );
 }
 
-export function realtimeCapability(
-  role: Role,
-  classId: string | null,
-): Record<string, string[]> | null {
-  if (role === 'admin') {
-    return {
-      [CHANNELS.summary]: ['subscribe'],
-      [CHANNELS.admin]: ['subscribe'],
-      [CHANNELS.plan]: ['subscribe'],
-      'class:*': ['subscribe'],
-    };
-  }
-  if (role === 'teacher') {
-    const capability: Record<string, string[]> = {
-      [CHANNELS.summary]: ['subscribe'],
-      [CHANNELS.plan]: ['subscribe'],
-    };
-    if (classId) capability[CHANNELS.class(classId)] = ['subscribe'];
-    return capability;
-  }
-  return null;
+/**
+ * Subscribe rights for the user's own school only (plus the legacy names older builds use, for
+ * the first school). Admins no longer get `class:*`: no app build subscribes to class channels
+ * as an admin, and a wildcard would reach other schools' classes.
+ */
+export function realtimeCapability(user: {
+  role: Role;
+  classId: string | null;
+  schoolId: string;
+}): Record<string, string[]> | null {
+  const names = channelsFor(user);
+  if (names.length === 0) return null;
+  return Object.fromEntries(names.map((name) => [name, ['subscribe']]));
 }
 
 export function createRealtimeToken(userId: string, capability: Record<string, string[]>) {

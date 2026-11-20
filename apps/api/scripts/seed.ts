@@ -28,8 +28,14 @@ function square(x: number, y: number, w: number, h: number) {
 }
 
 async function main() {
-  const { defaultPlan, manilaDateKey, ROOM_COLORS, applyStagePrefix } =
-    await import('@semblee/shared');
+  const {
+    defaultPlan,
+    manilaDateKey,
+    ROOM_COLORS,
+    applyStagePrefix,
+    DEFAULT_SCHOOL_ID,
+    NATIONAL_HOTLINES,
+  } = await import('@semblee/shared');
   const { createAccount } = await import('../src/server/accounts');
   const { db } = await import('../src/server/db');
   const s = await import('../src/server/db/schema');
@@ -43,13 +49,18 @@ async function main() {
     admin: secretPassword(),
     teacher: secretPassword(),
     student: secretPassword(),
+    srccAdmin: secretPassword(),
+    srccTeacher: secretPassword(),
+    srccStudent: secretPassword(),
   };
   const account = (
     username: string,
     displayName: string,
     role: 'admin' | 'teacher' | 'student',
     password: string,
-  ) => createAccount({ username, displayName, role, password, mustChangePassword: false });
+    schoolId: string = DEFAULT_SCHOOL_ID,
+  ) =>
+    createAccount({ schoolId, username, displayName, role, password, mustChangePassword: false });
 
   const adminId = await account('nsantos', 'Nurse Santos', 'admin', passwords.admin);
   const reyesId = await account('jreyes', 'Mr. Reyes', 'teacher', passwords.teacher);
@@ -195,7 +206,68 @@ async function main() {
     { name: 'Barangay Hall', number: '09000000002', description: 'Sample number', sortOrder: 2 },
   ]);
 
-  await db.insert(s.setting).values({ id: 1 });
+  await db.insert(s.setting).values({ schoolId: DEFAULT_SCHOOL_ID });
+
+  // A second school with test data only: its own admin, classes, hotlines and no floor plan.
+  const [srcc] = await db
+    .insert(s.school)
+    .values({
+      name: 'Senator Renato "Compañero" Cayetano Memorial Science and Technology High School',
+      code: 'srcc',
+      grades: [7, 8, 9, 10, 11, 12],
+    })
+    .onConflictDoUpdate({ target: s.school.code, set: { archivedAt: null } })
+    .returning();
+  const srccId = srcc!.id;
+  await account('srcc.rdeleon', 'Nurse De Leon', 'admin', passwords.srccAdmin, srccId);
+  const penarandaId = await account(
+    'srcc.lpenaranda',
+    'Ms. Liza Peñaranda',
+    'teacher',
+    passwords.srccTeacher,
+    srccId,
+  );
+  const aquinoId = await account(
+    'srcc.baquino',
+    'Mr. Ben Aquino',
+    'teacher',
+    secretPassword(),
+    srccId,
+  );
+  const [rizal] = await db
+    .insert(s.schoolClass)
+    .values({ grade: 7, section: 'Rizal', adviserId: penarandaId, schoolId: srccId })
+    .returning();
+  const [mabini] = await db
+    .insert(s.schoolClass)
+    .values({ grade: 12, section: 'Mabini', adviserId: aquinoId, schoolId: srccId })
+    .returning();
+  const srccStudents: [string, string, string][] = [
+    ['Niño', 'Dela Cruz', 'srcc.nino.delacruz'],
+    ['Andrea', 'Santiago', 'srcc.andrea.santiago'],
+    ['Paolo', 'Ibañez', 'srcc.paolo.ibanez'],
+    ['Joy', 'Manalo', 'srcc.joy.manalo'],
+    ['Kris', 'Valdez', 'srcc.kris.valdez'],
+    ['Lea', 'Ocampo', 'srcc.lea.ocampo'],
+    ['Marco', 'Villar', 'srcc.marco.villar'],
+    ['Rose', 'Tan', 'srcc.rose.tan'],
+  ];
+  for (const [i, [firstName, lastName, username]] of srccStudents.entries()) {
+    const id = await account(
+      username,
+      `${firstName} ${lastName}`,
+      'student',
+      i === 0 ? passwords.srccStudent : secretPassword(),
+      srccId,
+    );
+    const classId = i < 4 ? rizal!.id : mabini!.id;
+    await db.insert(s.studentProfile).values({ userId: id, classId, firstName, lastName });
+  }
+  await db.update(s.user).set({ consentAcceptedAt: new Date() });
+  await db
+    .insert(s.hotline)
+    .values(NATIONAL_HOTLINES.map((item, i) => ({ ...item, sortOrder: i, schoolId: srccId })));
+  await db.insert(s.setting).values({ schoolId: srccId });
 
   if (process.argv.includes('--scenario') && process.argv.includes('alert')) {
     const startedAt = new Date(Date.now() - 8 * 60_000);
@@ -279,12 +351,20 @@ async function main() {
     `SEED_TEACHER_PASSWORD=${passwords.teacher}`,
     `SEED_STUDENT_USERNAME=ana.cruz`,
     `SEED_STUDENT_PASSWORD=${passwords.student}`,
+    `SEED_SRCC_ADMIN_USERNAME=srcc.rdeleon`,
+    `SEED_SRCC_ADMIN_PASSWORD=${passwords.srccAdmin}`,
+    `SEED_SRCC_TEACHER_USERNAME=srcc.lpenaranda`,
+    `SEED_SRCC_TEACHER_PASSWORD=${passwords.srccTeacher}`,
+    `SEED_SRCC_STUDENT_USERNAME=srcc.nino.delacruz`,
+    `SEED_SRCC_STUDENT_PASSWORD=${passwords.srccStudent}`,
     '',
   );
   appendFileSync(file, '');
   const { writeFileSync } = await import('node:fs');
   writeFileSync(file, lines.join('\n'));
-  console.log('Seeded: 1 admin, 2 teachers, 2 classes, 40 students, plan, pins, hotlines.');
+  console.log(
+    'Seeded TagSci (1 admin, 2 teachers, 2 classes, 40 students, plan, pins, hotlines) and SRCC (1 admin, 2 teachers, 2 classes, 8 students, national hotlines).',
+  );
   process.exit(0);
 }
 
