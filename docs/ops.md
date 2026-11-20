@@ -33,6 +33,34 @@ Follow the Ship section in `CLAUDE.md`: API first, then an update or a build.
 
 Open the install link from the build on the Android device, allow "install unknown apps" for the browser, and install. On the emulator, download the APK and run `adb install -r <file>.apk`.
 
+## Create a school
+
+The owner does this, once per school, with the production `BOOTSTRAP_TOKEN`. It creates the school (name, code, grades), its settings, the national hotlines and the school's first admin. The admin username must be free across all schools; start it with the school code. A code that already has an admin answers `school_exists`.
+
+Either run `pnpm admin:bootstrap` in `apps/api` and fill in the school code, name and grades (the token is read from the local bootstrap file, the password is typed hidden), or use PowerShell:
+
+```powershell
+$token = 'PASTE_BOOTSTRAP_TOKEN_HERE'
+$password = Read-Host 'New admin password (8+ characters, a letter and a number)'
+$body = @{
+  username    = 'srcc.admin'
+  displayName = 'SRCC Health Office'
+  password    = $password
+  school      = @{
+    name           = 'Senator Renato "Compañero" Cayetano Memorial Science and Technology High School'
+    code           = 'srcc'
+    grades         = @(7, 8, 9, 10, 11, 12)
+    evacuationArea = 'school grounds'
+  }
+} | ConvertTo-Json -Depth 3
+Invoke-RestMethod -Method Post -Uri 'https://semblee-api.vercel.app/api/bootstrap' `
+  -Headers @{ Authorization = "Bearer $token" } `
+  -ContentType 'application/json; charset=utf-8' `
+  -Body ([System.Text.Encoding]::UTF8.GetBytes($body))
+```
+
+`ConvertTo-Json` escapes the quotes in the name; sending UTF-8 bytes keeps the ñ. A reply of `ok : True` means it worked; sign in on the app with the new username.
+
 ## Rotate keys
 
 - **R2:** in Cloudflare, revoke the old bucket token. Create a new one with `POST /user/tokens`, using the "Workers R2 Storage Bucket Item Write" group on resource `com.cloudflare.edge.r2.bucket.<account>_default_<bucket>`. The S3 key ID is the token ID, and the secret is the SHA-256 of the token value. Update `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` with `vercel env add <NAME> <environment> --force`, piping the value in.

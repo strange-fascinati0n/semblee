@@ -1,6 +1,6 @@
 # SEMBLEE
 
-Real-time emergency alert and tracking app for Taguig Science High School: health admins, advisers and their students (minors). Expo dev build for Android (SDK 58) plus a Next.js API on Vercel, Neon Postgres, R2, Ably and Expo Push. JS changes ship with `eas update`; native changes need a new APK. iPhone comes later.
+Real-time emergency alert and tracking app for schools, starting with Taguig Science High School: health admins, advisers and their students (minors). Expo dev build for Android (SDK 58) plus a Next.js API on Vercel, Neon Postgres, R2, Ably and Expo Push. JS changes ship with `eas update`; native changes need a new APK. iPhone comes later.
 
 `docs/` is the index (`plan.md`, `decisions.md`, `ops.md`): read only what the task needs, Grep first.
 
@@ -34,7 +34,7 @@ Tokens in one theme file; shared primitives first; every screen in the safe-area
 
 ## Privacy rules
 
-Students are minors. Minimum data only: no birthdate, address, student photos or GPS. Server-side role gates on every route; teachers see details only for their own class; everyone sees names and status chips on the summary. Location only during an active alert or after "Share my location", deleted 24 h after the alert ends. Emergency contact and medical notes: the student, and admins only during an active alert, each view written to `audit_log`. No personal data in logs, analytics or crash output. Never claim guaranteed delivery, lock-screen takeover, or overriding silent mode or Do Not Disturb.
+Students are minors. Every record belongs to one school; no one sees, receives or changes another school's data. Minimum data only: no birthdate, address, student photos or GPS. Server-side role gates on every route; teachers see details only for their own class; everyone sees names and status chips on the summary. Location only during an active alert or after "Share my location", deleted 24 h after the alert ends. Emergency contact and medical notes: the student, and admins only during an active alert, each view written to `audit_log`. No personal data in logs, analytics or crash output. Never claim guaranteed delivery, lock-screen takeover, or overriding silent mode or Do Not Disturb.
 
 ## Work rhythm
 

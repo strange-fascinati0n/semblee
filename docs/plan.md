@@ -32,6 +32,8 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
 
 ## Shipped
 
+- Multi-school prototype: every record belongs to one school (TagSci, plus SRCC as test data); class, alert, drill, plan, pin, meet-up, hotline, announcement, settings and audit rows are scoped to the signed-in user's school, another school's ids answer as not found; per-school realtime channels (legacy names kept for TagSci), grades, evacuation area and username prefix; schools created through `POST /api/bootstrap`, 2026-11-20. Migration 0005 (new table, new columns with a TagSci default, index swaps). Update only (API first). Owner to-dos: create SRCC in production with the bootstrap curl in `ops.md`; SRCC users need the new app update for live refresh.
+
 - Feature C: post-drill report (headline numbers, arrivals curve, by class and home-room floor, notification reports, data quality, names per role), opened from Past drills; forgotten drills end after 2 h; Undo after an adviser-only check returns to Not yet; same-named rooms are numbered; the staff drill banner hides on Drills, 2026-11-19. Migration 0004 (new table only). Update only. Home room: the room marked in the editor, else the one room named like the class.
 
 - Fix: admins can slide to send an alert on Android; merged drills keep cleared rooms; quick messages name School Grounds, 2026-11-07. No migration. Update only.
