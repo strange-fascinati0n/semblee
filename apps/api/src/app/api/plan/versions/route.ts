@@ -5,7 +5,7 @@ import { floorPlanVersion, user } from '@/server/db/schema';
 import { route } from '@/server/http';
 
 export const GET = route(async (request) => {
-  await requirePermission(request, 'plan.edit');
+  const admin = await requirePermission(request, 'plan.edit');
   const rows = await db
     .select({
       id: floorPlanVersion.id,
@@ -16,6 +16,7 @@ export const GET = route(async (request) => {
     })
     .from(floorPlanVersion)
     .leftJoin(user, eq(user.id, floorPlanVersion.publishedBy))
+    .where(eq(floorPlanVersion.schoolId, admin.schoolId))
     .orderBy(desc(floorPlanVersion.number));
   return { versions: rows };
 });

@@ -16,7 +16,7 @@ import { sendPush } from '@/server/push';
 
 export const GET = route(async (request) => {
   const viewer = await requirePermission(request, 'drill.view');
-  const running = await getActiveDrills();
+  const running = await getActiveDrills(viewer.schoolId);
   const shown = running.filter(
     (row) => viewer.role === 'admin' || row.scope === 'school' || row.classId === viewer.classId,
   );
@@ -30,6 +30,7 @@ export const GET = route(async (request) => {
       and(
         ne(drill.state, 'active'),
         ne(drill.state, 'merged'),
+        eq(drill.schoolId, viewer.schoolId),
         viewer.role === 'admin'
           ? undefined
           : or(isNull(drill.classId), eq(drill.classId, viewer.classId ?? drill.id)),
@@ -64,9 +65,9 @@ export const POST = route(async (request) => {
     target ? { kind: 'class', classId: target } : { kind: 'all' },
   );
 
-  const running = await getActiveDrills();
+  const running = await getActiveDrills(actor.schoolId);
   const decision = decideDrillStart({
-    alertActive: await hasActiveAlert(),
+    alertActive: await hasActiveAlert(actor.schoolId),
     active: running.map((row) => ({ id: row.id, scope: row.scope, classId: row.classId })),
     scope: input.scope,
     classId: target,
@@ -75,7 +76,7 @@ export const POST = route(async (request) => {
 
   const [row] = await db
     .insert(drill)
-    .values({ scope: input.scope, classId: target, startedBy: actor.id })
+    .values({ scope: input.scope, classId: target, startedBy: actor.id, schoolId: actor.schoolId })
     .returning()
     .catch(() => {
       throw conflict('A drill just started. Refresh and try again.', 'drill_running');
@@ -103,6 +104,6 @@ export const POST = route(async (request) => {
     body: 'Go to the evacuation point. Tap Reached safe zone when you arrive.',
     data: { drillId: row!.id },
   });
-  await classChanged(target, 'alert');
+  await classChanged(actor.schoolId, target, 'alert');
   return { drill: await toDrillView(row!, actor) };
 });

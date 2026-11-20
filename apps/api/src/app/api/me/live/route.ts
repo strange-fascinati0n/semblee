@@ -22,11 +22,11 @@ import { checkPushReceipts } from '@/server/push';
 export const GET = route(async (request): Promise<LiveState> => {
   const user = await requireUser(request);
   const [alertRow, intervalMinutes, published, drills] = await Promise.all([
-    getBannerAlert(),
-    getCheckinInterval(),
-    getPublishedPlan(),
+    getBannerAlert(user.schoolId),
+    getCheckinInterval(user.schoolId),
+    getPublishedPlan(user.schoolId),
     // Polling carries real alerts too, so a drill problem must not break it.
-    getActiveDrills().catch(() => []),
+    getActiveDrills(user.schoolId).catch(() => []),
   ]);
   if (Math.random() < 0.05) await checkPushReceipts().catch(() => undefined);
 
@@ -79,7 +79,12 @@ export const GET = route(async (request): Promise<LiveState> => {
   const [latest] = await db
     .select({ id: announcement.id })
     .from(announcement)
-    .where(user.role === 'admin' ? undefined : eq(announcement.classId, user.classId ?? ''))
+    .where(
+      and(
+        eq(announcement.schoolId, user.schoolId),
+        user.role === 'admin' ? undefined : eq(announcement.classId, user.classId ?? ''),
+      ),
+    )
     .orderBy(desc(announcement.createdAt))
     .limit(1)
     .catch(() => []);
@@ -89,7 +94,9 @@ export const GET = route(async (request): Promise<LiveState> => {
       ? await db
           .select({ total: count() })
           .from(meetupRequest)
-          .where(eq(meetupRequest.status, 'pending'))
+          .where(
+            and(eq(meetupRequest.status, 'pending'), eq(meetupRequest.schoolId, user.schoolId)),
+          )
       : [];
 
   let liveDrill: LiveState['drill'] = null;

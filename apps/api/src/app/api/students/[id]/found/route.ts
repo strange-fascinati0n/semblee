@@ -8,7 +8,7 @@ import { conflict, readBody, route } from '@/server/http';
 
 export const POST = route<{ id: string }>(async (request, { id }) => {
   const { actor, student } = await requireStudent(request, id, 'missing.flag');
-  const alert = await requireActiveAlert();
+  const alert = await requireActiveAlert(actor.schoolId);
   const { note } = await readBody(request, FoundInput);
   const [open] = await db
     .select({ id: missingFlag.id })
@@ -36,6 +36,6 @@ export const POST = route<{ id: string }>(async (request, { id }) => {
     note,
     createdAt: now,
   });
-  await classChanged(student.classId);
+  await classChanged(actor.schoolId, student.classId);
   return { ok: true };
 });

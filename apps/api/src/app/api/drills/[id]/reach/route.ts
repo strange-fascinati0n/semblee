@@ -1,10 +1,10 @@
 import { arrivalTime, DrillReachInput, isLateSync } from '@semblee/shared';
-import { eq, sql } from 'drizzle-orm';
-import { finishIfComplete } from '@/features/drills/queries';
+import { sql } from 'drizzle-orm';
+import { findDrill, finishIfComplete } from '@/features/drills/queries';
 import { requirePermission, requireUser } from '@/server/authz';
 import { classChanged } from '@/server/changes';
 import { db } from '@/server/db';
-import { drill, drillArrival } from '@/server/db/schema';
+import { drillArrival } from '@/server/db/schema';
 import { notFound, readBody, route } from '@/server/http';
 
 /** A student's own "Reached safe zone". A queued tap may arrive after the drill has ended. */
@@ -15,13 +15,11 @@ export const POST = route<{ id: string }>(async (request, { id }) => {
     userId: viewer.id,
   });
   const input = await readBody(request, DrillReachInput);
-  const [found] = await db.select().from(drill).where(eq(drill.id, id));
+  const found = await findDrill(id, user.schoolId);
   if (!found) throw notFound();
 
   // A class drill that merged keeps collecting arrivals under the school drill.
-  const [row] = found.mergedInto
-    ? await db.select().from(drill).where(eq(drill.id, found.mergedInto))
-    : [found];
+  const row = found.mergedInto ? await findDrill(found.mergedInto, user.schoolId) : found;
   if (!row) throw notFound();
   const inScope = row.scope === 'school' || row.classId === user.classId;
   if (!inScope) throw notFound();
@@ -44,6 +42,6 @@ export const POST = route<{ id: string }>(async (request, { id }) => {
     });
 
   await finishIfComplete(row);
-  await classChanged(user.classId, 'alert');
+  await classChanged(user.schoolId, user.classId, 'alert');
   return { ok: true };
 });

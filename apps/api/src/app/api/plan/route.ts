@@ -21,9 +21,9 @@ import { route } from '@/server/http';
 export const GET = route(async (request): Promise<MapData> => {
   const viewer = await requirePermission(request, 'plan.view');
   const [published, alert, pins] = await Promise.all([
-    getPublishedPlan(),
-    getActiveAlert(),
-    visiblePins(viewer.role, viewer.classId),
+    getPublishedPlan(viewer.schoolId),
+    getActiveAlert(viewer.schoolId),
+    visiblePins(viewer.schoolId, viewer.role, viewer.classId),
   ]);
 
   let pendingRequests: MeetupRequestItem[] = [];
@@ -41,6 +41,7 @@ export const GET = route(async (request): Promise<MapData> => {
       .where(
         and(
           eq(meetupRequest.status, 'pending'),
+          eq(meetupRequest.schoolId, viewer.schoolId),
           viewer.role === 'admin' ? undefined : eq(meetupRequest.teacherId, viewer.id),
         ),
       );
@@ -128,6 +129,6 @@ export const GET = route(async (request): Promise<MapData> => {
     pendingRequests,
     myLocation,
     studentPins,
-    backgrounds: await backgroundUrls(published?.json ?? null),
+    backgrounds: await backgroundUrls(published?.json ?? null, viewer.schoolId),
   };
 });

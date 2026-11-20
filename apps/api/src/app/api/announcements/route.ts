@@ -1,11 +1,12 @@
 import { AnnouncementInput, classDisplayName, type AnnouncementItem } from '@semblee/shared';
-import { desc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { requirePermission, requireUser } from '@/server/authz';
 import { db } from '@/server/db';
 import { announcement, schoolClass, studentProfile, user } from '@/server/db/schema';
 import { forbidden, HttpError, readBody, route } from '@/server/http';
 import { sendPush } from '@/server/push';
-import { publishChange, CHANNELS } from '@/server/realtime';
+import { publishChange } from '@/server/realtime';
+import { classChannel } from '@semblee/shared';
 
 export const GET = route(async (request) => {
   const viewer = await requireUser(request);
@@ -19,7 +20,12 @@ export const GET = route(async (request) => {
     .from(announcement)
     .innerJoin(schoolClass, eq(schoolClass.id, announcement.classId))
     .innerJoin(user, eq(user.id, announcement.senderId))
-    .where(viewer.role === 'admin' ? undefined : eq(announcement.classId, viewer.classId ?? ''))
+    .where(
+      and(
+        eq(announcement.schoolId, viewer.schoolId),
+        viewer.role === 'admin' ? undefined : eq(announcement.classId, viewer.classId ?? ''),
+      ),
+    )
     .orderBy(desc(announcement.createdAt))
     .limit(50);
   const announcements: AnnouncementItem[] = rows.map((row) => ({
@@ -43,13 +49,25 @@ export const POST = route(async (request) => {
   const classes = await db
     .select()
     .from(schoolClass)
-    .where(input.classId ? eq(schoolClass.id, input.classId) : isNull(schoolClass.archivedAt));
+    .where(
+      and(
+        eq(schoolClass.schoolId, sender.schoolId),
+        input.classId ? eq(schoolClass.id, input.classId) : isNull(schoolClass.archivedAt),
+      ),
+    );
   if (classes.length === 0) throw new HttpError(400, 'no_class', 'There are no classes yet.');
   if (sender.role === 'student') throw forbidden();
 
   const created = await db
     .insert(announcement)
-    .values(classes.map((item) => ({ classId: item.id, senderId: sender.id, text: input.text })))
+    .values(
+      classes.map((item) => ({
+        classId: item.id,
+        senderId: sender.id,
+        text: input.text,
+        schoolId: sender.schoolId,
+      })),
+    )
     .returning();
 
   await Promise.all(
@@ -71,7 +89,7 @@ export const POST = route(async (request) => {
     }),
   );
   await publishChange(
-    classes.map((item) => CHANNELS.class(item.id)),
+    classes.map((item) => classChannel(item.id)),
     'announcement',
   );
   return { ok: true };

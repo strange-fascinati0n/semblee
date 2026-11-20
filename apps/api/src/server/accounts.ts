@@ -1,8 +1,15 @@
 import { internalEmail, type Role } from '@semblee/shared';
+import { eq } from 'drizzle-orm';
 import { auth } from './auth';
+import { db } from './db';
+import { user } from './db/schema';
 
-/** Creates a credential account directly: public sign-up stays disabled. */
+/**
+ * Creates a credential account directly: public sign-up stays disabled. Better Auth only writes
+ * the fields its config declares, so the school is set right after, before anyone can sign in.
+ */
 export async function createAccount(input: {
+  schoolId: string;
   username: string;
   displayName: string;
   role: Role;
@@ -28,6 +35,13 @@ export async function createAccount(input: {
     userId: created.id,
     password: await context.password.hash(input.password),
   });
+  try {
+    await db.update(user).set({ schoolId: input.schoolId }).where(eq(user.id, created.id));
+  } catch (error) {
+    // Never leave a person in the wrong school: turn the account off and fail the request.
+    await db.update(user).set({ archivedAt: new Date() }).where(eq(user.id, created.id));
+    throw error;
+  }
   return created.id;
 }
 

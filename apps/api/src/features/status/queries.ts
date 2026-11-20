@@ -21,8 +21,8 @@ import {
 
 export type AlertRow = typeof alertTable.$inferSelect;
 
-export async function getCheckinInterval(): Promise<number> {
-  const [row] = await db.select().from(setting).where(eq(setting.id, 1));
+export async function getCheckinInterval(schoolId: string): Promise<number> {
+  const [row] = await db.select().from(setting).where(eq(setting.schoolId, schoolId));
   return row?.checkinIntervalMinutes ?? 5;
 }
 
@@ -34,7 +34,12 @@ export type StudentRow = {
   username: string;
 };
 
-export async function listStudents(classId?: string): Promise<StudentRow[]> {
+/** A school's students, or one class's; the class must belong to the school. */
+export async function listStudents(scope: {
+  schoolId: string;
+  classId?: string | null;
+}): Promise<StudentRow[]> {
+  const { schoolId, classId } = scope;
   const rows = await db
     .select({
       id: studentProfile.userId,
@@ -50,6 +55,7 @@ export async function listStudents(classId?: string): Promise<StudentRow[]> {
       and(
         isNull(user.archivedAt),
         isNull(schoolClass.archivedAt),
+        eq(schoolClass.schoolId, schoolId),
         classId ? eq(studentProfile.classId, classId) : undefined,
       ),
     )
@@ -85,7 +91,7 @@ export async function loadStatuses(
   if (userIds.length === 0) return result;
 
   const [intervalMinutes, reports, flags] = await Promise.all([
-    getCheckinInterval(),
+    getCheckinInterval(alert.schoolId),
     db
       .selectDistinctOn([statusReport.userId], {
         userId: statusReport.userId,
@@ -122,19 +128,28 @@ export async function loadStatuses(
   return result;
 }
 
-export async function listStaffIds(): Promise<string[]> {
+export async function listStaffIds(schoolId: string): Promise<string[]> {
   const rows = await db
     .select({ id: user.id })
     .from(user)
-    .where(and(ne(user.role, 'student'), isNull(user.archivedAt)));
+    .where(and(ne(user.role, 'student'), isNull(user.archivedAt), eq(user.schoolId, schoolId)));
   return rows.map((row) => row.id);
 }
 
-export async function listAdminIds(): Promise<string[]> {
+export async function listAdminIds(schoolId: string): Promise<string[]> {
   const rows = await db
     .select({ id: user.id })
     .from(user)
-    .where(and(eq(user.role, 'admin'), isNull(user.archivedAt)));
+    .where(and(eq(user.role, 'admin'), isNull(user.archivedAt), eq(user.schoolId, schoolId)));
+  return rows.map((row) => row.id);
+}
+
+/** Everyone active at one school: who an alert or a school drill reaches. */
+export async function listUserIds(schoolId: string): Promise<string[]> {
+  const rows = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(and(isNull(user.archivedAt), eq(user.schoolId, schoolId)));
   return rows.map((row) => row.id);
 }
 

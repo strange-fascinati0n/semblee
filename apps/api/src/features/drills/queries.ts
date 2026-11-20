@@ -10,10 +10,10 @@ import {
   type Role,
 } from '@semblee/shared';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
-import { listStudents } from '@/features/status/queries';
+import { listStudents, listUserIds } from '@/features/status/queries';
 import { classChanged } from '@/server/changes';
 import { db } from '@/server/db';
-import { drill, drillArrival, drillRoom, schoolClass, user } from '@/server/db/schema';
+import { drill, drillArrival, drillRoom, schoolClass } from '@/server/db/schema';
 import { sendPush } from '@/server/push';
 import { freezeDrillReport } from './report';
 import { drillStudents, type DrillRow } from './roster';
@@ -25,8 +25,11 @@ type Viewer = { id: string; role: Role; classId: string | null };
  * Running drills. A drill left on past the time limit is ended here, the next time anyone
  * looks, and saved as ending at the limit: there is no long-running job to do it sooner.
  */
-export async function getActiveDrills(): Promise<DrillRow[]> {
-  const rows = await db.select().from(drill).where(eq(drill.state, 'active'));
+export async function getActiveDrills(schoolId: string): Promise<DrillRow[]> {
+  const rows = await db
+    .select()
+    .from(drill)
+    .where(and(eq(drill.state, 'active'), eq(drill.schoolId, schoolId)));
   const now = new Date();
   const stale = rows.filter((row) => staleDrillEnd(row.startedAt, now));
   await Promise.all(stale.map((row) => endForgottenDrill(row, staleDrillEnd(row.startedAt, now)!)));
@@ -45,7 +48,7 @@ async function endForgottenDrill(row: DrillRow, endedAt: Date) {
     body: 'This was a drill. You may return.',
     data: { drillId: row.id },
   });
-  await classChanged(row.classId, 'alert');
+  await classChanged(row.schoolId, row.classId, 'alert');
 }
 
 /** The running drill that includes this class, if any. */
@@ -128,12 +131,10 @@ export async function toDrillView(row: DrillRow, viewer: Viewer): Promise<DrillV
   };
 }
 
-export async function recipients(row: Pick<DrillRow, 'classId'>): Promise<string[]> {
-  if (!row.classId) {
-    const everyone = await db.select({ id: user.id }).from(user).where(isNull(user.archivedAt));
-    return everyone.map((person) => person.id);
-  }
-  const students = await listStudents(row.classId);
+/** Who a drill reaches: the whole school, or one class and its adviser. */
+export async function recipients(row: Pick<DrillRow, 'classId' | 'schoolId'>): Promise<string[]> {
+  if (!row.classId) return listUserIds(row.schoolId);
+  const students = await listStudents({ schoolId: row.schoolId, classId: row.classId });
   const [item] = await db
     .select({ adviserId: schoolClass.adviserId })
     .from(schoolClass)
@@ -190,10 +191,19 @@ export async function finishIfComplete(row: DrillRow) {
 }
 
 /** A real alert takes over: every running drill stops at once. */
-export async function interruptDrills(alertId: string) {
-  const running = await getActiveDrills();
+export async function interruptDrills(alertId: string, schoolId: string) {
+  const running = await getActiveDrills(schoolId);
   await Promise.all(
     running.map((row) => closeDrill(row, 'interrupted', { interruptedByAlertId: alertId })),
   );
-  if (running.length > 0) await classChanged(null, 'alert');
+  if (running.length > 0) await classChanged(schoolId, null, 'alert');
+}
+
+/** A drill by id, only if it belongs to this school; another school's answers as missing. */
+export async function findDrill(id: string, schoolId: string): Promise<DrillRow | null> {
+  const [row] = await db
+    .select()
+    .from(drill)
+    .where(and(eq(drill.id, id), eq(drill.schoolId, schoolId)));
+  return row ?? null;
 }

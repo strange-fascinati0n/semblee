@@ -12,6 +12,6 @@ export const POST = route<{ id: string }>(async (request, { id }) => {
     .update(ringCommand)
     .set({ dismissedAt: new Date() })
     .where(and(eq(ringCommand.id, id), eq(ringCommand.studentId, user.id)));
-  await classChanged(user.classId);
+  await classChanged(user.schoolId, user.classId);
   return { ok: true };
 });

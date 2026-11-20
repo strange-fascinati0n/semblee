@@ -8,11 +8,14 @@ import { device, ringCommand, schoolClass } from '@/server/db/schema';
 import { notFound, route } from '@/server/http';
 
 export const GET = route<{ classId: string }>(async (request, { classId }): Promise<Roster> => {
-  await requireClassAccess(request, 'roster.view', classId);
+  const viewer = await requireClassAccess(request, 'roster.view', classId);
   const [found] = await db.select().from(schoolClass).where(eq(schoolClass.id, classId));
   if (!found) throw notFound();
 
-  const [alert, students] = await Promise.all([getActiveAlert(), listStudents(classId)]);
+  const [alert, students] = await Promise.all([
+    getActiveAlert(viewer.schoolId),
+    listStudents({ schoolId: viewer.schoolId, classId }),
+  ]);
   const ids = students.map((student) => student.id);
   const attendance = await attendanceToday(ids);
   const statuses = alert ? await loadStatuses(alert, ids, attendance) : null;

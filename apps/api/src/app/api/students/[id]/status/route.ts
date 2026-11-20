@@ -7,7 +7,7 @@ import { readBody, route } from '@/server/http';
 
 export const POST = route<{ id: string }>(async (request, { id }) => {
   const { actor, student } = await requireStudent(request, id, 'status.override');
-  const alert = await requireActiveAlert();
+  const alert = await requireActiveAlert(actor.schoolId);
   const input = await readBody(request, StatusOverrideInput);
   await db.insert(statusReport).values({
     alertId: alert.id,
@@ -16,6 +16,6 @@ export const POST = route<{ id: string }>(async (request, { id }) => {
     source: actor.role === 'admin' ? 'admin' : 'teacher',
     note: input.note || null,
   });
-  await classChanged(student.classId);
+  await classChanged(actor.schoolId, student.classId);
   return { ok: true };
 });

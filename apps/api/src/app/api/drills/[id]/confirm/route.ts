@@ -1,16 +1,17 @@
 import { DrillConfirmInput } from '@semblee/shared';
 import { and, eq } from 'drizzle-orm';
-import { finishIfComplete } from '@/features/drills/queries';
-import { requireClassAccess } from '@/server/authz';
+import { findDrill, finishIfComplete } from '@/features/drills/queries';
+import { requireClassAccess, requireUser } from '@/server/authz';
 import { classChanged } from '@/server/changes';
 import { db } from '@/server/db';
-import { drill, drillArrival, studentProfile } from '@/server/db/schema';
+import { drillArrival, studentProfile } from '@/server/db/schema';
 import { conflict, notFound, readBody, route } from '@/server/http';
 
 /** An adviser's in-person check. It also covers a student with no phone. */
 export const POST = route<{ id: string }>(async (request, { id }) => {
   const input = await readBody(request, DrillConfirmInput);
-  const [row] = await db.select().from(drill).where(eq(drill.id, id));
+  const viewer = await requireUser(request);
+  const row = await findDrill(id, viewer.schoolId);
   const [student] = await db
     .select({ classId: studentProfile.classId })
     .from(studentProfile)
@@ -44,6 +45,6 @@ export const POST = route<{ id: string }>(async (request, { id }) => {
   }
 
   await finishIfComplete(row);
-  await classChanged(student.classId, 'alert');
+  await classChanged(actor.schoolId, student.classId, 'alert');
   return { ok: true };
 });

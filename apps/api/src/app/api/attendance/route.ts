@@ -10,8 +10,8 @@ import { HttpError, readBody, route } from '@/server/http';
 export const GET = route(async (request) => {
   const classId = new URL(request.url).searchParams.get('classId');
   if (!classId) throw new HttpError(400, 'no_class', 'Choose a class first.');
-  await requireClassAccess(request, 'attendance.mark', classId);
-  const students = await listStudents(classId);
+  const actor = await requireClassAccess(request, 'attendance.mark', classId);
+  const students = await listStudents({ schoolId: actor.schoolId, classId });
   const statuses = await attendanceToday(students.map((student) => student.id));
   return {
     date: manilaDateKey(new Date()),
@@ -36,6 +36,6 @@ export const POST = route(async (request) => {
     .insert(attendance)
     .values({ ...values, studentId: input.studentId, date: manilaDateKey(new Date()) })
     .onConflictDoUpdate({ target: [attendance.studentId, attendance.date], set: values });
-  await classChanged(student.classId);
+  await classChanged(actor.schoolId, student.classId);
   return { ok: true };
 });

@@ -30,7 +30,7 @@ async function buildSnapshot(row: DrillRow, rebuilt: boolean): Promise<DrillSnap
       .select({ id: drillRoom.id })
       .from(drillRoom)
       .where(and(eq(drillRoom.drillId, row.id), isNull(drillRoom.archivedAt))),
-    getPublishedPlan(),
+    getPublishedPlan(row.schoolId),
   ]);
   const ids = students.map((student) => student.id);
   const classIds = [...new Set(students.map((student) => student.classId))];
@@ -108,16 +108,19 @@ export async function getSnapshot(row: DrillRow): Promise<DrillSnapshot | null> 
   if (!saved) {
     await db.insert(drillReport).values({ drillId: row.id, snapshot }).onConflictDoNothing();
   }
-  return fillMissingPlaces(snapshot);
+  return fillMissingPlaces(snapshot, row.schoolId);
 }
 
 /**
  * A class with no home room when the drill ended gets one from today's plan, so naming or
  * marking the room later still fills in the floor breakdown. Known floors stay frozen.
  */
-async function fillMissingPlaces(snapshot: DrillSnapshot): Promise<DrillSnapshot> {
+async function fillMissingPlaces(
+  snapshot: DrillSnapshot,
+  schoolId: string,
+): Promise<DrillSnapshot> {
   if (snapshot.classes.every((item) => item.place !== null)) return snapshot;
-  const plan = (await getPublishedPlan())?.json ?? null;
+  const plan = (await getPublishedPlan(schoolId))?.json ?? null;
   return {
     ...snapshot,
     classes: snapshot.classes.map((item) => ({

@@ -6,11 +6,11 @@ import {
   type Role,
   type Scope,
 } from '@semblee/shared';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { auth } from './auth';
 import { db } from './db';
-import { HttpError, forbidden } from './http';
-import { user as userTable } from './db/schema';
+import { HttpError, forbidden, notFound } from './http';
+import { schoolClass, user as userTable } from './db/schema';
 import { advisoryClassId } from '@/features/accounts/queries';
 import { hasActiveAlert } from '@/features/alerts/active';
 
@@ -62,13 +62,31 @@ export async function requirePermission(
   scope?: Scope,
 ): Promise<CurrentUser> {
   const user = await requireUser(request);
+  if (scope?.kind === 'class') await requireOwnSchoolClass(scope.classId, user.schoolId);
   const alertActive =
-    action === 'contact.view' || action === 'location.view' ? await hasActiveAlert() : false;
+    action === 'contact.view' || action === 'location.view'
+      ? await hasActiveAlert(user.schoolId)
+      : false;
   if (!can(user, action, scope, { alertActive })) throw forbidden();
   return user;
 }
 
-/** Class-scoped actions: the teacher of this class, or any admin. */
+/**
+ * "All" means all within the actor's school: a class from another school, or one that doesn't
+ * exist, answers as not found before any permission check, for admins too.
+ */
+async function requireOwnSchoolClass(classId: string, schoolId: string): Promise<void> {
+  const valid = /^[0-9a-f-]{36}$/i.test(classId);
+  const [row] = valid
+    ? await db
+        .select({ id: schoolClass.id })
+        .from(schoolClass)
+        .where(and(eq(schoolClass.id, classId), eq(schoolClass.schoolId, schoolId)))
+    : [];
+  if (!row) throw notFound();
+}
+
+/** Class-scoped actions: the teacher of this class, or any admin of its school. */
 export function requireClassAccess(request: Request, action: Action, classId: string) {
   return requirePermission(request, action, { kind: 'class', classId });
 }

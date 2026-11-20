@@ -31,7 +31,7 @@ export const POST = route(async (request) => {
     body: 'Open SEMBLEE and tap I HEAR IT.',
     data: { ringId: row!.id },
   });
-  await classChanged(student.classId);
+  await classChanged(actor.schoolId, student.classId);
 
   const devices = await db.select().from(device).where(eq(device.userId, studentId));
   return { id: row!.id, alertsOff: !devices.some((item) => item.notificationsAllowed) };

@@ -11,7 +11,10 @@ import { readBody, route } from '@/server/http';
 export const POST = route(async (request) => {
   const admin = await requirePermission(request, 'plan.edit');
   const { takeOver } = await readBody(request, z.object({ takeOver: z.boolean().default(false) }));
-  const [lock] = await db.select().from(planEditLock).where(eq(planEditLock.id, 1));
+  const [lock] = await db
+    .select()
+    .from(planEditLock)
+    .where(eq(planEditLock.schoolId, admin.schoolId));
   const now = new Date();
   const acquired = acquiresLock({
     holderId: lock?.adminId ?? null,
@@ -23,13 +26,13 @@ export const POST = route(async (request) => {
   if (acquired) {
     await db
       .insert(planEditLock)
-      .values({ id: 1, adminId: admin.id, heartbeatAt: now })
+      .values({ adminId: admin.id, heartbeatAt: now, schoolId: admin.schoolId })
       .onConflictDoUpdate({
-        target: planEditLock.id,
+        target: planEditLock.schoolId,
         set: { adminId: admin.id, heartbeatAt: now },
       });
   }
-  return lockStatus(admin.id);
+  return lockStatus(admin.id, admin.schoolId);
 });
 
 export const DELETE = route(async (request) => {

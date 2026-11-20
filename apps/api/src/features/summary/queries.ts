@@ -7,7 +7,7 @@ import {
   type StatusChip,
   type Summary,
 } from '@semblee/shared';
-import { eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { getActiveAlert } from '@/features/alerts/active';
 import { toAlertView } from '@/features/alerts/queries';
 import {
@@ -19,13 +19,14 @@ import {
 } from '@/features/status/queries';
 import { db } from '@/server/db';
 import { schoolClass, user } from '@/server/db/schema';
+import { notFound } from '@/server/http';
 
-export async function listClasses() {
+export async function listClasses(schoolId: string) {
   const rows = await db
     .select({ row: schoolClass, adviserName: user.displayName })
     .from(schoolClass)
     .leftJoin(user, eq(user.id, schoolClass.adviserId))
-    .where(isNull(schoolClass.archivedAt))
+    .where(and(isNull(schoolClass.archivedAt), eq(schoolClass.schoolId, schoolId)))
     .orderBy(schoolClass.grade, schoolClass.section);
   return rows.map(({ row, adviserName }) => ({
     id: row.id,
@@ -37,12 +38,12 @@ export async function listClasses() {
   }));
 }
 
-export async function buildSummary(): Promise<Summary> {
+export async function buildSummary(schoolId: string): Promise<Summary> {
   const [alertRow, classes, students, staffIds] = await Promise.all([
-    getActiveAlert(),
-    listClasses(),
-    listStudents(),
-    listStaffIds(),
+    getActiveAlert(schoolId),
+    listClasses(schoolId),
+    listStudents({ schoolId }),
+    listStaffIds(schoolId),
   ]);
   const attendanceMap = await attendanceToday(students.map((student) => student.id));
   const statuses: Map<string, UserStatus> = alertRow
@@ -79,13 +80,15 @@ export async function buildSummary(): Promise<Summary> {
 }
 
 /** Names and chips only: this is what every role may see for every class. */
-export async function buildClassDetail(classId: string) {
+export async function buildClassDetail(schoolId: string, classId: string) {
   const [alertRow, classes, students] = await Promise.all([
-    getActiveAlert(),
-    listClasses(),
-    listStudents(classId),
+    getActiveAlert(schoolId),
+    listClasses(schoolId),
+    listStudents({ schoolId, classId }),
   ]);
   const found = classes.find((item) => item.id === classId);
+  // An unknown class, or another school's, reveals nothing.
+  if (!found) throw notFound();
   const attendanceMap = await attendanceToday(students.map((student) => student.id));
   const statuses = alertRow
     ? await loadStatuses(
@@ -96,7 +99,7 @@ export async function buildClassDetail(classId: string) {
     : null;
   return {
     id: classId,
-    name: found?.name ?? '',
+    name: found.name,
     students: students.map((student) => ({
       id: student.id,
       name: `${student.lastName}, ${student.firstName}`,

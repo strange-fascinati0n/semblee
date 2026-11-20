@@ -10,7 +10,7 @@ import { sendPush } from '@/server/push';
 
 export const POST = route<{ id: string }>(async (request, { id }) => {
   const { actor, student } = await requireStudent(request, id, 'missing.flag');
-  const alert = await requireActiveAlert();
+  const alert = await requireActiveAlert(actor.schoolId);
   const [open] = await db
     .select({ id: missingFlag.id })
     .from(missingFlag)
@@ -29,11 +29,11 @@ export const POST = route<{ id: string }>(async (request, { id }) => {
   await sendPush({
     kind: 'status',
     refId: alert.id,
-    userIds: await listAdminIds(),
+    userIds: await listAdminIds(actor.schoolId),
     channelId: 'alerts-v1',
     title: 'Student missing',
     body: `${student.displayName} was flagged Missing.`,
   });
-  await classChanged(student.classId);
+  await classChanged(actor.schoolId, student.classId);
   return { ok: true };
 });

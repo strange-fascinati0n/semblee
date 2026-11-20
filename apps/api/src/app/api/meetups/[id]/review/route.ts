@@ -1,16 +1,24 @@
-import { classDisplayName, MeetupReviewInput } from '@semblee/shared';
+import {
+  classChannel,
+  classDisplayName,
+  MeetupReviewInput,
+  publishChannels,
+} from '@semblee/shared';
 import { and, eq, isNull } from 'drizzle-orm';
 import { requirePermission } from '@/server/authz';
 import { db } from '@/server/db';
 import { meetupRequest, pin, schoolClass } from '@/server/db/schema';
 import { conflict, notFound, readBody, route } from '@/server/http';
 import { sendPush } from '@/server/push';
-import { CHANNELS, publishChange } from '@/server/realtime';
+import { publishChange } from '@/server/realtime';
 
 export const POST = route<{ id: string }>(async (request, { id }) => {
   const admin = await requirePermission(request, 'meetup.review');
   const input = await readBody(request, MeetupReviewInput);
-  const [row] = await db.select().from(meetupRequest).where(eq(meetupRequest.id, id));
+  const [row] = await db
+    .select()
+    .from(meetupRequest)
+    .where(and(eq(meetupRequest.id, id), eq(meetupRequest.schoolId, admin.schoolId)));
   if (!row) throw notFound();
   if (row.status !== 'pending') throw conflict('This request was already reviewed.');
 
@@ -49,6 +57,7 @@ export const POST = route<{ id: string }>(async (request, { id }) => {
         label,
         classId: row.classId,
         createdBy: admin.id,
+        schoolId: admin.schoolId,
       });
     }
   }
@@ -63,6 +72,9 @@ export const POST = route<{ id: string }>(async (request, { id }) => {
       ? 'Your class meet-up point is on the map.'
       : (input.reviewNote ?? 'The health office rejected this request.'),
   });
-  await publishChange([CHANNELS.plan, CHANNELS.admin, CHANNELS.class(row.classId)], 'pins');
+  await publishChange(
+    [...publishChannels(admin.schoolId, ['plan', 'admin']), classChannel(row.classId)],
+    'pins',
+  );
   return { ok: true };
 });

@@ -15,7 +15,10 @@ export const POST = route(async (request) => {
     userId: viewer.id,
   });
   const input = await readBody(request, LocationInput);
-  const [alert, plan] = await Promise.all([getActiveAlert(), getPublishedPlan()]);
+  const [alert, plan] = await Promise.all([
+    getActiveAlert(user.schoolId),
+    getPublishedPlan(user.schoolId),
+  ]);
   const alertId = alert?.id ?? null;
 
   const level = plan?.json.buildings
@@ -45,6 +48,6 @@ export const POST = route(async (request) => {
   } else {
     await db.insert(studentLocation).values({ ...values, userId: user.id, alertId });
   }
-  await classChanged(user.classId);
+  await classChanged(user.schoolId, user.classId);
   return { roomName: room?.name ?? null };
 });

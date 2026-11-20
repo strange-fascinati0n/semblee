@@ -1,16 +1,17 @@
 import { DrillRoomInput } from '@semblee/shared';
 import { and, eq } from 'drizzle-orm';
+import { findDrill } from '@/features/drills/queries';
 import { requirePermission } from '@/server/authz';
 import { classChanged } from '@/server/changes';
 import { db } from '@/server/db';
-import { drill, drillRoom } from '@/server/db/schema';
+import { drillRoom } from '@/server/db/schema';
 import { conflict, notFound, readBody, route } from '@/server/http';
 
 /** Marks a room as checked and empty, or takes the mark back. */
 export const POST = route<{ id: string }>(async (request, { id }) => {
   const actor = await requirePermission(request, 'drill.confirm');
   const input = await readBody(request, DrillRoomInput);
-  const [row] = await db.select().from(drill).where(eq(drill.id, id));
+  const row = await findDrill(id, actor.schoolId);
   if (!row) throw notFound();
   if (row.state !== 'active') throw conflict('This drill has ended.', 'drill_ended');
 
@@ -34,6 +35,6 @@ export const POST = route<{ id: string }>(async (request, { id }) => {
         ),
       );
   }
-  await classChanged(row.classId, 'alert');
+  await classChanged(row.schoolId, row.classId, 'alert');
   return { ok: true };
 });

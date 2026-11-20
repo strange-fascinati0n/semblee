@@ -9,12 +9,15 @@ import { notFound, route } from '@/server/http';
 import { checkPushReceipts } from '@/server/push';
 
 export const GET = route<{ id: string }>(async (request, { id }) => {
-  await requirePermission(request, 'alert.manage');
-  const [row] = await db.select().from(alert).where(eq(alert.id, id));
+  const admin = await requirePermission(request, 'alert.manage');
+  const [row] = await db
+    .select()
+    .from(alert)
+    .where(and(eq(alert.id, id), eq(alert.schoolId, admin.schoolId)));
   if (!row) throw notFound();
   await checkPushReceipts();
 
-  const students = await listStudents();
+  const students = await listStudents({ schoolId: admin.schoolId });
   const ids = students.map((student) => student.id);
   const statuses = await loadStatuses(row, ids, await attendanceToday(ids));
   const [sent, received] = await Promise.all([

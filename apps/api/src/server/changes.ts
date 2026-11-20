@@ -1,8 +1,13 @@
-import { CHANNELS, publishChange, type ChangeKind } from './realtime';
+import { classChannel, publishChannels } from '@semblee/shared';
+import { publishChange, type ChangeKind } from './realtime';
 
-/** Tells open apps that a class's data changed. Carries no personal data. */
-export function classChanged(classId: string | null, kind: ChangeKind = 'roster') {
-  const channels = [CHANNELS.summary, CHANNELS.admin];
-  if (classId) channels.push(CHANNELS.class(classId));
+/** Tells one school's open apps that a class's data changed. Carries no personal data. */
+export function classChanged(
+  schoolId: string,
+  classId: string | null,
+  kind: ChangeKind = 'roster',
+) {
+  const channels = publishChannels(schoolId, ['summary', 'admin']);
+  if (classId) channels.push(classChannel(classId));
   return publishChange(channels, kind);
 }

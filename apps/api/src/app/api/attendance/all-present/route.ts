@@ -9,7 +9,7 @@ import { readBody, route } from '@/server/http';
 export const POST = route(async (request) => {
   const { classId } = await readBody(request, AllPresentInput);
   const actor = await requireClassAccess(request, 'attendance.mark', classId);
-  const students = await listStudents(classId);
+  const students = await listStudents({ schoolId: actor.schoolId, classId });
   const now = new Date();
   const date = manilaDateKey(now);
   if (students.length > 0) {
@@ -29,6 +29,6 @@ export const POST = route(async (request) => {
         set: { status: 'present', markedBy: actor.id, markedAt: now },
       });
   }
-  await classChanged(classId);
+  await classChanged(actor.schoolId, classId);
   return { ok: true };
 });

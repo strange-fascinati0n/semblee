@@ -15,7 +15,10 @@ export const POST = route(async (request) => {
     userId: viewer.id,
   });
   const input = await readBody(request, StatusReportInput);
-  const [row] = await db.select().from(alert).where(eq(alert.id, input.alertId));
+  const [row] = await db
+    .select()
+    .from(alert)
+    .where(and(eq(alert.id, input.alertId), eq(alert.schoolId, user.schoolId)));
   if (!row) throw notFound();
 
   const serverTime = new Date();
@@ -31,7 +34,7 @@ export const POST = route(async (request) => {
 
   const adviser = user.classId ? await classAdviserId(user.classId) : null;
   if (input.status === 'needs_help' && row.state === 'active') {
-    const admins = await listAdminIds();
+    const admins = await listAdminIds(user.schoolId);
     await sendPush({
       kind: 'status',
       refId: input.alertId,
@@ -63,6 +66,6 @@ export const POST = route(async (request) => {
       });
     }
   }
-  await classChanged(user.role === 'student' ? user.classId : null);
+  await classChanged(user.schoolId, user.role === 'student' ? user.classId : null);
   return { ok: true };
 });

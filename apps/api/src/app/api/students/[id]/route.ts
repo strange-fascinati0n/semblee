@@ -22,7 +22,7 @@ const STATUS = { safe: 'Safe', needs_help: 'Needs help' } as const;
 
 export const GET = route<{ id: string }>(async (request, { id }) => {
   const { actor, student } = await requireStudent(request, id, 'roster.view');
-  const alert = await getActiveAlert();
+  const alert = await getActiveAlert(actor.schoolId);
   const attendance = await attendanceToday([id]);
 
   const [account] = await db.select().from(user).where(eq(user.id, id));
@@ -94,7 +94,7 @@ export const GET = route<{ id: string }>(async (request, { id }) => {
   let location: StudentDetail['location'] = null;
   const scope = { kind: 'class', classId: student.classId } as const;
   if (locations[0] && can(actor, 'location.view', scope, { alertActive: true })) {
-    const plan = await getPublishedPlan();
+    const plan = await getPublishedPlan(actor.schoolId);
     const level = plan?.json.buildings
       .find((building) => building.id === locations[0]!.buildingId)
       ?.levels.find((item) => item.id === locations[0]!.levelId);
@@ -119,7 +119,7 @@ export const GET = route<{ id: string }>(async (request, { id }) => {
         relationship: row.relationship,
         medicalNotes: row.medicalNotes,
       };
-      await audit(actor.id, 'contact.view', id);
+      await audit(actor, 'contact.view', id);
     }
   }
 
