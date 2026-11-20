@@ -1,6 +1,6 @@
 import {
   ALERT_SEVERITIES,
-  ALERT_TEMPLATES,
+  alertTemplates,
   ALERT_TYPE_LABELS,
   ALERT_TYPES,
   AlertCreatedResponse,
@@ -23,12 +23,15 @@ import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { useApi, useSend } from '@/lib/hooks';
+import { useMe } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
 export default function AlertNew() {
   const router = useRouter();
   const theme = useTheme();
+  const { data: me } = useMe();
+  const templates = alertTemplates(me?.school.evacuationArea ?? 'school grounds');
   const map = useApi(['map'], '/api/plan', MapResponse);
   const [type, setType] = useState<AlertType>('fire');
   const [severity, setSeverity] = useState<AlertSeverity>('critical');
@@ -111,7 +114,7 @@ export default function AlertNew() {
         })}
       </View>
       <Text className="font-bold">Quick messages</Text>
-      {ALERT_TEMPLATES[type].map((template) => (
+      {templates[type].map((template) => (
         <Button
           key={template}
           variant="outline"

@@ -1,11 +1,16 @@
-import { RealtimeTokenResponse, type Role } from '@semblee/shared';
+import { RealtimeTokenResponse, subscribeChannels, type Role } from '@semblee/shared';
 import { createClient, type TokenRequest } from '@ably/pubsub-device';
 import { api } from './api';
 import { queryClient } from './query';
 
-/** Teachers and admins hold a live connection; messages only say what to refetch. */
-export function connectRealtime(role: Role, classId: string | null): () => void {
-  if (role === 'student') return () => undefined;
+/** Teachers and admins hold a live connection to their own school; messages only say what to refetch. */
+export function connectRealtime(user: {
+  role: Role;
+  classId: string | null;
+  schoolId: string;
+}): () => void {
+  const names = subscribeChannels(user);
+  if (names.length === 0) return () => undefined;
 
   const client = createClient({
     authCallback: (_params, callback) => {
@@ -15,10 +20,6 @@ export function connectRealtime(role: Role, classId: string | null): () => void 
     },
     autoConnect: true,
   });
-
-  const names = ['school:summary', 'plan'];
-  if (role === 'admin') names.push('admin');
-  if (classId) names.push(`class:${classId}`);
 
   const refresh = () => {
     void queryClient.invalidateQueries();

@@ -59,6 +59,12 @@ export default function Home() {
 
   return (
     <Screen scroll refreshing={summary.isRefetching} onRefresh={() => void summary.refetch()}>
+      {/* Wraps rather than truncating: long school names push the totals down. */}
+      {me ? (
+        <Text accessibilityRole="header" className="text-sm text-muted-foreground">
+          {me.school.name}
+        </Text>
+      ) : null}
       {alert ? null : (
         <View className="rounded-xl bg-card p-4">
           <Text className="text-lg font-bold text-safe">All clear</Text>

@@ -13,6 +13,7 @@ import { FlatList, View } from 'react-native';
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { Field } from '@/components/field';
 import { FilterRow } from '@/components/filter-row';
+import { GradePicker } from '@/components/grade-picker';
 import { ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
 import { Sheet } from '@/components/sheet';
@@ -23,6 +24,7 @@ import { Text } from '@/components/ui/text';
 import { AccountResultSheet } from '@/features/accounts/account-result-sheet';
 import { api } from '@/lib/api';
 import { useApi, useSend } from '@/lib/hooks';
+import { useMe } from '@/lib/session';
 
 export default function Teachers() {
   const list = useApi(['teachers'], '/api/teachers', TeacherListResponse);
@@ -36,7 +38,11 @@ export default function Teachers() {
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
   const [classChoice, setClassChoice] = useState('new');
-  const [grade, setGrade] = useState<'11' | '12'>('11');
+  const { data: me } = useMe();
+  const grades = me?.school.grades ?? [];
+  const [picked, setGrade] = useState<string | null>(null);
+  // Defaults to the school's first grade.
+  const grade = picked ?? String(grades[0] ?? '');
   const [section, setSection] = useState('');
 
   useEffect(() => {
@@ -102,6 +108,8 @@ export default function Teachers() {
     },
   );
 
+  const canAdd = Boolean(displayName.trim() && username) && !create.isPending;
+
   const teachers = useMemo(() => {
     const term = search.trim().toLowerCase();
     return (list.data?.teachers ?? []).filter((teacher) =>
@@ -160,21 +168,19 @@ export default function Teachers() {
         <FilterRow options={options} value={classChoice} onChange={setClassChoice} />
         {classChoice === 'new' ? (
           <>
-            <FilterRow
-              options={[
-                { value: '11', label: 'Grade 11' },
-                { value: '12', label: 'Grade 12' },
-              ]}
-              value={grade}
-              onChange={setGrade}
+            <GradePicker grades={grades} value={grade} onChange={setGrade} />
+            <Field
+              label="Section"
+              value={section}
+              onChangeText={setSection}
+              returnKeyType="done"
+              onSubmitEditing={() => {
+                if (canAdd) create.mutate(undefined);
+              }}
             />
-            <Field label="Section" value={section} onChangeText={setSection} />
           </>
         ) : null}
-        <Button
-          disabled={!displayName.trim() || !username || create.isPending}
-          onPress={() => create.mutate(undefined)}
-        >
+        <Button disabled={!canAdd} onPress={() => create.mutate(undefined)}>
           <Text>Add teacher</Text>
         </Button>
       </Sheet>

@@ -60,7 +60,11 @@ export function LiveProvider({ me, children }: { me: Me; children: ReactNode }) 
     const stop = listenForNotifications(() => {
       void queryClient.invalidateQueries();
     });
-    const disconnect = connectRealtime(me.role, me.classId);
+    const disconnect = connectRealtime({
+      role: me.role,
+      classId: me.classId,
+      schoolId: me.school.id,
+    });
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         void syncClock();
@@ -73,7 +77,7 @@ export function LiveProvider({ me, children }: { me: Me; children: ReactNode }) 
       disconnect();
       subscription.remove();
     };
-  }, [me.role, me.classId]);
+  }, [me.role, me.classId, me.school.id]);
 
   useEffect(() => {
     if (online) void flushQueue();
