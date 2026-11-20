@@ -5,6 +5,7 @@ import { requireUserBeforeGate } from '@/server/authz';
 import { db } from '@/server/db';
 import { schoolClass } from '@/server/db/schema';
 import { route } from '@/server/http';
+import { getSchool } from '@/server/school';
 
 export const GET = route(async (request): Promise<Me> => {
   const user = await requireUserBeforeGate(request);
@@ -20,5 +21,6 @@ export const GET = route(async (request): Promise<Me> => {
     className: found ? classDisplayName(found.grade, found.section) : null,
     mustChangePassword: user.mustChangePassword,
     consentAccepted: Boolean(user.consentAcceptedAt),
+    school: await getSchool(user.schoolId),
   };
 });

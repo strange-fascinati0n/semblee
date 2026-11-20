@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PLAN_KEY_PATTERN } from '../uploads/service';
 
 export const PLAN_SCHEMA_VERSION = 1;
 export const PLAN_MAX_BYTES = 2 * 1024 * 1024;
@@ -126,7 +127,7 @@ export const PlanLabelSchema = z.object({
 export type PlanLabel = z.infer<typeof PlanLabelSchema>;
 
 export const BackgroundSchema = z.object({
-  key: z.string().regex(/^plan\/[0-9a-f-]{36}\.(jpg|png)$/),
+  key: z.string().regex(PLAN_KEY_PATTERN),
   opacity: z.number().min(0).max(1).default(0.5),
   offsetX: coordinate.default(0),
   offsetY: coordinate.default(0),

@@ -24,28 +24,34 @@ export const SEVERITY_META: Record<
   critical: { label: 'Critical', background: '#D32F2F', text: '#FFFFFF' },
 };
 
-export const ALERT_TEMPLATES: Record<AlertType, [string, string, string]> = {
-  fire: [
-    'Evacuate using the nearest stairs. Go to the school grounds.',
-    'Fire reported. Leave the building calmly. Do not use the elevator.',
-    'Stay away from the affected area and follow your adviser.',
-  ],
-  earthquake: [
-    'Drop, cover and hold on. Wait for the shaking to stop.',
-    'Shaking has stopped. Evacuate to the school grounds using the stairs.',
-    'Aftershock possible. Stay at your assembly point.',
-  ],
-  medical: [
-    'Medical emergency. Keep hallways clear for the clinic team.',
-    'Stay in your room until told otherwise.',
-    'First responders are on the way. Follow staff directions.',
-  ],
-  other: [
-    'Emergency on campus. Follow your adviser’s instructions.',
-    'Stay in your room and wait for further instructions.',
-    'Evacuate to the school grounds using the nearest stairs.',
-  ],
-};
+/** Quick messages, naming the school's own evacuation area. */
+export function alertTemplates(area: string): Record<AlertType, [string, string, string]> {
+  return {
+    fire: [
+      `Evacuate using the nearest stairs. Go to the ${area}.`,
+      'Fire reported. Leave the building calmly. Do not use the elevator.',
+      'Stay away from the affected area and follow your adviser.',
+    ],
+    earthquake: [
+      'Drop, cover and hold on. Wait for the shaking to stop.',
+      `Shaking has stopped. Evacuate to the ${area} using the stairs.`,
+      'Aftershock possible. Stay at your assembly point.',
+    ],
+    medical: [
+      'Medical emergency. Keep hallways clear for the clinic team.',
+      'Stay in your room until told otherwise.',
+      'First responders are on the way. Follow staff directions.',
+    ],
+    other: [
+      'Emergency on campus. Follow your adviser’s instructions.',
+      'Stay in your room and wait for further instructions.',
+      `Evacuate to the ${area} using the nearest stairs.`,
+    ],
+  };
+}
+
+/** Kept for older callers: the first school's wording. */
+export const ALERT_TEMPLATES = alertTemplates('school grounds');
 
 /** Only an active alert can change, and ending or cancelling it is final. */
 export function canTransitionAlert(state: AlertState, action: AlertAction): boolean {

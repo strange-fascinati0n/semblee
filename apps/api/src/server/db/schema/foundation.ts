@@ -1,5 +1,15 @@
-import { boolean, index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { user } from './auth';
+import { schoolRef } from './school';
 
 const stamp = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -13,6 +23,7 @@ export const auditLog = pgTable(
     action: text('action').notNull(),
     subjectId: text('subject_id').notNull(),
     createdAt: stamp('created_at').notNull().defaultNow(),
+    schoolId: schoolRef(),
   },
   (t) => [index('audit_subject_idx').on(t.subjectId)],
 );
@@ -57,8 +68,14 @@ export const pushDelivery = pgTable(
   ],
 );
 
-export const setting = pgTable('setting', {
-  id: integer('id').primaryKey().default(1),
-  checkinIntervalMinutes: integer('checkin_interval_minutes').notNull().default(5),
-  updatedAt: stamp('updated_at').notNull().defaultNow(),
-});
+/** One row per school. */
+export const setting = pgTable(
+  'setting',
+  {
+    id: integer('id').primaryKey().generatedByDefaultAsIdentity({ startWith: 2 }),
+    checkinIntervalMinutes: integer('checkin_interval_minutes').notNull().default(5),
+    updatedAt: stamp('updated_at').notNull().defaultNow(),
+    schoolId: schoolRef(),
+  },
+  (t) => [uniqueIndex('setting_school_uq').on(t.schoolId)],
+);

@@ -4,6 +4,6 @@ import { readBody, route } from '@/server/http';
 import { createUploadUrl } from '@/server/storage';
 
 export const POST = route(async (request) => {
-  await requirePermission(request, 'plan.edit');
-  return createUploadUrl(await readBody(request, UploadInput));
+  const admin = await requirePermission(request, 'plan.edit');
+  return createUploadUrl(admin.schoolId, await readBody(request, UploadInput));
 });

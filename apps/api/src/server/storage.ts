@@ -16,11 +16,11 @@ const client = new S3Client({
   credentials: { accessKeyId: env.S3_ACCESS_KEY_ID, secretAccessKey: env.S3_SECRET_ACCESS_KEY },
 });
 
-export async function createUploadUrl(upload: UploadRequest) {
+export async function createUploadUrl(schoolId: string, upload: UploadRequest) {
   const check = validateUpload(upload);
   if (!check.ok) throw new HttpError(400, 'invalid_upload', check.message);
 
-  const key = uploadKey(randomUUID(), check.ext);
+  const key = uploadKey(randomUUID(), check.ext, schoolId);
   const command = new PutObjectCommand({
     Bucket: env.S3_BUCKET,
     Key: key,

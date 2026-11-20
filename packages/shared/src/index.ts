@@ -13,5 +13,7 @@ export * from './plan/schema';
 export * from './plan/transform';
 export * from './ring/service';
 export * from './schemas';
+export * from './schools/schema';
+export * from './schools/service';
 export * from './status';
 export * from './uploads/service';

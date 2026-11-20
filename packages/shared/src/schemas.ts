@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ALERT_SEVERITIES, ALERT_TYPES } from './alerts/service';
 import { isValidNewPassword } from './accounts/service';
 import { PIN_KINDS } from './plan/schema';
+import { EvacuationArea, SchoolInput } from './schools/schema';
 
 const name = z.string().trim().min(1).max(80);
 const username = z
@@ -12,6 +13,8 @@ const username = z
   .max(40)
   .regex(/^[a-z0-9][a-z0-9.]*$/);
 const uuid = z.string().uuid();
+/** Any grade 1-12; the API then checks it against the school's own list. */
+const grade = z.number().int().min(1).max(12);
 const isoDate = z.coerce.date();
 
 export const ChangePasswordInput = z
@@ -25,12 +28,12 @@ export const CreateTeacherInput = z.object({
   displayName: name,
   username,
   classId: uuid.optional(),
-  newClass: z.object({ grade: z.union([z.literal(11), z.literal(12)]), section: name }).optional(),
+  newClass: z.object({ grade: grade, section: name }).optional(),
 });
 export type CreateTeacherInput = z.infer<typeof CreateTeacherInput>;
 
 export const CreateClassInput = z.object({
-  grade: z.union([z.literal(11), z.literal(12)]),
+  grade: grade,
   section: name,
   adviserId: uuid.nullish(),
   homeRoomId: z.string().nullish(),
@@ -136,6 +139,8 @@ export const AllPresentInput = z.object({ classId: uuid });
 
 export const SettingsInput = z.object({
   checkinIntervalMinutes: z.number().int().min(1).max(60),
+  /** Optional: app builds from before schools send only the interval. */
+  evacuationArea: EvacuationArea.optional(),
 });
 
 export const RingInput = z.object({ studentId: uuid });
@@ -191,4 +196,6 @@ export const BootstrapInput = z.object({
   username,
   displayName: name,
   password: z.string().refine(isValidNewPassword),
+  /** Without it, the first admin of the first school, as before. */
+  school: SchoolInput.optional(),
 });

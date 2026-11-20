@@ -1,26 +1,32 @@
 import { bigint, boolean, index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { schoolRef } from './school';
 
 const stamp = (name: string) => timestamp(name, { withTimezone: true });
 
-export const user = pgTable('user', {
-  id: text('id').primaryKey(),
-  name: text('name').notNull(),
-  email: text('email').notNull().unique(),
-  emailVerified: boolean('email_verified').notNull().default(false),
-  image: text('image'),
-  createdAt: stamp('created_at').notNull().defaultNow(),
-  updatedAt: stamp('updated_at').notNull().defaultNow(),
-  username: text('username').unique(),
-  displayUsername: text('display_username'),
-  role: text('role').notNull().default('student'),
-  banned: boolean('banned').default(false),
-  banReason: text('ban_reason'),
-  banExpires: stamp('ban_expires'),
-  displayName: text('display_name').notNull(),
-  mustChangePassword: boolean('must_change_password').notNull().default(true),
-  archivedAt: stamp('archived_at'),
-  consentAcceptedAt: stamp('consent_accepted_at'),
-});
+export const user = pgTable(
+  'user',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    email: text('email').notNull().unique(),
+    emailVerified: boolean('email_verified').notNull().default(false),
+    image: text('image'),
+    createdAt: stamp('created_at').notNull().defaultNow(),
+    updatedAt: stamp('updated_at').notNull().defaultNow(),
+    username: text('username').unique(),
+    displayUsername: text('display_username'),
+    role: text('role').notNull().default('student'),
+    banned: boolean('banned').default(false),
+    banReason: text('ban_reason'),
+    banExpires: stamp('ban_expires'),
+    displayName: text('display_name').notNull(),
+    mustChangePassword: boolean('must_change_password').notNull().default(true),
+    archivedAt: stamp('archived_at'),
+    consentAcceptedAt: stamp('consent_accepted_at'),
+    schoolId: schoolRef(),
+  },
+  (t) => [index('user_school_idx').on(t.schoolId)],
+);
 
 export const session = pgTable(
   'session',

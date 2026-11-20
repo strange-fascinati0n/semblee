@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ALERT_SEVERITIES, ALERT_TYPES } from './alerts/service';
 import { FloorPlanSchema, PIN_KINDS } from './plan/schema';
+import { SchoolView } from './schools/schema';
 import { DISPLAY_STATUSES } from './status';
 
 const date = z.coerce.date();
@@ -19,6 +20,7 @@ export const MeResponse = z.object({
   className: z.string().nullable(),
   mustChangePassword: z.boolean(),
   consentAccepted: z.boolean(),
+  school: SchoolView,
 });
 export type Me = z.infer<typeof MeResponse>;
 
@@ -189,7 +191,10 @@ export const HotlineItem = z.object({
 export type HotlineItem = z.infer<typeof HotlineItem>;
 export const HotlineListResponse = z.object({ hotlines: z.array(HotlineItem) });
 
-export const SettingsResponse = z.object({ checkinIntervalMinutes: z.number() });
+export const SettingsResponse = z.object({
+  checkinIntervalMinutes: z.number(),
+  evacuationArea: z.string(),
+});
 
 export const ContactResponse = z.object({
   contactName: z.string(),

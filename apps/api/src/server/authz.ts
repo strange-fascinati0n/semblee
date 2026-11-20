@@ -20,6 +20,8 @@ export type CurrentUser = Actor & {
   classId: string | null;
   mustChangePassword: boolean;
   consentAcceptedAt: Date | null;
+  /** Always from the signed-in user, never from the request. */
+  schoolId: string;
 };
 
 async function loadUser(request: Request): Promise<CurrentUser> {
@@ -39,6 +41,7 @@ async function loadUser(request: Request): Promise<CurrentUser> {
     classId: await advisoryClassId(row.id, role),
     mustChangePassword: row.mustChangePassword,
     consentAcceptedAt: row.consentAcceptedAt,
+    schoolId: row.schoolId,
   };
 }
 

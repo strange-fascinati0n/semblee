@@ -14,6 +14,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth';
+import { schoolRef } from './school';
 
 const stamp = (name: string) => timestamp(name, { withTimezone: true });
 const created = () => stamp('created_at').notNull().defaultNow();
@@ -29,13 +30,15 @@ export const schoolClass = pgTable(
     homeRoomId: text('home_room_id'),
     archivedAt: stamp('archived_at'),
     createdAt: created(),
+    schoolId: schoolRef(),
   },
   (t) => [
+    index('class_school_idx').on(t.schoolId),
     uniqueIndex('class_adviser_uq')
       .on(t.adviserId)
       .where(sql`archived_at is null`),
     uniqueIndex('class_name_uq')
-      .on(t.grade, t.section)
+      .on(t.schoolId, t.grade, t.section)
       .where(sql`archived_at is null`),
   ],
 );
@@ -78,22 +81,30 @@ export const floorPlanVersion = pgTable(
     publishedBy: userRef('published_by'),
     createdAt: created(),
     updatedAt: stamp('updated_at').notNull().defaultNow(),
+    schoolId: schoolRef(),
   },
   (t) => [
+    index('plan_school_idx').on(t.schoolId),
     uniqueIndex('one_draft_uq')
-      .on(t.status)
+      .on(t.schoolId, t.status)
       .where(sql`status = 'draft'`),
     uniqueIndex('one_published_uq')
-      .on(t.status)
+      .on(t.schoolId, t.status)
       .where(sql`status = 'published'`),
   ],
 );
 
-export const planEditLock = pgTable('plan_edit_lock', {
-  id: integer('id').primaryKey().default(1),
-  adminId: userRef('admin_id').notNull(),
-  heartbeatAt: stamp('heartbeat_at').notNull().defaultNow(),
-});
+/** One row per school: who is editing that school's plan. */
+export const planEditLock = pgTable(
+  'plan_edit_lock',
+  {
+    id: integer('id').primaryKey().generatedByDefaultAsIdentity({ startWith: 2 }),
+    adminId: userRef('admin_id').notNull(),
+    heartbeatAt: stamp('heartbeat_at').notNull().defaultNow(),
+    schoolId: schoolRef(),
+  },
+  (t) => [uniqueIndex('plan_lock_school_uq').on(t.schoolId)],
+);
 
 export const pin = pgTable(
   'pin',
@@ -109,8 +120,10 @@ export const pin = pgTable(
     archivedAt: stamp('archived_at'),
     createdBy: userRef('created_by').notNull(),
     createdAt: created(),
+    schoolId: schoolRef(),
   },
   (t) => [
+    index('pin_school_idx').on(t.schoolId),
     uniqueIndex('class_meetup_uq')
       .on(t.classId)
       .where(sql`kind = 'meetup' and archived_at is null`),
@@ -138,19 +151,25 @@ export const meetupRequest = pgTable(
     reviewNote: text('review_note'),
     reviewedAt: stamp('reviewed_at'),
     createdAt: created(),
+    schoolId: schoolRef(),
   },
-  (t) => [index('meetup_status_idx').on(t.status)],
+  (t) => [index('meetup_status_idx').on(t.status), index('meetup_school_idx').on(t.schoolId)],
 );
 
-export const hotline = pgTable('hotline', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  name: text('name').notNull(),
-  number: text('number').notNull(),
-  description: text('description'),
-  sortOrder: integer('sort_order').notNull().default(0),
-  archivedAt: stamp('archived_at'),
-  createdAt: created(),
-});
+export const hotline = pgTable(
+  'hotline',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    number: text('number').notNull(),
+    description: text('description'),
+    sortOrder: integer('sort_order').notNull().default(0),
+    archivedAt: stamp('archived_at'),
+    createdAt: created(),
+    schoolId: schoolRef(),
+  },
+  (t) => [index('hotline_school_idx').on(t.schoolId)],
+);
 
 export const alert = pgTable(
   'alert',
@@ -166,10 +185,12 @@ export const alert = pgTable(
     endedAt: stamp('ended_at'),
     endedBy: userRef('ended_by'),
     endNote: text('end_note'),
+    schoolId: schoolRef(),
   },
   (t) => [
+    index('alert_school_idx').on(t.schoolId),
     uniqueIndex('one_active_alert_uq')
-      .on(t.state)
+      .on(t.schoolId)
       .where(sql`state = 'active'`),
   ],
 );
@@ -296,10 +317,12 @@ export const drill = pgTable(
     expectedCount: integer('expected_count'),
     confirmedCount: integer('confirmed_count'),
     createdAt: created(),
+    schoolId: schoolRef(),
   },
   (t) => [
+    index('drill_school_idx').on(t.schoolId),
     uniqueIndex('one_active_school_drill_uq')
-      .on(t.scope)
+      .on(t.schoolId)
       .where(sql`state = 'active' and scope = 'school'`),
     uniqueIndex('one_active_class_drill_uq')
       .on(t.classId)
@@ -363,6 +386,10 @@ export const announcement = pgTable(
     senderId: userRef('sender_id').notNull(),
     text: text('text').notNull(),
     createdAt: created(),
+    schoolId: schoolRef(),
   },
-  (t) => [index('announcement_class_idx').on(t.classId, t.createdAt)],
+  (t) => [
+    index('announcement_class_idx').on(t.classId, t.createdAt),
+    index('announcement_school_idx').on(t.schoolId),
+  ],
 );
