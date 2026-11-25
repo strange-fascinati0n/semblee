@@ -39,6 +39,8 @@ App changes pushed to `main` from a cloud session but not yet published: the clo
 
 ## Shipped
 
+- PC pass on role dashboards: classes table headers are icons with a legend (words wrapped mid-word), wine-red brand accents (decision 40), redesigned sign-in, forms move above the Android keyboard (edge-to-edge had stopped the window resizing), drill buttons are finally blue (the old style override never applied), 2026-11-25. No migration. Update only.
+
 - Role dashboards on Home: admin (today donut and per-grade bars, 10-school-day attendance trend, classes table, last 6 drills, alerts, requests, counts), teacher (own class today with Roll call, trend, needs attention, last drill, school row), student (my status, announcement, 2 hotlines, evacuation area, emergency contact set or not); a blue drill card first while a drill runs; during an active alert Home is the unchanged school summary; new School summary screen; `GET /api/dashboard` with the new `dashboard.view` action, 2026-11-25. No migration. API on push; app pushed, not yet published (see Waiting for the PC).
 
 - iOS-style polish: press scale on every pressable, grouped lists with icon tiles, large titles on tabs, status chip icons, skeleton loading, icon empty/error states with hints, draggable sheets with fade backdrop, tab icon pop, stack slide, banner entrance, Home card entrance, haptics at key moments; emergency surfaces keep color, size, wording and order, 2026-11-25. No migration. Pushed, not yet published (see Waiting for the PC).
