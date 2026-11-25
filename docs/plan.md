@@ -30,9 +30,15 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
 - Feature prompt D: heat map, PDF and CSV export, trends, notes and action items.
 - Ops, after Apple account: iPhone support. Ops at launch: Play Store or managed install, preview environment, backups, wipe production test data.
 
+## Waiting for the PC
+
+App changes pushed to `main` from a cloud session but not yet published: the cloud can't reproduce build 166f93a5's fingerprint (it lacks the PC's `android/` and `google-services.json`). At the PC: `git pull`, `eas fingerprint:compare --build-id 166f93a5-2442-43fd-a47c-683f30ff24ce`, one `eas update` (or `eas build` if any entry says new build), then look-check every listed screen on the emulator and clear this list.
+
+- iOS-style polish (`a2ffc8e`): every screen; update only. Never seen on a device.
+
 ## Shipped
 
-- iOS-style polish: press scale on every pressable, grouped lists with icon tiles, large titles on tabs, status chip icons, skeleton loading, icon empty/error states with hints, draggable sheets with fade backdrop, tab icon pop, stack slide, banner entrance, Home card entrance, haptics at key moments; emergency surfaces keep color, size, wording and order, 2026-11-25. No migration. Update only (JS). Owner to-do: look-check on the emulator (not run from the cloud session).
+- iOS-style polish: press scale on every pressable, grouped lists with icon tiles, large titles on tabs, status chip icons, skeleton loading, icon empty/error states with hints, draggable sheets with fade backdrop, tab icon pop, stack slide, banner entrance, Home card entrance, haptics at key moments; emergency surfaces keep color, size, wording and order, 2026-11-25. No migration. Pushed, not yet published (see Waiting for the PC).
 
 - Multi-school prototype: every record belongs to one school (TagSci, plus SRCC as test data); class, alert, drill, plan, pin, meet-up, hotline, announcement, settings and audit rows are scoped to the signed-in user's school, another school's ids answer as not found; per-school realtime channels (legacy names kept for TagSci), grades, evacuation area and username prefix; schools created through `POST /api/bootstrap`, 2026-11-20. Migration 0005 (new table, new columns with a TagSci default, index swaps). Update only (API first). Owner to-dos: create SRCC in production with the bootstrap curl in `ops.md`; SRCC users need the new app update for live refresh.
 
