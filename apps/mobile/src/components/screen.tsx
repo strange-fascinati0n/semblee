@@ -1,3 +1,4 @@
+import { HeaderHeightContext } from 'expo-router/react-navigation';
 import { createContext, useContext, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
@@ -57,12 +58,18 @@ export function Screen({
   subtitle,
 }: Props) {
   const insideTabs = useContext(InsideTabs);
+  const headerHeight = useContext(HeaderHeightContext) ?? 0;
   const showTitle = Boolean(title) && insideTabs;
   const safeEdges = edges ?? (insideTabs ? ['left', 'right'] : ['left', 'right', 'bottom']);
   return (
     <SafeAreaView edges={safeEdges} className="flex-1 bg-background">
-      {/* Android is edge-to-edge, so the window no longer resizes for the keyboard: pad here. */}
-      <KeyboardAvoidingView className="flex-1" behavior="padding">
+      {/* Android is edge-to-edge, so the window no longer resizes for the keyboard: pad here.
+          The view measures itself from below the native header, so the offset adds it back. */}
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior="padding"
+        keyboardVerticalOffset={headerHeight}
+      >
         {scroll ? (
           <ScrollView
             keyboardShouldPersistTaps="handled"

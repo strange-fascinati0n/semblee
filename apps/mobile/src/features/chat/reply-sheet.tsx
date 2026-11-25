@@ -19,9 +19,11 @@ export function ReplySheet({
 }) {
   const router = useRouter();
   const [text, setText] = useState('');
+  // The id goes in as the mutation's variable: read from the prop inside the callback, the
+  // React Compiler would turn it into a render-time read and crash while the sheet is closed.
   const reply = useSend(
-    () =>
-      api(`/api/announcements/${announcement!.id}/reply`, OpenConversationResponse, {
+    (id: string) =>
+      api(`/api/announcements/${id}/reply`, OpenConversationResponse, {
         method: 'POST',
         body: { text },
       }),
@@ -54,8 +56,8 @@ export function ReplySheet({
       />
       <Button
         icon={Send}
-        disabled={!text.trim() || reply.isPending}
-        onPress={() => reply.mutate(undefined)}
+        disabled={!announcement || !text.trim() || reply.isPending}
+        onPress={() => announcement && reply.mutate(announcement.id)}
       >
         <Text>Send reply</Text>
       </Button>
