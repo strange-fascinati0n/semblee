@@ -1,6 +1,7 @@
 import { LiveResponse, type LiveState, type Me } from '@semblee/shared';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQuery } from '@tanstack/react-query';
+import { router, type Href } from 'expo-router';
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { api, syncClock } from './api';
@@ -57,9 +58,16 @@ export function LiveProvider({ me, children }: { me: Me; children: ReactNode }) 
     void createChannels();
     void syncClock();
     void registerDevice();
-    const stop = listenForNotifications(() => {
-      void queryClient.invalidateQueries();
-    });
+    const stop = listenForNotifications(
+      () => {
+        void queryClient.invalidateQueries();
+      },
+      (data) => {
+        // Message and report pushes open their screen; everything else opens the app as before.
+        if (data.conversationId) router.push(`/chat/${data.conversationId}` as Href);
+        else if (data.chatReport && me.role === 'admin') router.push('/chat-reports' as Href);
+      },
+    );
     const disconnect = connectRealtime({
       role: me.role,
       classId: me.classId,

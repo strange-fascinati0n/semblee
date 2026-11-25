@@ -6,6 +6,7 @@ import {
   Footprints,
   House,
   Map as MapIcon,
+  MessageCircle,
   Phone,
   User,
   Users,
@@ -133,6 +134,15 @@ export default function TabsLayout() {
             }}
           />
           <Tabs.Screen
+            name="messages"
+            options={{
+              title: 'Messages',
+              tabBarIcon: icon(MessageCircle),
+              href: isStudent ? undefined : null,
+              tabBarBadge: live?.unreadMessages ? live.unreadMessages : undefined,
+            }}
+          />
+          <Tabs.Screen
             name="profile"
             options={{
               title: 'Profile',
@@ -146,7 +156,8 @@ export default function TabsLayout() {
               title: 'More',
               tabBarIcon: icon(Ellipsis),
               href: isStudent ? null : undefined,
-              tabBarBadge: live?.pendingRequests ? live.pendingRequests : undefined,
+              // Staff read messages from More, so its badge counts both.
+              tabBarBadge: (live?.pendingRequests ?? 0) + (live?.unreadMessages ?? 0) || undefined,
             }}
           />
         </Tabs>
