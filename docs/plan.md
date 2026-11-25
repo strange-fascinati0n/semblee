@@ -35,8 +35,11 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
 App changes pushed to `main` from a cloud session but not yet published: the cloud can't reproduce build 166f93a5's fingerprint (it lacks the PC's `android/` and `google-services.json`). At the PC: `git pull`, `eas fingerprint:compare --build-id 166f93a5-2442-43fd-a47c-683f30ff24ce`, one `eas update` (or `eas build` if any entry says new build), then look-check every listed screen on the emulator and clear this list.
 
 - iOS-style polish (`a2ffc8e`): every screen; update only. Never seen on a device.
+- Role dashboards: Home (admin, teacher, student; calm, drill, alert) and School summary; update only. API part goes live with the push. Never seen on a device.
 
 ## Shipped
+
+- Role dashboards on Home: admin (today donut and per-grade bars, 10-school-day attendance trend, classes table, last 6 drills, alerts, requests, counts), teacher (own class today with Roll call, trend, needs attention, last drill, school row), student (my status, announcement, 2 hotlines, evacuation area, emergency contact set or not); a blue drill card first while a drill runs; during an active alert Home is the unchanged school summary; new School summary screen; `GET /api/dashboard` with the new `dashboard.view` action, 2026-11-25. No migration. API on push; app pushed, not yet published (see Waiting for the PC).
 
 - iOS-style polish: press scale on every pressable, grouped lists with icon tiles, large titles on tabs, status chip icons, skeleton loading, icon empty/error states with hints, draggable sheets with fade backdrop, tab icon pop, stack slide, banner entrance, Home card entrance, haptics at key moments; emergency surfaces keep color, size, wording and order, 2026-11-25. No migration. Pushed, not yet published (see Waiting for the PC).
 
