@@ -36,8 +36,11 @@ App changes pushed to `main` from a cloud session but not yet published: the clo
 
 - iOS-style polish (`a2ffc8e`): every screen; update only. Never seen on a device.
 - Role dashboards: Home (admin, teacher, student; calm, drill, alert) and School summary; update only. API part goes live with the push. Never seen on a device.
+- Messages: Messages tab (students), More and Home rows (staff), chat screen, New message picker, announcement Reply, admin Reported chats; new `messages-v1` channel is created by the app, so it needs the update before message pushes use it; update only. Never seen on a device.
 
 ## Shipped
+
+- Messages: one-to-one chats (adviser ↔ own students, admin ↔ any student, staff ↔ staff; never student ↔ student), a group per class and one staff group, private student replies to announcements quoting them, reports that let admins read that chat (each view in `audit_log`), push without message text on new channel `messages-v1`, quiet hours 9 PM–6 AM Manila with a 6 AM digest cron, 30 messages a minute, text only and no edits, 2026-11-25. Migration 0006 (new tables only). API on push; app pushed, not yet published (see Waiting for the PC). Owner to-dos: check the new daily cron deploys on the Vercel plan; tell staff and families that reported chats can be read by admins.
 
 - Role dashboards on Home: admin (today donut and per-grade bars, 10-school-day attendance trend, classes table, last 6 drills, alerts, requests, counts), teacher (own class today with Roll call, trend, needs attention, last drill, school row), student (my status, announcement, 2 hotlines, evacuation area, emergency contact set or not); a blue drill card first while a drill runs; during an active alert Home is the unchanged school summary; new School summary screen; `GET /api/dashboard` with the new `dashboard.view` action, 2026-11-25. No migration. API on push; app pushed, not yet published (see Waiting for the PC).
 
