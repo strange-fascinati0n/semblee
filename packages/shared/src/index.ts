@@ -2,6 +2,8 @@ export * from './accounts/service';
 export * from './alerts/service';
 export * from './api-client';
 export * from './api-types';
+export * from './chat/schema';
+export * from './chat/service';
 export * from './dashboard/schema';
 export * from './dashboard/service';
 export * from './drills/report';
