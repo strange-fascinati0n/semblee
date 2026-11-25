@@ -12,6 +12,7 @@ import { Text } from '@/components/ui/text';
 import { ALERT_ICONS } from '@/components/alert-icons';
 import { ListRow } from '@/components/list-row';
 import { ListSection } from '@/components/list-section';
+import { STATUS_ICONS } from '@/components/status-chip';
 import { useLive } from '@/lib/live';
 import { useTheme } from '@/lib/theme';
 import { TodayCard, TrendCard } from './attendance-cards';
@@ -39,9 +40,9 @@ export function AdminCard({ card, data }: { card: HomeCard; data: AdminDashboard
           <DataTable
             nameLabel="Class"
             columns={[
-              { key: 'present', label: 'Present' },
-              { key: 'absent', label: 'Absent' },
-              { key: 'unmarked', label: 'Unmarked' },
+              { key: 'present', label: 'Present', icon: STATUS_ICONS.present },
+              { key: 'absent', label: 'Absent', icon: STATUS_ICONS.absent },
+              { key: 'unmarked', label: 'Unmarked', icon: STATUS_ICONS.unmarked },
               { key: 'alertsOff', label: 'Alerts off', icon: BellOff },
             ]}
             rows={data.classes.map((item) => ({

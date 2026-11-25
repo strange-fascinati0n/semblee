@@ -25,7 +25,8 @@ export type Row = {
 const NUMBER_COLUMN = 44;
 
 /**
- * Name plus fixed right-aligned number columns. At font scale 1.3 and up each row stacks the
+ * Name plus fixed right-aligned number columns. Word headers wrap mid-word at this width, so
+ * number columns use icon headers and a legend under the rows names each icon. At font scale 1.3 and up each row stacks the
  * name above its numbers, labelled, so columns never collide.
  */
 export function DataTable({
@@ -118,6 +119,24 @@ export function DataTable({
           </AnimatedPressable>
         );
       })}
+      {stacked || !columns.some((column) => column.icon) ? null : (
+        <View
+          className="flex-row flex-wrap border-t border-border pt-2"
+          importantForAccessibility="no-hide-descendants"
+        >
+          {columns.map((column) =>
+            column.icon ? (
+              <View key={column.key} className="mb-1 mr-3 flex-row items-center gap-1">
+                <column.icon size={14} color={theme.muted} />
+                {/* Non-breaking spaces: Android otherwise breaks "Alerts off" inside the item. */}
+                <Text className="text-sm text-muted-foreground">
+                  {column.label.replace(/ /g, ' ')}
+                </Text>
+              </View>
+            ) : null,
+          )}
+        </View>
+      )}
     </View>
   );
 }
