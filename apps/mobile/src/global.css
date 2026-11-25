@@ -2,6 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Fallback only: the app sets these from lib/theme.ts (cssVars) at the root, so classes switch
+   with the in-app theme instantly. Keep both tables in step. */
 :root {
   --background: 216 15% 97%;
   --foreground: 210 15% 9%;
@@ -9,7 +11,7 @@
   --card-foreground: 210 15% 9%;
   --popover: 0 0% 100%;
   --popover-foreground: 210 15% 9%;
-  --primary: 340 60% 30%;
+  --primary: 210 13% 9%;
   --primary-foreground: 0 0% 100%;
   --secondary: 210 16% 92%;
   --secondary-foreground: 210 15% 9%;
@@ -21,7 +23,11 @@
   --destructive-foreground: 0 0% 100%;
   --border: 210 14% 87%;
   --input: 210 14% 80%;
-  --ring: 340 60% 30%;
+  --ring: 0 65% 51%;
+  --brand: 0 65% 51%;
+  --brand-foreground: 0 0% 100%;
+  --brand-tint: 0 86% 97%;
+  --info-tint: 210 31% 95%;
 }
 
 .dark:root {
@@ -31,8 +37,8 @@
   --card-foreground: 210 14% 95%;
   --popover: 214 18% 12%;
   --popover-foreground: 210 14% 95%;
-  --primary: 340 54% 43%;
-  --primary-foreground: 0 0% 100%;
+  --primary: 210 17% 95%;
+  --primary-foreground: 210 13% 9%;
   --secondary: 213 15% 20%;
   --secondary-foreground: 210 14% 95%;
   --muted: 213 15% 20%;
@@ -43,5 +49,9 @@
   --destructive-foreground: 0 0% 100%;
   --border: 213 15% 22%;
   --input: 213 15% 28%;
-  --ring: 340 78% 74%;
+  --ring: 0 100% 71%;
+  --brand: 0 100% 71%;
+  --brand-foreground: 210 13% 9%;
+  --brand-tint: 351 30% 17%;
+  --info-tint: 213 26% 15%;
 }

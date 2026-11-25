@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext } from 'react';
 import { useColorScheme } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
+import { queryClient } from './query';
 
 /** The one place colors live. Text on red, orange and blue reaches 4.5:1 in both themes. */
 const base = {
@@ -26,11 +27,20 @@ export const lightTheme = {
   text: '#14171A',
   muted: '#5A6470',
   border: '#D9DEE3',
-  /** Brand wine red for buttons and selection; never the emergency red, never on drills. */
-  primary: '#7A1F3D',
+  /** Routine buttons (Save, Continue, Done): dark ink. */
+  primary: '#14171A',
   onPrimary: '#FFFFFF',
-  /** Brand color for text and icons on the background (active tab). */
-  accent: '#7A1F3D',
+  /**
+   * SEMBLEE red for accents: active tab, stepper, links, selection, icon tiles. Same hex as the
+   * emergency red, so it is never a large solid surface: those stay emergency-only.
+   */
+  brand: '#D32F2F',
+  onBrand: '#FFFFFF',
+  /** Selected chips and cards, brand callouts: brand text keeps 4.5:1 on it. */
+  brandTint: '#FEF2F2',
+  /** Neutral info callouts. */
+  infoTint: '#EEF2F6',
+  infoIcon: '#3F5873',
   input: '#FFFFFF',
   chipGray: '#5A6470',
   mapBackground: '#FFFFFF',
@@ -56,11 +66,15 @@ export const darkTheme: typeof lightTheme = {
   text: '#F1F3F5',
   muted: '#A7B0BA',
   border: '#303842',
-  /** #A8325A keeps 6.4:1 under white text. */
-  primary: '#A8325A',
-  onPrimary: '#FFFFFF',
-  /** Lighter rose: 8:1 on the dark tab bar. */
-  accent: '#F08AAE',
+  /** Ink on a dark page would vanish: light fill, dark text. */
+  primary: '#F1F3F5',
+  onPrimary: '#14171A',
+  /** 6:1 on the dark card; white on it is only 2.8:1, so text on brand fills is dark. */
+  brand: '#FF6B6B',
+  onBrand: '#14171A',
+  brandTint: '#3A1F23',
+  infoTint: '#1C2530',
+  infoIcon: '#A7B0BA',
   input: '#12161B',
   chipGray: '#7B8693',
   mapBackground: '#14181D',
@@ -88,6 +102,12 @@ export async function loadThemeChoice(): Promise<ThemeChoice> {
 
 export const saveThemeChoice = (choice: ThemeChoice) => AsyncStorage.setItem(KEY, choice);
 
+/** Applies at once (the cache is what every screen reads), then saves for the next launch. */
+export function chooseTheme(choice: ThemeChoice) {
+  queryClient.setQueryData(['theme-choice'], choice);
+  void saveThemeChoice(choice).catch(() => undefined);
+}
+
 export const ThemeContext = createContext<Theme>(lightTheme);
 export const useTheme = () => useContext(ThemeContext);
 
@@ -106,3 +126,59 @@ export function useResolvedTheme(): Theme {
   const scheme = choice === 'system' ? system : choice;
   return scheme === 'dark' ? darkTheme : lightTheme;
 }
+
+type CssVars = Record<`--${string}`, string>;
+
+/** NativeWind variables, the same tables as global.css. Set at the root from the resolved theme. */
+export const cssVars: Record<'light' | 'dark', CssVars> = {
+  light: {
+    '--background': '216 15% 97%',
+    '--foreground': '210 15% 9%',
+    '--card': '0 0% 100%',
+    '--card-foreground': '210 15% 9%',
+    '--popover': '0 0% 100%',
+    '--popover-foreground': '210 15% 9%',
+    '--primary': '210 13% 9%',
+    '--primary-foreground': '0 0% 100%',
+    '--secondary': '210 16% 92%',
+    '--secondary-foreground': '210 15% 9%',
+    '--muted': '210 16% 92%',
+    '--muted-foreground': '212 11% 39%',
+    '--accent': '210 16% 92%',
+    '--accent-foreground': '210 15% 9%',
+    '--destructive': '0 65% 51%',
+    '--destructive-foreground': '0 0% 100%',
+    '--border': '210 14% 87%',
+    '--input': '210 14% 80%',
+    '--ring': '0 65% 51%',
+    '--brand': '0 65% 51%',
+    '--brand-foreground': '0 0% 100%',
+    '--brand-tint': '0 86% 97%',
+    '--info-tint': '210 31% 95%',
+  },
+  dark: {
+    '--background': '214 19% 7%',
+    '--foreground': '210 14% 95%',
+    '--card': '214 18% 12%',
+    '--card-foreground': '210 14% 95%',
+    '--popover': '214 18% 12%',
+    '--popover-foreground': '210 14% 95%',
+    '--primary': '210 17% 95%',
+    '--primary-foreground': '210 13% 9%',
+    '--secondary': '213 15% 20%',
+    '--secondary-foreground': '210 14% 95%',
+    '--muted': '213 15% 20%',
+    '--muted-foreground': '212 12% 69%',
+    '--accent': '213 15% 20%',
+    '--accent-foreground': '210 14% 95%',
+    '--destructive': '0 65% 51%',
+    '--destructive-foreground': '0 0% 100%',
+    '--border': '213 15% 22%',
+    '--input': '213 15% 28%',
+    '--ring': '0 100% 71%',
+    '--brand': '0 100% 71%',
+    '--brand-foreground': '210 13% 9%',
+    '--brand-tint': '351 30% 17%',
+    '--info-tint': '213 26% 15%',
+  },
+};

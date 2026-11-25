@@ -7,6 +7,7 @@ module.exports = {
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
+      borderRadius: { card: '16px', control: '12px' },
       colors: {
         border: token('border'),
         input: token('input'),
@@ -20,6 +21,12 @@ module.exports = {
         accent: { DEFAULT: token('accent'), foreground: token('accent-foreground') },
         popover: { DEFAULT: token('popover'), foreground: token('popover-foreground') },
         card: { DEFAULT: token('card'), foreground: token('card-foreground') },
+        brand: {
+          DEFAULT: token('brand'),
+          foreground: token('brand-foreground'),
+          tint: token('brand-tint'),
+        },
+        'info-tint': token('info-tint'),
         emergency: '#D32F2F',
         safe: '#2E7D32',
         overdue: '#BF5B00',

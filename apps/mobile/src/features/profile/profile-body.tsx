@@ -4,7 +4,6 @@ import {
   OkResponse,
   formatPhone,
 } from '@semblee/shared';
-import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import {
   BellOff,
@@ -30,7 +29,7 @@ import { api } from '@/lib/api';
 import { useApi, useSend } from '@/lib/hooks';
 import { notificationsAllowed, openNotificationSettings } from '@/lib/notifications';
 import { signOut, useMe } from '@/lib/session';
-import { loadThemeChoice, saveThemeChoice, useTheme, type ThemeChoice } from '@/lib/theme';
+import { chooseTheme, loadThemeChoice, useTheme, type ThemeChoice } from '@/lib/theme';
 
 const THEMES: { value: ThemeChoice; label: string }[] = [
   { value: 'system', label: 'System' },
@@ -48,7 +47,6 @@ const EMPTY: Contact = { contactName: '', contactPhone: '', relationship: '', me
 
 export function ProfileBody() {
   const router = useRouter();
-  const client = useQueryClient();
   const { data: me } = useMe();
   const colors = useTheme();
   const contact = useApi(['contact'], '/api/me/contact', MaybeContactResponse);
@@ -121,9 +119,7 @@ export function ProfileBody() {
           value={theme}
           onChange={(choice) => {
             setTheme(choice);
-            void saveThemeChoice(choice).then(() =>
-              client.invalidateQueries({ queryKey: ['theme-choice'] }),
-            );
+            chooseTheme(choice);
           }}
         />
       </ListSection>

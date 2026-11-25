@@ -98,7 +98,7 @@ export default function TabsLayout() {
           })}
           screenOptions={{
             headerShown: false,
-            tabBarActiveTintColor: theme.accent,
+            tabBarActiveTintColor: theme.brand,
             tabBarInactiveTintColor: theme.muted,
             tabBarStyle: { backgroundColor: theme.card, borderTopColor: theme.border },
           }}
