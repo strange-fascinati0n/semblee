@@ -38,6 +38,8 @@ Nothing waiting.
 
 ## Shipped
 
+- Look overhaul and first run: SEMBLEE-red accent with dark-ink buttons, card-style lists, a stepped onboarding (Welcome, Privacy, Password, Alerts, Contact, You're all set), a spotlight tour per role (App tour in Profile/More), and Light/Dark/System applying at once, 2026-11-26. No migration, no API change. App update needed (not yet published). Look-checked on the emulator only for admin (onboarding, tour, More, Profile, Classes, roster, light/dark/System, 1.3x text); teacher, student, fresh-account onboarding, contact step, sheets, reduce motion and alert/drill/ring states not checked. Owner to-do: publish the update, then run the phone checklist.
+
 - PC pass on Messages and the sign-in logo: look-checked on the emulator; fixed the chat composer hiding behind the keyboard on screens with a header, and a student Home crash whenever an announcement existed (announcement Reply), 2026-11-25. No migration. Published with Messages and the sign-in logo in update 01a21325 (Android, build 166f93a5). Owner to-do: check on the phone.
 
 - Fix: sign-in shows the real app icon and the red SEMBLEE wordmark again, replacing the redesign's wine-red target tile (owner), 2026-11-25. No migration. Published in update 01a21325 on 2026-11-25.
