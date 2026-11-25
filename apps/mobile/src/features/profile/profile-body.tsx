@@ -1,9 +1,4 @@
-import {
-  EmergencyContactInput,
-  MaybeContactResponse,
-  OkResponse,
-  formatPhone,
-} from '@semblee/shared';
+import { MaybeContactResponse, OkResponse, formatPhone } from '@semblee/shared';
 import { useRouter } from 'expo-router';
 import {
   BellOff,
@@ -22,13 +17,18 @@ import {
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { Field } from '@/components/field';
 import { ListRow } from '@/components/list-row';
 import { ListSection } from '@/components/list-section';
 import { Sheet } from '@/components/sheet';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import {
+  ContactFields,
+  contactValid,
+  EMPTY_CONTACT,
+  type ContactForm,
+} from '@/features/profile/contact-fields';
 import { api } from '@/lib/api';
 import { useApi, useSend } from '@/lib/hooks';
 import { haptic } from '@/lib/motion';
@@ -42,14 +42,6 @@ const THEMES: { value: ThemeChoice; label: string; hint: string; icon: LucideIco
   { value: 'dark', label: 'Dark', hint: 'Always dark', icon: Moon },
 ];
 
-type Contact = {
-  contactName: string;
-  contactPhone: string;
-  relationship: string;
-  medicalNotes: string;
-};
-const EMPTY: Contact = { contactName: '', contactPhone: '', relationship: '', medicalNotes: '' };
-
 export function ProfileBody() {
   const router = useRouter();
   const { data: me } = useMe();
@@ -58,7 +50,7 @@ export function ProfileBody() {
   const [theme, setTheme] = useState<ThemeChoice>('system');
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState<Contact>(EMPTY);
+  const [form, setForm] = useState<ContactForm>(EMPTY_CONTACT);
 
   useEffect(() => {
     void loadThemeChoice().then(setTheme);
@@ -70,7 +62,7 @@ export function ProfileBody() {
     success: 'Saved',
     onDone: () => setEditing(false),
   });
-  const valid = EmergencyContactInput.safeParse(form).success;
+  const valid = contactValid(form);
 
   return (
     <>
@@ -97,7 +89,7 @@ export function ProfileBody() {
               : 'Add someone to call for you'
           }
           onPress={() => {
-            setForm(saved ? { ...saved, medicalNotes: saved.medicalNotes ?? '' } : EMPTY);
+            setForm(saved ? { ...saved, medicalNotes: saved.medicalNotes ?? '' } : EMPTY_CONTACT);
             setEditing(true);
           }}
         />
@@ -165,31 +157,7 @@ export function ProfileBody() {
         <Text className="text-sm text-muted-foreground">
           Only you can see this, plus the health office during an active alert.
         </Text>
-        <Field
-          label="Contact name"
-          value={form.contactName}
-          onChangeText={(contactName) => setForm((old) => ({ ...old, contactName }))}
-        />
-        <Field
-          label="Phone"
-          keyboardType="phone-pad"
-          value={form.contactPhone}
-          onChangeText={(contactPhone) => setForm((old) => ({ ...old, contactPhone }))}
-        />
-        <Field
-          label="Relationship"
-          value={form.relationship}
-          onChangeText={(relationship) => setForm((old) => ({ ...old, relationship }))}
-        />
-        <Field
-          label="Medical notes (optional)"
-          multiline
-          maxLength={500}
-          className="min-h-24 py-3"
-          textAlignVertical="top"
-          value={form.medicalNotes}
-          onChangeText={(medicalNotes) => setForm((old) => ({ ...old, medicalNotes }))}
-        />
+        <ContactFields form={form} setForm={setForm} />
         <Button
           icon={Save}
           disabled={!valid || save.isPending}

@@ -9,6 +9,7 @@ export * from './dashboard/service';
 export * from './drills/report';
 export * from './drills/service';
 export * from './format';
+export * from './onboarding/service';
 export * from './permissions';
 export * from './plan/geometry';
 export * from './plan/lock';

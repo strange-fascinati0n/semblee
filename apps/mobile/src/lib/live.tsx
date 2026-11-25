@@ -24,7 +24,7 @@ const LiveContext = createContext<LiveContextValue>({ live: null, stale: false }
 
 export const useLive = () => useContext(LiveContext);
 
-async function fetchLive(): Promise<LiveState> {
+export async function fetchLive(): Promise<LiveState> {
   const live = await api('/api/me/live', LiveResponse);
   await AsyncStorage.setItem(KEY, JSON.stringify(live)).catch(() => undefined);
   return live;
