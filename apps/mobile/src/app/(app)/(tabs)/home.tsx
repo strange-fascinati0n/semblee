@@ -14,6 +14,7 @@ import {
   NoClassesCard,
   SchoolSummaryLink,
 } from '@/features/dashboard/common-cards';
+import { MessagesRow } from '@/features/chat/messages-row';
 import { AllClearCard, SummaryList } from '@/features/summary/summary-list';
 import { useApi } from '@/lib/hooks';
 import { useLive } from '@/lib/live';
@@ -71,6 +72,8 @@ export default function Home() {
         return <AllClearCard />;
       case 'school_link':
         return <SchoolSummaryLink />;
+      case 'messages':
+        return <MessagesRow />;
       case 'no_classes':
         return <NoClassesCard />;
       default:

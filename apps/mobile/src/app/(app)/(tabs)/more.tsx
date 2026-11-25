@@ -1,5 +1,6 @@
 import { useRouter, type Href } from 'expo-router';
 import {
+  Flag,
   Inbox,
   Megaphone,
   Phone,
@@ -13,6 +14,7 @@ import {
 import { View } from 'react-native';
 import { ListRow } from '@/components/list-row';
 import { ListSection } from '@/components/list-section';
+import { MessagesRow } from '@/features/chat/messages-row';
 import { Screen } from '@/components/screen';
 import { Text } from '@/components/ui/text';
 import { useLive } from '@/lib/live';
@@ -27,6 +29,12 @@ const REQUESTS: Item = {
   href: '/requests',
   icon: Inbox,
   color: (t) => t.tilePurple,
+};
+const REPORTED: Item = {
+  title: 'Reported chats',
+  href: '/chat-reports' as Href,
+  icon: Flag,
+  color: (t) => t.tileGray,
 };
 const TEACHERS: Item = {
   title: 'Teachers',
@@ -72,7 +80,7 @@ const TEACHER: Section[] = [
 ];
 
 const ADMIN: Section[] = [
-  { title: 'Manage', items: [REQUESTS, TEACHERS, CLASSES] },
+  { title: 'Manage', items: [REQUESTS, REPORTED, TEACHERS, CLASSES] },
   { title: 'School', items: [ANNOUNCE, HOTLINES, HOTLINE_EDITOR, SETTINGS] },
   { title: 'You', items: [PROFILE] },
 ];
@@ -86,6 +94,7 @@ export default function More() {
   const pending = live?.pendingRequests ?? 0;
   return (
     <Screen scroll title="More">
+      <MessagesRow />
       {sections.map((section) => (
         <ListSection key={section.title} title={section.title}>
           {section.items.map((item) => (

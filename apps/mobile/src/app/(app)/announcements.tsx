@@ -1,14 +1,19 @@
-import { AnnouncementListResponse, formatDateTime } from '@semblee/shared';
+import { AnnouncementListResponse } from '@semblee/shared';
 import { Stack } from 'expo-router';
 import { Megaphone } from 'lucide-react-native';
-import { View } from 'react-native';
+import { useState } from 'react';
 import { Screen } from '@/components/screen';
 import { Empty, ErrorState, Loading } from '@/components/states';
-import { Text } from '@/components/ui/text';
+import { ReplySheet } from '@/features/chat/reply-sheet';
+import { AnnouncementCard } from '@/features/summary/summary-list';
 import { useApi } from '@/lib/hooks';
+import { useMe } from '@/lib/session';
+import type { AnnouncementItem } from '@semblee/shared';
 
 export default function Announcements() {
   const list = useApi(['announcement-list'], '/api/announcements', AnnouncementListResponse);
+  const { data: me } = useMe();
+  const [replyTo, setReplyTo] = useState<AnnouncementItem | null>(null);
   return (
     <Screen scroll>
       <Stack.Screen options={{ title: 'Announcements' }} />
@@ -20,14 +25,15 @@ export default function Announcements() {
         <Empty title="No announcements" icon={Megaphone} />
       ) : (
         list.data.announcements.map((item) => (
-          <View key={item.id} className="gap-1 rounded-xl bg-card p-4">
-            <Text className="text-sm text-muted-foreground">
-              {item.className} · {item.senderName} · {formatDateTime(item.createdAt)}
-            </Text>
-            <Text>{item.text}</Text>
-          </View>
+          <AnnouncementCard
+            key={item.id}
+            announcement={item}
+            heading={false}
+            onReply={me?.role === 'student' ? () => setReplyTo(item) : undefined}
+          />
         ))
       )}
+      <ReplySheet announcement={replyTo} onClose={() => setReplyTo(null)} />
     </Screen>
   );
 }

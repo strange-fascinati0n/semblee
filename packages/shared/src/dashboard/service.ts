@@ -221,7 +221,8 @@ export type HomeCard =
   | 'hotlines'
   | 'go_to'
   | 'contact'
-  | 'school_link';
+  | 'school_link'
+  | 'messages';
 
 export type HomeState = {
   alertActive: boolean;
@@ -240,6 +241,7 @@ export type HomeState = {
 export function homeCards(role: Role, state: HomeState): HomeCard[] {
   if (state.alertActive) return ['summary'];
   const cards: HomeCard[] = state.drillRunning ? ['drill', 'all_clear'] : ['all_clear'];
+  if (role !== 'student') cards.push('messages');
   if (role === 'admin') {
     if (!state.hasClasses) return [...cards, 'no_classes'];
     cards.push('today', 'trend', 'classes', 'drills', 'alerts');
