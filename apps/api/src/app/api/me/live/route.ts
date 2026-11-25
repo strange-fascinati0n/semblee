@@ -4,6 +4,7 @@ import { getBannerAlert, toAlertView } from '@/features/alerts/queries';
 import { drillForClass, getActiveDrills } from '@/features/drills/queries';
 import { getPublishedPlan } from '@/features/plan/queries';
 import { attendanceToday, getCheckinInterval, loadStatuses } from '@/features/status/queries';
+import { unreadTotal } from '@/features/chat/queries';
 import { requireUser } from '@/server/authz';
 import { db } from '@/server/db';
 import {
@@ -130,8 +131,18 @@ export const GET = route(async (request): Promise<LiveState> => {
     }
   }
 
+  const unreadMessages = await unreadTotal({
+    id: user.id,
+    role: user.role,
+    classId: user.classId,
+    schoolId: user.schoolId,
+    displayName: user.displayName,
+    // A chat problem must never break the poll that carries real alerts.
+  }).catch(() => 0);
+
   return {
     serverTime: Date.now(),
+    unreadMessages,
     alert: alertRow ? await toAlertView(alertRow) : null,
     drill: liveDrill,
     my,
