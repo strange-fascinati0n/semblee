@@ -14,7 +14,7 @@ import { Toaster } from 'sonner-native';
 import { NetworkProvider } from '@/components/network';
 import { ErrorState } from '@/components/states';
 import { queryClient } from '@/lib/query';
-import { cssVars, ThemeContext, useResolvedTheme, useThemeChoice } from '@/lib/theme';
+import { cssVars, ThemeContext, useResolvedTheme } from '@/lib/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -24,12 +24,13 @@ export function ErrorBoundary({ retry }: { error: Error; retry: () => Promise<vo
 
 function Themed({ children }: { children: ReactNode }) {
   const theme = useResolvedTheme();
-  const choice = useThemeChoice();
-  // Native widgets (keyboard, navigation bar) follow Android's own night mode. NativeWind passes
-  // this to Android as a fixed setting, so 'system' must stay 'system' to keep following the phone.
+  // Android's own night mode always follows the phone. Forcing it for Light or Dark left the app
+  // stuck on the forced scheme after switching back to System (Android reports the change late or
+  // never), so the in-app choice is applied in JS only; native widgets like the keyboard follow
+  // the phone.
   useEffect(() => {
-    colorScheme.set(choice);
-  }, [choice]);
+    colorScheme.set('system');
+  }, []);
   // NativeWind classes would otherwise wait for Android to apply that setting and report back,
   // which takes seconds: set their variables from the same theme in the same render.
   const variables = useMemo(() => vars(cssVars[theme.dark ? 'dark' : 'light']), [theme.dark]);

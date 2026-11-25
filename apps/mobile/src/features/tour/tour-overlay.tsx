@@ -33,6 +33,16 @@ function roundedRect({ x, y, width: w, height: h }: Rect, r: number) {
   );
 }
 
+/** Keeps the ring on screen for controls at the edges (the first and last tab). */
+const EDGE = 2;
+function clampToScreen(hole: Rect, screen: { width: number; height: number }): Rect {
+  const x = Math.max(EDGE, hole.x);
+  const y = Math.max(EDGE, hole.y);
+  const right = Math.min(screen.width - EDGE, hole.x + hole.width);
+  const bottom = Math.min(screen.height - EDGE, hole.y + hole.height);
+  return { x, y, width: right - x, height: bottom - y };
+}
+
 function measure(view: ComponentRef<typeof View>): Promise<Rect | null> {
   return new Promise((resolve) => {
     view.measureInWindow((x, y, width, height) =>
@@ -84,12 +94,15 @@ export function TourOverlay() {
       }
       setMeasured({
         id: step.id,
-        hole: {
-          x: rect.x - PADDING,
-          y: rect.y - PADDING,
-          width: rect.width + PADDING * 2,
-          height: rect.height + PADDING * 2,
-        },
+        hole: clampToScreen(
+          {
+            x: rect.x - PADDING,
+            y: rect.y - PADDING,
+            width: rect.width + PADDING * 2,
+            height: rect.height + PADDING * 2,
+          },
+          screen,
+        ),
       });
     })();
     return () => {
