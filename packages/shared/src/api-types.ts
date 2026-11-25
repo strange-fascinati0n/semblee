@@ -395,6 +395,8 @@ export const LiveResponse = z.object({
   meetup: z.object({ label: z.string() }).nullable(),
   latestAnnouncementId: z.string().nullable(),
   pendingRequests: z.number(),
+  /** Unread chat messages; older API deployments don't send it. */
+  unreadMessages: z.number().default(0),
 });
 export type LiveState = z.infer<typeof LiveResponse>;
 

@@ -33,6 +33,8 @@ export const ACTIONS = [
   'drill.report',
   'drill.review',
   'dashboard.view',
+  'chat.use',
+  'chat.review',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -97,6 +99,10 @@ const TABLE: Record<Action, Record<Role, Rule>> = {
   'drill.review': CLASS_STAFF,
   /** Home dashboard numbers: an adviser's own class, an admin's whole school. Students: none. */
   'dashboard.view': CLASS_STAFF,
+  /** Messages; who may talk to whom is narrowed in chat/service.ts. */
+  'chat.use': EVERYONE,
+  /** Reading a reported chat you're not in. */
+  'chat.review': ADMIN_ONLY,
 };
 
 /**

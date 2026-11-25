@@ -127,3 +127,13 @@ describe('dashboard.view permission', () => {
     expect(can(admin, 'dashboard.view', { kind: 'class', classId: 'c2' })).toBe(true);
   });
 });
+
+describe('chat permissions', () => {
+  it('everyone may use chat; only admins review reported chats', () => {
+    expect(can({ id: 's', role: 'student' }, 'chat.use')).toBe(true);
+    expect(can({ id: 't', role: 'teacher', classId: 'c1' }, 'chat.use')).toBe(true);
+    expect(can({ id: 's', role: 'student' }, 'chat.review')).toBe(false);
+    expect(can({ id: 't', role: 'teacher', classId: 'c1' }, 'chat.review')).toBe(false);
+    expect(can({ id: 'a', role: 'admin' }, 'chat.review', { kind: 'all' })).toBe(true);
+  });
+});
