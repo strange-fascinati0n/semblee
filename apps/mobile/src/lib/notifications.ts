@@ -13,6 +13,7 @@ export const CHANNELS = {
   checkin: 'checkin-v1',
   drills: 'drills-v1',
   general: 'general-v1',
+  messages: 'messages-v1',
 } as const;
 
 const BACKGROUND_TASK = 'semblee-push-received';
@@ -53,6 +54,11 @@ export async function createChannels(): Promise<void> {
       name: 'Announcements and requests',
       importance: I.DEFAULT,
     }),
+    // Says who wrote, never what; quiet hours are kept by the server.
+    Notifications.setNotificationChannelAsync(CHANNELS.messages, {
+      name: 'Messages',
+      importance: I.DEFAULT,
+    }),
   ]);
 }
 
@@ -88,9 +94,15 @@ export type PushData = {
   alertId?: string;
   ringId?: string;
   ended?: string;
+  conversationId?: string;
+  chatReport?: string;
 };
 
-export function listenForNotifications(onData: (data: PushData) => void): () => void {
+export function listenForNotifications(
+  onData: (data: PushData) => void,
+  /** A tap on the notification, after onData. */
+  onOpen?: (data: PushData) => void,
+): () => void {
   const received = Notifications.addNotificationReceivedListener((notification) => {
     const data = notification.request.content.data as PushData & { deliveryId?: unknown };
     void report(data.deliveryId, 'received');
@@ -100,6 +112,7 @@ export function listenForNotifications(onData: (data: PushData) => void): () => 
     const data = response.notification.request.content.data as PushData & { deliveryId?: unknown };
     void report(data.deliveryId, 'opened');
     onData(data);
+    onOpen?.(data);
   });
   void Notifications.registerTaskAsync(BACKGROUND_TASK).catch(() => undefined);
   return () => {
