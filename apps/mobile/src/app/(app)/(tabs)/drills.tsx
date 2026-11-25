@@ -68,7 +68,7 @@ function Rooms({ drill }: { drill: DrillView }) {
             <Button
               key={room.id}
               size="sm"
-              variant={cleared ? 'default' : 'outline'}
+              variant={cleared ? 'drill' : 'outline'}
               accessibilityLabel={`${label}, ${cleared ? 'cleared' : 'not cleared'}`}
               disabled={mark.isPending}
               onPress={() => mark.mutate({ levelId: level.id, roomId: room.id, cleared: !cleared })}
@@ -133,7 +133,7 @@ function RunningDrill({ drill }: { drill: DrillView }) {
           </View>
           <Button
             size="sm"
-            variant={student.state === 'confirmed' ? 'outline' : 'default'}
+            variant={student.state === 'confirmed' ? 'outline' : 'drill'}
             disabled={confirm.isPending}
             accessibilityLabel={`${student.state === 'confirmed' ? 'Undo' : 'Confirm'} ${student.name}`}
             onPress={() =>
@@ -160,6 +160,7 @@ function RunningDrill({ drill }: { drill: DrillView }) {
         title="End this drill now?"
         message={`${confirmed} of ${expected} students are confirmed. This is saved as ended early.`}
         confirmText="End drill"
+        drill
         busy={end.isPending}
         onConfirm={() => end.mutate(undefined)}
         onClose={() => setEnding(false)}
@@ -205,7 +206,6 @@ export default function Drills() {
   const schoolRunning = active.some((drill) => drill.scope === 'school');
   const classIsRunning = (id: string | null | undefined) =>
     schoolRunning || active.some((drill) => drill.classes.some((item) => item.id === id));
-  const blue = { backgroundColor: theme.drill };
 
   return (
     <Screen scroll title="Drills">
@@ -220,7 +220,7 @@ export default function Drills() {
       ) : schoolRunning ? null : isAdmin ? (
         <View className="gap-2">
           <Button
-            style={blue}
+            variant="drill"
             icon={Footprints}
             iconColor="#FFFFFF"
             onPress={() =>
@@ -243,7 +243,7 @@ export default function Drills() {
         </View>
       ) : me?.classId && !classIsRunning(me.classId) ? (
         <Button
-          style={blue}
+          variant="drill"
           icon={Footprints}
           iconColor="#FFFFFF"
           onPress={() =>
@@ -291,6 +291,7 @@ export default function Drills() {
         title={`Start a drill for ${starting?.name}?`}
         message="Everyone in it gets a notification. It starts right away."
         confirmText="Start drill"
+        drill
         busy={start.isPending}
         onConfirm={() => starting && start.mutate(starting)}
         onClose={() => setStarting(null)}

@@ -11,6 +11,8 @@ type Props = {
   message?: string;
   confirmText: string;
   destructive?: boolean;
+  /** Drill confirms use drill blue: drills are never red. */
+  drill?: boolean;
   busy?: boolean;
   /** Shown above the message; destructive confirms default to a warning triangle. */
   icon?: LucideIcon;
@@ -24,6 +26,7 @@ export function ConfirmSheet({
   message,
   confirmText,
   destructive,
+  drill,
   busy,
   icon,
   onConfirm,
@@ -43,7 +46,7 @@ export function ConfirmSheet({
       {message ? <Text className="text-muted-foreground">{message}</Text> : null}
       <View className="gap-2">
         <Button
-          variant={destructive ? 'destructive' : 'default'}
+          variant={destructive ? 'destructive' : drill ? 'drill' : 'default'}
           disabled={busy}
           haptic="impact"
           onPress={onConfirm}

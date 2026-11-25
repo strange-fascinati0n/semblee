@@ -26,8 +26,11 @@ export const lightTheme = {
   text: '#14171A',
   muted: '#5A6470',
   border: '#D9DEE3',
-  primary: '#1F2933',
+  /** Brand wine red for buttons and selection; never the emergency red, never on drills. */
+  primary: '#7A1F3D',
   onPrimary: '#FFFFFF',
+  /** Brand color for text and icons on the background (active tab). */
+  accent: '#7A1F3D',
   input: '#FFFFFF',
   chipGray: '#5A6470',
   mapBackground: '#FFFFFF',
@@ -53,8 +56,11 @@ export const darkTheme: typeof lightTheme = {
   text: '#F1F3F5',
   muted: '#A7B0BA',
   border: '#303842',
-  primary: '#F1F3F5',
-  onPrimary: '#14171A',
+  /** #A8325A keeps 6.4:1 under white text. */
+  primary: '#A8325A',
+  onPrimary: '#FFFFFF',
+  /** Lighter rose: 8:1 on the dark tab bar. */
+  accent: '#F08AAE',
   input: '#12161B',
   chipGray: '#7B8693',
   mapBackground: '#14181D',

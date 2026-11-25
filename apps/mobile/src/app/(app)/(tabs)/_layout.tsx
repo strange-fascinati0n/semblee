@@ -97,7 +97,7 @@ export default function TabsLayout() {
           })}
           screenOptions={{
             headerShown: false,
-            tabBarActiveTintColor: theme.text,
+            tabBarActiveTintColor: theme.accent,
             tabBarInactiveTintColor: theme.muted,
             tabBarStyle: { backgroundColor: theme.card, borderTopColor: theme.border },
           }}
@@ -121,6 +121,8 @@ export default function TabsLayout() {
             options={{
               title: 'Drills',
               tabBarIcon: icon(Footprints),
+              // Drills are always blue, never the brand red.
+              tabBarActiveTintColor: theme.drillLine,
               href: isStudent ? null : undefined,
             }}
           />

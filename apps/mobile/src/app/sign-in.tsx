@@ -41,7 +41,7 @@ export default function SignIn() {
   return (
     <Screen edges={['top', 'left', 'right', 'bottom']} scroll className="justify-center gap-4 p-6">
       <View className="gap-1">
-        <Text className="text-4xl font-extrabold text-emergency">SEMBLEE</Text>
+        <Text className="text-4xl font-extrabold text-primary">SEMBLEE</Text>
         <Text className="text-muted-foreground">Sign in to get alerts</Text>
       </View>
       <Field

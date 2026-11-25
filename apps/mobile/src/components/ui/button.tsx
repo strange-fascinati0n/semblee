@@ -22,6 +22,8 @@ const buttonVariants = cva(
           'bg-primary active:bg-primary/90 shadow-sm shadow-black/5',
           Platform.select({ web: 'hover:bg-primary/90' }),
         ),
+        /** Drill blue: drills are never red, whatever the brand color is. */
+        drill: 'bg-drill active:bg-drill/90 shadow-sm shadow-black/5',
         destructive: cn(
           'bg-destructive active:bg-destructive/90 dark:bg-destructive/60 shadow-sm shadow-black/5',
           Platform.select({
@@ -68,6 +70,7 @@ const buttonTextVariants = cva(
       variant: {
         default: 'text-primary-foreground',
         destructive: 'text-white',
+        drill: 'text-white',
         outline: cn(
           'group-active:text-accent-foreground',
           Platform.select({ web: 'group-hover:text-accent-foreground' }),
@@ -116,7 +119,7 @@ function Button({
   const theme = useTheme();
   const color =
     iconColor ??
-    (variant === 'destructive'
+    (variant === 'destructive' || variant === 'drill'
       ? '#FFFFFF'
       : !variant || variant === 'default'
         ? theme.onPrimary

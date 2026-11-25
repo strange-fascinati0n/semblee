@@ -12,9 +12,9 @@ export function OfflineBar({ updatedAt }: { updatedAt?: number }) {
   const theme = useTheme();
   if (online) return null;
   return (
-    <View className="flex-row items-center gap-2 bg-primary px-4 py-2">
-      <WifiOff size={16} color={theme.onPrimary} />
-      <Text className="flex-1 text-sm font-semibold text-primary-foreground">
+    <View className="flex-row items-center gap-2 bg-foreground px-4 py-2">
+      <WifiOff size={16} color={theme.background} />
+      <Text className="flex-1 text-sm font-semibold text-background">
         {updatedAt ? `Offline · updated ${formatTime(updatedAt)}` : 'Offline'}
       </Text>
     </View>
