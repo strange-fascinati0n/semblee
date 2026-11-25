@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner-native';
 import type { z } from 'zod';
 import { api, errorMessage } from './api';
+import { haptic } from './motion';
 
 type QueryOptions = { enabled?: boolean; refetchInterval?: number };
 
@@ -33,10 +34,14 @@ export function useSend<V, R>(
     mutationFn: send,
     onSuccess: (result, variables) => {
       void client.invalidateQueries();
-      if (success) toast.success(typeof success === 'string' ? success : success(result));
+      if (success) {
+        haptic.success();
+        toast.success(typeof success === 'string' ? success : success(result));
+      }
       onDone?.(result, variables);
     },
     onError: (error) => {
+      haptic.error();
       toast.error(errorMessage(error));
     },
   });

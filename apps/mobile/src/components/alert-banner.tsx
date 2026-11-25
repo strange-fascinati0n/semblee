@@ -176,6 +176,7 @@ export function AlertBanner() {
         <Button
           size="lg"
           className="bg-safe active:bg-safe"
+          haptic="impact"
           onPress={() => void report('safe')}
           accessibilityLabel="I am safe"
         >
@@ -187,6 +188,7 @@ export function AlertBanner() {
           className="border-2 bg-white active:bg-white"
           // Set here, because the outline variant's dark mode fill would hide the red text.
           style={{ borderColor: theme.red, backgroundColor: '#FFFFFF' }}
+          haptic="impact"
           onPress={() => setHelpOpen(true)}
           accessibilityLabel="Need help"
         >
@@ -216,6 +218,7 @@ export function AlertBanner() {
         </Button>
         <Button
           variant="destructive"
+          haptic="impact"
           onPress={() => {
             setHelpOpen(false);
             void report('needs_help', note);

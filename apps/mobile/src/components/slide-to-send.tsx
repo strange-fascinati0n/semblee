@@ -4,6 +4,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Text } from '@/components/ui/text';
+import { haptic } from '@/lib/motion';
 
 const KNOB = 56;
 
@@ -19,7 +20,10 @@ export function SlideToSend({ onSend, disabled }: { onSend: () => void; disabled
       x.value = Math.min(max, Math.max(0, event.translationX));
     })
     .onEnd(() => {
-      if (x.value >= max * 0.9) scheduleOnRN(onSend);
+      if (x.value >= max * 0.9) {
+        scheduleOnRN(haptic.impact);
+        scheduleOnRN(onSend);
+      }
       x.value = withTiming(0);
     });
 
