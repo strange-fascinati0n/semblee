@@ -34,14 +34,15 @@ SEMBLEE is a real-time emergency alert and tracking app for Taguig Science High 
 
 App changes pushed from cloud sessions are listed here until the PC publishes them.
 
-- Sign-in logo: the real app icon (red, white rings) and the red SEMBLEE wordmark; update only.
-- Messages: Messages tab (students), More and Home rows (staff), chat screen, New message picker, announcement Reply, admin Reported chats; new `messages-v1` channel is created by the app, so it needs the update before message pushes use it; update only. Never seen on a device.
+Nothing waiting.
 
 ## Shipped
 
-- Fix: sign-in shows the real app icon and the red SEMBLEE wordmark again, replacing the redesign's wine-red target tile (owner), 2026-11-25. No migration. App pushed, not yet published (see Waiting for the PC).
+- PC pass on Messages and the sign-in logo: look-checked on the emulator; fixed the chat composer hiding behind the keyboard on screens with a header, and a student Home crash whenever an announcement existed (announcement Reply), 2026-11-25. No migration. Published with Messages and the sign-in logo in update 01a21325 (Android, build 166f93a5). Owner to-do: check on the phone.
 
-- Messages: one-to-one chats (adviser ↔ own students, admin ↔ any student, staff ↔ staff; never student ↔ student), a group per class and one staff group, private student replies to announcements quoting them, reports that let admins read that chat (each view in `audit_log`), push without message text on new channel `messages-v1`, quiet hours 9 PM–6 AM Manila with a 6 AM digest cron, 30 messages a minute, text only and no edits, 2026-11-25. Migration 0006 (new tables only). API on push; app pushed, not yet published (see Waiting for the PC). Owner to-dos: check the new daily cron deploys on the Vercel plan; tell staff and families that reported chats can be read by admins.
+- Fix: sign-in shows the real app icon and the red SEMBLEE wordmark again, replacing the redesign's wine-red target tile (owner), 2026-11-25. No migration. Published in update 01a21325 on 2026-11-25.
+
+- Messages: one-to-one chats (adviser ↔ own students, admin ↔ any student, staff ↔ staff; never student ↔ student), a group per class and one staff group, private student replies to announcements quoting them, reports that let admins read that chat (each view in `audit_log`), push without message text on new channel `messages-v1`, quiet hours 9 PM–6 AM Manila with a 6 AM digest cron, 30 messages a minute, text only and no edits, 2026-11-25. Migration 0006 (new tables only). API on push; app published in update 01a21325 on 2026-11-25. Owner to-dos: check the new daily cron deploys on the Vercel plan; tell staff and families that reported chats can be read by admins.
 
 - PC pass on role dashboards: classes table headers are icons with a legend (words wrapped mid-word), wine-red brand accents (decision 40), redesigned sign-in, forms move above the Android keyboard (edge-to-edge had stopped the window resizing), drill buttons are finally blue (the old style override never applied), 2026-11-25. No migration. Update 5ff1036e (Android, build 166f93a5). Owner to-do: check on the phone.
 
