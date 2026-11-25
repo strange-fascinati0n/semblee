@@ -1,7 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
-  Platform,
   RefreshControl,
   ScrollView,
   View,
@@ -62,10 +61,8 @@ export function Screen({
   const safeEdges = edges ?? (insideTabs ? ['left', 'right'] : ['left', 'right', 'bottom']);
   return (
     <SafeAreaView edges={safeEdges} className="flex-1 bg-background">
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      {/* Android is edge-to-edge, so the window no longer resizes for the keyboard: pad here. */}
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
         {scroll ? (
           <ScrollView
             keyboardShouldPersistTaps="handled"
