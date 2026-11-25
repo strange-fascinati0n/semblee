@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
-import { CircleAlert, Lock, Target, User } from 'lucide-react-native';
+import { CircleAlert, Lock, User } from 'lucide-react-native';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import { Field } from '@/components/field';
 import { Screen } from '@/components/screen';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,8 @@ import { Text } from '@/components/ui/text';
 import { authClient } from '@/lib/auth';
 import { refreshMe } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
+
+const ICON = require('../../assets/images/icon.png');
 
 export default function SignIn() {
   const router = useRouter();
@@ -43,25 +45,18 @@ export default function SignIn() {
   return (
     <Screen edges={['top', 'left', 'right', 'bottom']} scroll className="justify-center gap-6 p-6">
       <View className="items-center gap-3">
-        {/* Concentric rings, like the app icon, in the brand color. */}
-        <View
-          className="h-20 w-20 items-center justify-center rounded-3xl bg-primary"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <Target size={44} color={theme.onPrimary} strokeWidth={2.25} />
-        </View>
+        {/* The app icon itself, so sign-in matches what's on the home screen. */}
+        <Image
+          source={ICON}
+          style={{ width: 88, height: 88, borderRadius: 20 }}
+          accessibilityIgnoresInvertColors
+          accessible={false}
+        />
         <View className="items-center gap-1">
-          <Text
-            accessibilityRole="header"
-            className="text-4xl font-extrabold tracking-widest"
-            style={{ color: theme.accent }}
-          >
+          <Text accessibilityRole="header" className="text-4xl font-extrabold text-emergency">
             SEMBLEE
           </Text>
-          <Text className="text-center text-muted-foreground">
-            School emergency alerts. Sign in to get them.
-          </Text>
+          <Text className="text-center text-muted-foreground">Sign in to get alerts</Text>
         </View>
       </View>
 
