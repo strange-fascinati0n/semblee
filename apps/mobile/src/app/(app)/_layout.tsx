@@ -20,7 +20,9 @@ export default function AppLayout() {
   return (
     <LiveProvider me={me.data}>
       <NotificationsIntro>
-        <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+        <Stack
+          screenOptions={{ headerBackButtonDisplayMode: 'minimal', animation: 'slide_from_right' }}
+        >
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         </Stack>
         <RingOverlay />

@@ -13,19 +13,51 @@ import {
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { AppState, View, type ColorValue } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+} from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AlertBanner } from '@/components/alert-banner';
 import { AlertsOffBar, OfflineBar } from '@/components/banners';
 import { DrillBanner } from '@/components/drill-banner';
 import { InsideTabs } from '@/components/screen';
 import { useLive } from '@/lib/live';
+import { haptic, PRESS_SPRING } from '@/lib/motion';
 import { notificationsAllowed } from '@/lib/notifications';
 import { useMe } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
 
+/** The focused icon springs 1 → 1.15 → 1 once; with animations off it just appears. */
+function TabIcon({
+  Icon,
+  color,
+  size,
+  focused,
+}: {
+  Icon: LucideIcon;
+  color: ColorValue;
+  size: number;
+  focused: boolean;
+}) {
+  const scale = useSharedValue(1);
+  useEffect(() => {
+    if (focused)
+      scale.set(withSequence(withSpring(1.15, PRESS_SPRING), withSpring(1, PRESS_SPRING)));
+  }, [focused, scale]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return (
+    <Animated.View style={style}>
+      <Icon color={color as string} size={size} />
+    </Animated.View>
+  );
+}
+
 const icon = (Icon: LucideIcon) =>
-  function TabIcon({ color, size }: { color: ColorValue; size: number }) {
-    return <Icon color={color as string} size={size} />;
+  function TabBarIcon(props: { color: ColorValue; size: number; focused: boolean }) {
+    return <TabIcon Icon={Icon} {...props} />;
   };
 
 export const unstable_settings = { initialRouteName: 'home' };
@@ -58,6 +90,11 @@ export default function TabsLayout() {
       </SafeAreaView>
       <InsideTabs.Provider value>
         <Tabs
+          screenListeners={({ navigation }) => ({
+            tabPress: () => {
+              if (!navigation.isFocused()) haptic.selection();
+            },
+          })}
           screenOptions={{
             headerShown: false,
             tabBarActiveTintColor: theme.text,
