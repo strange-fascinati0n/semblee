@@ -73,13 +73,13 @@ The Cloudflare bootstrap token can create other tokens. Delete it from Cloudflar
 
 ## Free-tier watch list
 
-| Service      | Limit we rely on                                                  | When to act                                                                          |
-| ------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| EAS          | 15 Android builds a month                                         | Prefer `eas update`; plan native changes together                                    |
-| Ably         | 200 connections, 6M messages a month                              | Students poll by design. Upgrade if staff connections or messages get near the limit |
-| Neon         | 1 GB storage, 100 compute hours a month                           | Upgrade before real use if compute runs out                                          |
-| Vercel Hobby | Non-commercial use, function and bandwidth limits, one daily cron | Move to Pro if the school adopts it officially                                       |
-| R2           | 10 GB, 1M writes and 10M reads a month                            | Plan backgrounds are small                                                           |
+| Service      | Limit we rely on                                                                                                              | When to act                                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| EAS          | 15 Android builds a month                                                                                                     | Prefer `eas update`; plan native changes together                                    |
+| Ably         | 200 connections, 6M messages a month                                                                                          | Students poll by design. Upgrade if staff connections or messages get near the limit |
+| Neon         | 1 GB storage, 100 compute hours a month                                                                                       | Upgrade before real use if compute runs out                                          |
+| Vercel Hobby | Non-commercial use, function and bandwidth limits, daily crons only (location purge at 02:00, message digest at 06:00 Manila) | Move to Pro if the school adopts it officially                                       |
+| R2           | 10 GB, 1M writes and 10M reads a month                                                                                        | Plan backgrounds are small                                                           |
 
 ## Local Android builds on this PC
 
