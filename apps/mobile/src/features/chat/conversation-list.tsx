@@ -31,8 +31,8 @@ function NoDirect() {
 function Unread({ count }: { count: number }) {
   if (count === 0) return null;
   return (
-    <View className="min-w-7 items-center rounded-full bg-primary px-2 py-1">
-      <Text className="text-sm font-bold text-primary-foreground">{count}</Text>
+    <View className="min-w-7 items-center rounded-full bg-brand px-2 py-1">
+      <Text className="text-sm font-bold text-brand-foreground">{count}</Text>
     </View>
   );
 }

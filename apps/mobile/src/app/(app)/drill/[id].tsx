@@ -32,7 +32,7 @@ const minutes = (ms: number) => `${Math.max(0, Math.round(ms / 60_000))} min`;
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <View className="min-w-[45%] flex-1 gap-1 rounded-xl bg-card p-3">
+    <View className="min-w-[45%] flex-1 gap-1 rounded-card border border-border bg-card p-3">
       <Text className="text-xl font-extrabold">{value}</Text>
       <Text className="text-sm text-muted-foreground">{label}</Text>
     </View>
@@ -50,7 +50,7 @@ function Section({
 }) {
   const theme = useTheme();
   return (
-    <View className="gap-2 rounded-xl bg-card p-4">
+    <View className="gap-2 rounded-card border border-border bg-card p-4">
       <View className="flex-row items-center gap-2">
         <Icon size={20} color={theme.text} />
         <Text accessibilityRole="header" className="flex-1 text-lg font-bold">

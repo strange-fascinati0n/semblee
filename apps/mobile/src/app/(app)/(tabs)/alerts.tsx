@@ -5,7 +5,7 @@ import {
   SEVERITY_META,
 } from '@semblee/shared';
 import { useRouter } from 'expo-router';
-import { Bell, Siren } from 'lucide-react-native';
+import { ArrowRight, Bell, Siren } from 'lucide-react-native';
 import { ALERT_ICONS } from '@/components/alert-icons';
 import { ListRow } from '@/components/list-row';
 import { ListSection } from '@/components/list-section';
@@ -37,7 +37,12 @@ export default function Alerts() {
       onRefresh={() => void list.refetch()}
     >
       {active ? (
-        <Button size="lg" icon={Siren} onPress={() => router.push(`/alert/${active.id}`)}>
+        <Button
+          size="lg"
+          icon={Siren}
+          iconRight={ArrowRight}
+          onPress={() => router.push(`/alert/${active.id}`)}
+        >
           <Text>Open active alert</Text>
         </Button>
       ) : (

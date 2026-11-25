@@ -4,9 +4,9 @@ import {
   Inbox,
   Megaphone,
   Phone,
-  PhoneForwarded,
   School,
   Settings,
+  SquarePen,
   User,
   Users,
   type LucideIcon,
@@ -28,31 +28,31 @@ const REQUESTS: Item = {
   title: 'Requests',
   href: '/requests',
   icon: Inbox,
-  color: (t) => t.tilePurple,
+  color: (t) => t.brand,
 };
 const REPORTED: Item = {
   title: 'Reported chats',
   href: '/chat-reports' as Href,
   icon: Flag,
-  color: (t) => t.tileGray,
+  color: (t) => t.brand,
 };
 const TEACHERS: Item = {
   title: 'Teachers',
   href: '/teachers',
   icon: Users,
-  color: (t) => t.tileTeal,
+  color: (t) => t.brand,
 };
 const CLASSES: Item = {
   title: 'Classes',
   href: '/classes',
   icon: School,
-  color: (t) => t.tileTeal,
+  color: (t) => t.brand,
 };
 const ANNOUNCE: Item = {
   title: 'Announce',
   href: '/announce',
   icon: Megaphone,
-  color: (t) => t.tilePurple,
+  color: (t) => t.brand,
 };
 const HOTLINES: Item = {
   title: 'Hotlines',
@@ -63,16 +63,16 @@ const HOTLINES: Item = {
 const HOTLINE_EDITOR: Item = {
   title: 'Hotline editor',
   href: '/hotline-editor',
-  icon: PhoneForwarded,
-  color: (t) => t.tileGreen,
+  icon: SquarePen,
+  color: (t) => t.brand,
 };
 const SETTINGS: Item = {
   title: 'Settings',
   href: '/settings',
   icon: Settings,
-  color: (t) => t.tileGray,
+  color: (t) => t.brand,
 };
-const PROFILE: Item = { title: 'Profile', href: '/account', icon: User, color: (t) => t.tileGray };
+const PROFILE: Item = { title: 'Profile', href: '/account', icon: User, color: (t) => t.brand };
 
 const TEACHER: Section[] = [
   { title: 'School', items: [ANNOUNCE, HOTLINES] },
@@ -108,8 +108,8 @@ export default function More() {
               }
               value={
                 item === REQUESTS && pending ? (
-                  <View className="min-w-7 items-center rounded-full bg-primary px-2 py-1">
-                    <Text className="text-sm font-bold text-primary-foreground">{pending}</Text>
+                  <View className="min-w-7 items-center rounded-full bg-brand px-2 py-1">
+                    <Text className="text-sm font-bold text-brand-foreground">{pending}</Text>
                   </View>
                 ) : undefined
               }

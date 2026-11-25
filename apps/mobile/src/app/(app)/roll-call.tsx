@@ -68,7 +68,7 @@ export default function RollCall() {
             keyExtractor={(item) => item.id}
             contentContainerClassName="gap-2 px-4 pb-4"
             renderItem={({ item }) => (
-              <View className="gap-2 rounded-xl bg-card p-3">
+              <View className="gap-2 rounded-card border border-border bg-card p-3">
                 <Text className="font-semibold">
                   {item.lastName}, {item.firstName}
                 </Text>

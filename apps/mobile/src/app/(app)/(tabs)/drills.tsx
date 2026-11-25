@@ -104,7 +104,7 @@ function RunningDrill({ drill }: { drill: DrillView }) {
   const elapsed = now - new Date(drill.startedAt).getTime();
 
   return (
-    <View className="gap-3 rounded-xl bg-card p-4">
+    <View className="gap-3 rounded-card border border-border bg-card p-4">
       <View className="gap-1 rounded-lg p-3" style={{ backgroundColor: theme.drill }}>
         <Text className="text-lg font-extrabold" style={WHITE}>
           DRILL · {drill.scope === 'school' ? 'Whole school' : drill.className}

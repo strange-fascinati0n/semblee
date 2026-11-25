@@ -1,16 +1,17 @@
 import { useRouter } from 'expo-router';
-import { CircleAlert, Lock, User } from 'lucide-react-native';
+import { ArrowRight, CircleAlert, Lock, User } from 'lucide-react-native';
 import { useState } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { BrandHeader } from '@/components/brand-header';
+import { Callout } from '@/components/callout';
 import { Field } from '@/components/field';
 import { Screen } from '@/components/screen';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { authClient } from '@/lib/auth';
 import { refreshMe } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
-
-const ICON = require('../../assets/images/icon.png');
 
 export default function SignIn() {
   const router = useRouter();
@@ -43,24 +44,18 @@ export default function SignIn() {
   }
 
   return (
-    <Screen edges={['top', 'left', 'right', 'bottom']} scroll className="justify-center gap-6 p-6">
-      <View className="items-center gap-3">
-        {/* The app icon itself, so sign-in matches what's on the home screen. */}
-        <Image
-          source={ICON}
-          style={{ width: 88, height: 88, borderRadius: 20 }}
-          accessibilityIgnoresInvertColors
-          accessible={false}
-        />
-        <View className="items-center gap-1">
-          <Text accessibilityRole="header" className="text-4xl font-extrabold text-emergency">
-            SEMBLEE
-          </Text>
-          <Text className="text-center text-muted-foreground">Sign in to get alerts</Text>
-        </View>
+    <Screen edges={['top', 'left', 'right', 'bottom']} scroll className="justify-center gap-5 p-6">
+      <BrandHeader />
+      <View className="gap-1">
+        <Text accessibilityRole="header" className="text-3xl font-bold">
+          Sign in
+        </Text>
+        <Text className="text-muted-foreground">
+          Use the username and password from your school.
+        </Text>
       </View>
 
-      <View className="gap-4 rounded-2xl bg-card p-5">
+      <Card className="gap-4">
         <Field
           label="Username"
           icon={User}
@@ -93,17 +88,18 @@ export default function SignIn() {
         ) : null}
         <Button
           size="lg"
+          iconRight={busy ? undefined : ArrowRight}
           disabled={busy || !username || !password}
           onPress={() => void submit()}
           accessibilityLabel="Sign in"
         >
           <Text>{busy ? 'Signing in…' : 'Sign in'}</Text>
         </Button>
-      </View>
+      </Card>
 
-      <Text className="text-center text-sm text-muted-foreground">
-        Your school gives you your username and first password.
-      </Text>
+      <Callout icon={Lock} title="Private by design">
+        Your school’s data stays within your school.
+      </Callout>
     </Screen>
   );
 }

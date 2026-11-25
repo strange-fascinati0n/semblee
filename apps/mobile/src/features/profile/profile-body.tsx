@@ -12,29 +12,34 @@ import {
   KeyRound,
   LogOut,
   Megaphone,
+  Moon,
   Palette,
   Phone,
   Save,
+  Smartphone,
+  Sun,
+  type LucideIcon,
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Field } from '@/components/field';
-import { FilterRow } from '@/components/filter-row';
 import { ListRow } from '@/components/list-row';
 import { ListSection } from '@/components/list-section';
 import { Sheet } from '@/components/sheet';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { api } from '@/lib/api';
 import { useApi, useSend } from '@/lib/hooks';
+import { haptic } from '@/lib/motion';
 import { notificationsAllowed, openNotificationSettings } from '@/lib/notifications';
 import { signOut, useMe } from '@/lib/session';
 import { chooseTheme, loadThemeChoice, useTheme, type ThemeChoice } from '@/lib/theme';
 
-const THEMES: { value: ThemeChoice; label: string }[] = [
-  { value: 'system', label: 'System' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
+const THEMES: { value: ThemeChoice; label: string; hint: string; icon: LucideIcon }[] = [
+  { value: 'system', label: 'System', hint: 'Follows your phone', icon: Smartphone },
+  { value: 'light', label: 'Light', hint: 'Always light', icon: Sun },
+  { value: 'dark', label: 'Dark', hint: 'Always dark', icon: Moon },
 ];
 
 type Contact = {
@@ -101,28 +106,43 @@ export function ProfileBody() {
       <ListSection title="Account">
         <ListRow
           icon={Megaphone}
-          iconColor={colors.tilePurple}
           title="Announcements"
           onPress={() => router.push('/announcements')}
         />
-        <ListRow
-          icon={KeyRound}
-          iconColor={colors.tileGray}
-          title="Change password"
-          onPress={() => router.push('/password')}
-        />
+        <ListRow icon={KeyRound} title="Change password" onPress={() => router.push('/password')} />
       </ListSection>
 
-      <ListSection title="Theme" icon={Palette} inset>
-        <FilterRow
-          options={THEMES}
-          value={theme}
-          onChange={(choice) => {
-            setTheme(choice);
-            chooseTheme(choice);
-          }}
-        />
-      </ListSection>
+      <View className="gap-2" accessibilityRole="radiogroup">
+        <View className="flex-row items-center gap-2 px-1 pt-2">
+          <Palette size={16} color={colors.muted} />
+          <Text
+            accessibilityRole="header"
+            className="flex-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+          >
+            Appearance
+          </Text>
+        </View>
+        {THEMES.map((option) => (
+          <Card
+            key={option.value}
+            selected={theme === option.value}
+            accessibilityRole="radio"
+            accessibilityLabel={`${option.label}, ${option.hint}`}
+            className="flex-row flex-wrap items-center"
+            onPress={() => {
+              if (theme !== option.value) haptic.selection();
+              setTheme(option.value);
+              chooseTheme(option.value);
+            }}
+          >
+            <option.icon size={22} color={theme === option.value ? colors.brand : colors.text} />
+            <View className="min-w-32 flex-1">
+              <Text className="font-semibold">{option.label}</Text>
+              <Text className="text-sm text-muted-foreground">{option.hint}</Text>
+            </View>
+          </Card>
+        ))}
+      </View>
 
       <ListSection title="About SEMBLEE" icon={Info} inset>
         <Text className="text-sm text-muted-foreground">

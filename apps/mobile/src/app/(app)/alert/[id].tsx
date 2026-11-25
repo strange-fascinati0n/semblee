@@ -26,7 +26,7 @@ import { useApi, useSend } from '@/lib/hooks';
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <View className="min-w-[30%] flex-1 items-center gap-1 rounded-xl bg-card p-3">
+    <View className="min-w-[30%] flex-1 items-center gap-1 rounded-card border border-border bg-card p-3">
       <Text className="text-2xl font-extrabold">{value}</Text>
       <Text className="text-center text-xs text-muted-foreground">{label}</Text>
     </View>

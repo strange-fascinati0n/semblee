@@ -96,7 +96,7 @@ export default function Home() {
       }}
     >
       {failed ? (
-        <View className="rounded-xl bg-card p-4">
+        <View className="rounded-card border border-border bg-card p-4">
           <CardError onRetry={() => void dashboard.refetch()} />
         </View>
       ) : null}

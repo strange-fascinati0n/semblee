@@ -87,7 +87,7 @@ export default function Requests() {
         />
       ) : (
         requests.map((item) => (
-          <View key={item.id} className="gap-2 rounded-xl bg-card p-4">
+          <View key={item.id} className="gap-2 rounded-card border border-border bg-card p-4">
             <Text className="font-bold">
               {item.className} · {item.teacherName}
             </Text>

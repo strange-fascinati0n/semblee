@@ -50,8 +50,8 @@ export function AllClearCard({
   return (
     <MotionView
       entering={entering}
-      className="flex-row items-center gap-3 rounded-xl p-4"
-      style={{ backgroundColor: theme.safeTint }}
+      className="flex-row items-center gap-3 rounded-card border p-4"
+      style={{ backgroundColor: theme.safeTint, borderColor: theme.border }}
     >
       <IconTile icon={ShieldCheck} color={theme.tileGreen} />
       <View className="flex-1">
@@ -78,10 +78,10 @@ export function AnnouncementCard({
 }) {
   const theme = useTheme();
   return (
-    <View className="gap-1 rounded-xl bg-card p-4">
+    <View className="gap-1 rounded-card border border-border bg-card p-4">
       {heading ? (
         <View className="flex-row items-center gap-2">
-          <Megaphone size={18} color={theme.text} />
+          <Megaphone size={18} color={theme.brand} />
           <Text accessibilityRole="header" className="flex-1 font-bold">
             Latest announcement
           </Text>

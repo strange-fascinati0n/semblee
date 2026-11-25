@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react-native';
 import { CreatedAccountResponse, UsernameSuggestionResponse } from '@semblee/shared';
 import { useEffect, useState } from 'react';
 import { Sheet } from '@/components/sheet';
@@ -64,6 +65,7 @@ export function AddStudentSheet({ open, classId, onClose, onCreated }: Props) {
         autoCorrect={false}
       />
       <Button
+        icon={Plus}
         disabled={!firstName.trim() || !lastName.trim() || create.isPending}
         onPress={() => create.mutate(undefined)}
       >

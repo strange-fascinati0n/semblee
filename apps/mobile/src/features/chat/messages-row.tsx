@@ -18,12 +18,12 @@ export function MessagesRow() {
       <ListRow
         title="Messages"
         icon={MessageCircle}
-        iconColor={theme.tilePurple}
+        iconColor={theme.brand}
         accessibilityLabel={unread ? `Messages, ${unread} unread` : 'Messages'}
         value={
           unread ? (
-            <View className="min-w-7 items-center rounded-full bg-primary px-2 py-1">
-              <Text className="text-sm font-bold text-primary-foreground">{unread}</Text>
+            <View className="min-w-7 items-center rounded-full bg-brand px-2 py-1">
+              <Text className="text-sm font-bold text-brand-foreground">{unread}</Text>
             </View>
           ) : undefined
         }

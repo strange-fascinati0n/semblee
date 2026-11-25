@@ -1,3 +1,4 @@
+import { Send } from 'lucide-react-native';
 import {
   can,
   findRoomAt,
@@ -337,7 +338,7 @@ export default function MapTab() {
           className="min-h-20 py-3"
           textAlignVertical="top"
         />
-        <Button disabled={request.isPending} onPress={() => request.mutate(undefined)}>
+        <Button icon={Send} disabled={request.isPending} onPress={() => request.mutate(undefined)}>
           <Text>Send request</Text>
         </Button>
       </Sheet>

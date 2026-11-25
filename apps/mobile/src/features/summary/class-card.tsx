@@ -92,7 +92,7 @@ export function TotalsRow({
 }) {
   const theme = useTheme();
   return (
-    <View className="gap-2 rounded-xl bg-card p-4">
+    <View className="gap-2 rounded-card border border-border bg-card p-4">
       <View className="flex-row items-center gap-3">
         <IconTile icon={staff ? BriefcaseMedical : Users} color={theme.tileTeal} />
         <Text className="flex-1 font-bold">{title}</Text>
@@ -116,7 +116,7 @@ export function ClassCard({ item, onPress }: { item: SummaryClass; onPress: () =
     <AnimatedPressable
       accessibilityRole="button"
       onPress={onPress}
-      className="min-h-12 gap-2 rounded-xl bg-card p-4 active:bg-accent"
+      className="min-h-12 gap-2 rounded-card border border-border bg-card p-4 active:bg-accent"
       style={missing > 0 ? { borderWidth: 2, borderColor: theme.red } : undefined}
     >
       <View className="flex-row items-center gap-3">
