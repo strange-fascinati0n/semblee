@@ -9,7 +9,8 @@ const expo = new Expo({ accessToken: env.EXPO_ACCESS_TOKEN });
 
 export const PUSH_BATCH_SIZE = 100;
 
-export type PushChannel = 'alerts-v1' | 'ring-v1' | 'checkin-v1' | 'drills-v1' | 'general-v1';
+export type PushChannel =
+  'alerts-v1' | 'ring-v1' | 'checkin-v1' | 'drills-v1' | 'general-v1' | 'messages-v1';
 
 const SOUNDS: Record<PushChannel, string> = {
   'alerts-v1': 'alarm.wav',
@@ -17,10 +18,11 @@ const SOUNDS: Record<PushChannel, string> = {
   'checkin-v1': 'checkin.wav',
   'drills-v1': 'drill.wav',
   'general-v1': 'default',
+  'messages-v1': 'default',
 };
 
 export type PushRequest = {
-  kind: 'alert' | 'ring' | 'announcement' | 'status' | 'request' | 'drill';
+  kind: 'alert' | 'ring' | 'announcement' | 'status' | 'request' | 'drill' | 'message' | 'report';
   refId: string | null;
   userIds: string[];
   channelId: PushChannel;
