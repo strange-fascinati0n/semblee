@@ -1,11 +1,14 @@
 import { DashboardResponse, homeCards, type HomeCard } from '@semblee/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { Screen } from '@/components/screen';
 import { Loading } from '@/components/states';
 import { MotionView } from '@/components/ui/animated-pressable';
 import { AdminCard } from '@/features/dashboard/admin-dashboard';
 import { CardError } from '@/features/dashboard/card';
+import { StudentCard } from '@/features/dashboard/student-dashboard';
+import { TeacherCard } from '@/features/dashboard/teacher-dashboard';
 import {
   DrillRunningCard,
   NoClassesCard,
@@ -35,12 +38,12 @@ export default function Home() {
   const [refreshing, setRefreshing] = useState(false);
   const enter = useEntrance(!staff || Boolean(dashboard.data));
 
-  if (alertActive || role !== 'admin') {
+  if (alertActive) {
     return <SummaryList title="Home" subtitle={me?.school.name} showAnnouncement />;
   }
 
-  const subtitle = me?.school.name;
-  if (dashboard.isPending) {
+  const subtitle = role === 'teacher' ? (me?.className ?? 'No class assigned') : me?.school.name;
+  if (staff && dashboard.isPending) {
     return (
       <Screen title="Home" subtitle={subtitle}>
         <Loading />
@@ -48,13 +51,16 @@ export default function Home() {
     );
   }
 
-  const data = dashboard.data?.role === 'admin' ? dashboard.data : null;
+  const admin = dashboard.data?.role === 'admin' ? dashboard.data : null;
+  const teacher = dashboard.data?.role === 'teacher' ? dashboard.data : null;
   const cards = homeCards(role, {
     alertActive,
     drillRunning: Boolean(live?.drill),
-    hasClasses: data ? data.counts.classes > 0 : true,
+    hasClass: teacher ? Boolean(teacher.class) : Boolean(me?.classId),
+    hasClasses: admin ? admin.counts.classes > 0 : true,
     pendingRequests: live?.pendingRequests ?? 0,
   });
+  const failed = staff && !dashboard.data;
   let order = 0;
 
   function render(card: HomeCard) {
@@ -68,8 +74,10 @@ export default function Home() {
       case 'no_classes':
         return <NoClassesCard />;
       default:
-        if (!data) return null;
-        return <AdminCard card={card} data={data} />;
+        if (role === 'student') return <StudentCard card={card} />;
+        if (admin) return <AdminCard card={card} data={admin} />;
+        if (teacher) return <TeacherCard card={card} data={teacher} />;
+        return null;
     }
   }
 
@@ -84,7 +92,11 @@ export default function Home() {
         void client.refetchQueries({ type: 'active' }).finally(() => setRefreshing(false));
       }}
     >
-      {!data ? <CardError onRetry={() => void dashboard.refetch()} /> : null}
+      {failed ? (
+        <View className="rounded-xl bg-card p-4">
+          <CardError onRetry={() => void dashboard.refetch()} />
+        </View>
+      ) : null}
       {cards.map((card) => (
         <MotionView key={card} entering={enter(order++)}>
           {render(card)}
