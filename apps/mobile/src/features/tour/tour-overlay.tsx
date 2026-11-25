@@ -109,7 +109,7 @@ export function TourOverlay() {
       cancelled = true;
     };
     // Re-measure when the screen or text size changes.
-  }, [step, target, next, back, direction, screen.width, screen.height, fontScale, insets]);
+  }, [step, target, next, back, direction, screen, fontScale, insets]);
 
   // Screen readers land on the tooltip, which reads the title and text.
   useEffect(() => {
