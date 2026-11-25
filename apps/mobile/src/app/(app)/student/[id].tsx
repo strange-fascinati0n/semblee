@@ -9,11 +9,13 @@ import {
   type CreatedAccount,
 } from '@semblee/shared';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { History, MapPin, NotebookPen, Phone } from 'lucide-react-native';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { toast } from 'sonner-native';
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { Field } from '@/components/field';
+import { ListSection } from '@/components/list-section';
 import { Screen } from '@/components/screen';
 import { Sheet } from '@/components/sheet';
 import { ErrorState, Loading } from '@/components/states';
@@ -131,8 +133,7 @@ export default function StudentDetail() {
       </Button>
 
       {student.location ? (
-        <View className="gap-1 rounded-xl bg-card p-4">
-          <Text className="font-bold">Location</Text>
+        <ListSection title="Location" icon={MapPin} inset>
           <Text>
             {student.location.roomName ?? 'On the map'}
             {student.location.levelName ? ` · ${student.location.levelName}` : ''}
@@ -140,37 +141,40 @@ export default function StudentDetail() {
           <Text className="text-sm text-muted-foreground">
             Shared {formatTime(student.location.sharedAt)}
           </Text>
-        </View>
+        </ListSection>
       ) : active ? (
         <Text className="text-muted-foreground">Location: Not shared</Text>
       ) : null}
 
       {student.contact ? (
-        <View className="gap-1 rounded-xl bg-card p-4">
-          <Text className="font-bold">Emergency contact</Text>
+        <ListSection title="Emergency contact" icon={Phone} inset>
           <Text>
             {student.contact.contactName} · {student.contact.relationship}
           </Text>
           <Button
             variant="outline"
+            icon={Phone}
             onPress={() => void Linking.openURL(`tel:${student.contact!.contactPhone}`)}
           >
             <Text>Call {formatPhone(student.contact.contactPhone)}</Text>
           </Button>
-          {student.contact.medicalNotes ? <Text>{student.contact.medicalNotes}</Text> : null}
-        </View>
+        </ListSection>
+      ) : null}
+      {student.contact?.medicalNotes ? (
+        <ListSection title="Medical notes" icon={NotebookPen} inset>
+          <Text>{student.contact.medicalNotes}</Text>
+        </ListSection>
       ) : null}
 
       {student.history.length > 0 ? (
-        <View className="gap-2 rounded-xl bg-card p-4">
-          <Text className="font-bold">History</Text>
+        <ListSection title="History" icon={History} inset>
           {student.history.map((item) => (
             <View key={item.id}>
               <Text>{item.text}</Text>
               <Text className="text-sm text-muted-foreground">{formatDateTime(item.at)}</Text>
             </View>
           ))}
-        </View>
+        </ListSection>
       ) : null}
 
       {canManage ? (

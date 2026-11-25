@@ -1,10 +1,12 @@
 import { AttendanceDayResponse, formatDate, OkResponse, type AttendanceDay } from '@semblee/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { FlatList, Pressable, View } from 'react-native';
+import { Users } from 'lucide-react-native';
+import { FlatList, View } from 'react-native';
 import { toast } from 'sonner-native';
 import { Screen } from '@/components/screen';
 import { Empty, ErrorState, Loading } from '@/components/states';
+import { AnimatedPressable } from '@/components/ui/animated-pressable';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { api } from '@/lib/api';
@@ -52,7 +54,7 @@ export default function RollCall() {
       ) : !day.data ? (
         <ErrorState error={day.error} onRetry={() => void day.refetch()} />
       ) : day.data.students.length === 0 ? (
-        <Empty title="No students yet" />
+        <Empty title="No students yet" icon={Users} />
       ) : (
         <>
           <View className="gap-2 p-4 pb-2">
@@ -72,7 +74,7 @@ export default function RollCall() {
                 </Text>
                 <View className="flex-row gap-2">
                   {(['present', 'absent'] as const).map((status) => (
-                    <Pressable
+                    <AnimatedPressable
                       key={status}
                       accessibilityRole="button"
                       accessibilityState={{ selected: item.status === status }}
@@ -90,7 +92,7 @@ export default function RollCall() {
                       >
                         {status}
                       </Text>
-                    </Pressable>
+                    </AnimatedPressable>
                   ))}
                 </View>
               </View>

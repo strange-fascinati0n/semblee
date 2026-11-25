@@ -1,8 +1,9 @@
 import { RosterResponse } from '@semblee/shared';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { ClipboardCheck, Users } from 'lucide-react-native';
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
-import { ListRow } from '@/components/list-row';
+import { ListGroupItem, ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
 import { Empty, ErrorState, Loading } from '@/components/states';
 import { StatusChip } from '@/components/status-chip';
@@ -32,15 +33,17 @@ export default function AdminRoster() {
         <FlatList
           data={roster.data.students}
           keyExtractor={(item) => item.id}
-          contentContainerClassName="gap-2 p-4"
-          ListEmptyComponent={<Empty title="No students yet. Tap + Student." />}
-          renderItem={({ item }) => (
-            <ListRow
-              title={`${item.lastName}, ${item.firstName}`}
-              subtitle={item.note ?? undefined}
-              right={<StatusChip status={item.status} />}
-              onPress={() => router.push(`/student/${item.id}`)}
-            />
+          contentContainerClassName="p-4"
+          ListEmptyComponent={<Empty title="No students yet. Tap + Student." icon={Users} />}
+          renderItem={({ item, index }) => (
+            <ListGroupItem index={index} count={roster.data.students.length}>
+              <ListRow
+                title={`${item.lastName}, ${item.firstName}`}
+                subtitle={item.note ?? undefined}
+                right={<StatusChip status={item.status} />}
+                onPress={() => router.push(`/student/${item.id}`)}
+              />
+            </ListGroupItem>
           )}
         />
       )}
@@ -48,6 +51,7 @@ export default function AdminRoster() {
         <Button
           className="flex-1"
           variant="outline"
+          icon={ClipboardCheck}
           onPress={() => router.push(`/roll-call?classId=${classId}`)}
         >
           <Text>Roll call</Text>

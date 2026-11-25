@@ -1,5 +1,6 @@
 import { isValidNewPassword, PASSWORD_RULES } from '@semblee/shared';
 import { Stack, useRouter } from 'expo-router';
+import { Lock, Save } from 'lucide-react-native';
 import { useState } from 'react';
 import { toast } from 'sonner-native';
 import { Field } from '@/components/field';
@@ -15,7 +16,12 @@ export default function Password() {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [again, setAgain] = useState('');
-  const secure = { secureTextEntry: true, autoCapitalize: 'none', autoCorrect: false } as const;
+  const secure = {
+    icon: Lock,
+    secureTextEntry: true,
+    autoCapitalize: 'none',
+    autoCorrect: false,
+  } as const;
 
   return (
     <Screen scroll>
@@ -32,6 +38,7 @@ export default function Password() {
         <Text className="font-semibold text-destructive">{errorMessage(change.error)}</Text>
       ) : null}
       <Button
+        icon={Save}
         disabled={!isValidNewPassword(next) || next !== again || !current || change.isPending}
         onPress={() =>
           change.mutate(

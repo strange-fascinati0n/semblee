@@ -10,11 +10,13 @@ import {
   type DrillView,
 } from '@semblee/shared';
 import { useRouter, type Href } from 'expo-router';
+import { Footprints } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { FilterRow } from '@/components/filter-row';
 import { ListRow } from '@/components/list-row';
+import { ListSection } from '@/components/list-section';
 import { Screen } from '@/components/screen';
 import { Empty, ErrorState, Loading } from '@/components/states';
 import { Button } from '@/components/ui/button';
@@ -186,14 +188,14 @@ export default function Drills() {
 
   if (list.isPending) {
     return (
-      <Screen>
+      <Screen title="Drills">
         <Loading />
       </Screen>
     );
   }
   if (!list.data) {
     return (
-      <Screen>
+      <Screen title="Drills">
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       </Screen>
     );
@@ -206,8 +208,7 @@ export default function Drills() {
   const blue = { backgroundColor: theme.drill };
 
   return (
-    <Screen scroll>
-      <Text className="text-xl font-bold">Drills</Text>
+    <Screen scroll title="Drills">
       {active.map((drill) => (
         <RunningDrill key={drill.id} drill={drill} />
       ))}
@@ -220,6 +221,8 @@ export default function Drills() {
         <View className="gap-2">
           <Button
             style={blue}
+            icon={Footprints}
+            iconColor="#FFFFFF"
             onPress={() =>
               setStarting({ scope: 'school', classId: null, name: 'the whole school' })
             }
@@ -241,6 +244,8 @@ export default function Drills() {
       ) : me?.classId && !classIsRunning(me.classId) ? (
         <Button
           style={blue}
+          icon={Footprints}
+          iconColor="#FFFFFF"
           onPress={() =>
             setStarting({
               scope: 'class',
@@ -253,29 +258,32 @@ export default function Drills() {
         </Button>
       ) : null}
 
-      <Text className="font-bold">Past drills</Text>
       {history.length === 0 ? (
-        <Empty title="No drills yet" />
+        <Empty title="No drills yet" icon={Footprints} hint="Finished drills appear here." />
       ) : (
-        history.map((item) => {
-          const duration = item.endedAt
-            ? ` · ${formatDuration(
-                new Date(item.endedAt).getTime() - new Date(item.startedAt).getTime(),
-              )}`
-            : '';
-          const counts =
-            item.expected === null ? '' : `\n${item.confirmed} of ${item.expected} accounted for`;
-          return (
-            <ListRow
-              key={item.id}
-              title={`${item.scope === 'school' ? 'Whole school' : item.className} · ${
-                DRILL_STATE_LABELS[item.state]
-              }`}
-              subtitle={`${formatDateTime(item.startedAt)}${duration}${counts}`}
-              onPress={() => router.push(`/drill/${item.id}` as Href)}
-            />
-          );
-        })
+        <ListSection title="Past drills">
+          {history.map((item) => {
+            const duration = item.endedAt
+              ? ` · ${formatDuration(
+                  new Date(item.endedAt).getTime() - new Date(item.startedAt).getTime(),
+                )}`
+              : '';
+            const counts =
+              item.expected === null ? '' : `\n${item.confirmed} of ${item.expected} accounted for`;
+            return (
+              <ListRow
+                key={item.id}
+                icon={Footprints}
+                iconColor={theme.drill}
+                title={`${item.scope === 'school' ? 'Whole school' : item.className} · ${
+                  DRILL_STATE_LABELS[item.state]
+                }`}
+                subtitle={`${formatDateTime(item.startedAt)}${duration}${counts}`}
+                onPress={() => router.push(`/drill/${item.id}` as Href)}
+              />
+            );
+          })}
+        </ListSection>
       )}
 
       <ConfirmSheet

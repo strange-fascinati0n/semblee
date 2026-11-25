@@ -1,10 +1,11 @@
 import { SummaryClassDetail, can } from '@semblee/shared';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Users } from 'lucide-react-native';
 import { FlatList, View } from 'react-native';
 import { Screen } from '@/components/screen';
 import { ErrorState, Loading, Empty } from '@/components/states';
 import { StatusChip } from '@/components/status-chip';
-import { ListRow } from '@/components/list-row';
+import { ListGroupItem, ListRow } from '@/components/list-row';
 import { useApi } from '@/lib/hooks';
 import { useMe } from '@/lib/session';
 
@@ -24,22 +25,24 @@ export default function ClassList() {
       ) : !query.data ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : query.data.students.length === 0 ? (
-        <Empty title="No students yet" />
+        <Empty title="No students yet" icon={Users} />
       ) : (
         <FlatList
           data={query.data.students}
           keyExtractor={(item) => item.id}
-          contentContainerClassName="gap-2 p-4"
-          renderItem={({ item }) => (
-            <ListRow
-              title={item.name}
-              right={
-                <View>
-                  <StatusChip status={item.status} />
-                </View>
-              }
-              onPress={canOpen ? () => router.push(`/student/${item.id}`) : undefined}
-            />
+          contentContainerClassName="p-4"
+          renderItem={({ item, index }) => (
+            <ListGroupItem index={index} count={query.data.students.length}>
+              <ListRow
+                title={item.name}
+                right={
+                  <View>
+                    <StatusChip status={item.status} />
+                  </View>
+                }
+                onPress={canOpen ? () => router.push(`/student/${item.id}`) : undefined}
+              />
+            </ListGroupItem>
           )}
         />
       )}

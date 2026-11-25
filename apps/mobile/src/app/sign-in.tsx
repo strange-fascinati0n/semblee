@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
+import { Lock, User } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { Field } from '@/components/field';
 import { Screen } from '@/components/screen';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { authClient } from '@/lib/auth';
 import { refreshMe } from '@/lib/session';
@@ -43,32 +44,26 @@ export default function SignIn() {
         <Text className="text-4xl font-extrabold text-emergency">SEMBLEE</Text>
         <Text className="text-muted-foreground">Sign in to get alerts</Text>
       </View>
-      <View className="gap-2">
-        <Text className="font-semibold">Username</Text>
-        <Input
-          value={username}
-          onChangeText={setUsername}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="username"
-          className="h-12"
-          accessibilityLabel="Username"
-        />
-      </View>
-      <View className="gap-2">
-        <Text className="font-semibold">Password</Text>
-        <Input
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="password"
-          className="h-12"
-          accessibilityLabel="Password"
-          onSubmitEditing={() => void submit()}
-        />
-      </View>
+      <Field
+        label="Username"
+        icon={User}
+        value={username}
+        onChangeText={setUsername}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="username"
+      />
+      <Field
+        label="Password"
+        icon={Lock}
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="password"
+        onSubmitEditing={() => void submit()}
+      />
       {error ? <Text className="font-semibold text-destructive">{error}</Text> : null}
       <Button
         disabled={busy || !username || !password}

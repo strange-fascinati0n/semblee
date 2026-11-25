@@ -6,10 +6,11 @@ import {
   type StatusChip as Chip,
 } from '@semblee/shared';
 import { useRouter } from 'expo-router';
+import { ClipboardCheck, Search, Users } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { FilterRow } from '@/components/filter-row';
-import { ListRow } from '@/components/list-row';
+import { ListGroupItem, ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
 import { Empty, ErrorState, Loading } from '@/components/states';
 import { StatusChip } from '@/components/status-chip';
@@ -21,6 +22,7 @@ import { AddStudentSheet } from '@/features/accounts/add-student-sheet';
 import { useApi } from '@/lib/hooks';
 import { useLive } from '@/lib/live';
 import { useMe } from '@/lib/session';
+import { useTheme } from '@/lib/theme';
 
 const FILTERS: { value: RosterFilter; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -36,6 +38,7 @@ function countOf(statuses: Chip[], ...wanted: Chip[]) {
 }
 
 export default function MyClass() {
+  const theme = useTheme();
   const router = useRouter();
   const { data: me } = useMe();
   const { live } = useLive();
@@ -64,21 +67,21 @@ export default function MyClass() {
 
   if (!classId) {
     return (
-      <Screen>
-        <Empty title="No advisory class yet. Ask the health office to assign one." />
+      <Screen title="My Class">
+        <Empty title="No advisory class yet. Ask the health office to assign one." icon={Users} />
       </Screen>
     );
   }
   if (roster.isPending) {
     return (
-      <Screen>
+      <Screen title="My Class">
         <Loading />
       </Screen>
     );
   }
   if (!roster.data) {
     return (
-      <Screen>
+      <Screen title="My Class">
         <ErrorState error={roster.error} onRetry={() => void roster.refetch()} />
       </Screen>
     );
@@ -88,11 +91,8 @@ export default function MyClass() {
   const inAlert = Boolean(roster.data.alertId);
 
   return (
-    <Screen>
+    <Screen title="My Class" subtitle={`${roster.data.className} · ${statuses.length} students`}>
       <View className="gap-2 p-4 pb-2">
-        <Text className="text-lg font-bold">
-          {roster.data.className} · {statuses.length} students
-        </Text>
         {inAlert ? (
           <Text className="text-sm">
             Safe {countOf(statuses, 'safe', 'found')} · Help {countOf(statuses, 'needs_help')} ·
@@ -101,40 +101,55 @@ export default function MyClass() {
           </Text>
         ) : null}
         {inAlert ? <FilterRow options={FILTERS} value={filter} onChange={setFilter} /> : null}
-        <Input
-          placeholder="Search"
-          value={search}
-          onChangeText={setSearch}
-          className="h-12"
-          accessibilityLabel="Search students"
-        />
+        <View className="justify-center">
+          <Input
+            placeholder="Search"
+            value={search}
+            onChangeText={setSearch}
+            className="h-12 pl-11"
+            accessibilityLabel="Search students"
+          />
+          <View className="absolute left-3" pointerEvents="none">
+            <Search size={20} color={theme.muted} />
+          </View>
+        </View>
       </View>
       <FlatList
         className="flex-1"
         data={students}
         keyExtractor={(item) => item.id}
-        contentContainerClassName="gap-2 px-4 pb-4"
+        contentContainerClassName="px-4 pb-4"
         keyboardShouldPersistTaps="handled"
         refreshing={roster.isRefetching}
         onRefresh={() => void roster.refetch()}
         ListEmptyComponent={
-          <Empty title={statuses.length === 0 ? 'No students yet. Tap + Student.' : 'No matches'} />
-        }
-        renderItem={({ item }) => (
-          <ListRow
-            title={`${item.lastName}, ${item.firstName}`}
-            subtitle={
-              [item.note, item.ringText, item.alertsOff ? 'Alerts off on this phone' : null]
-                .filter(Boolean)
-                .join(' · ') || undefined
-            }
-            right={<StatusChip status={item.status} />}
-            onPress={() => router.push(`/student/${item.id}`)}
+          <Empty
+            title={statuses.length === 0 ? 'No students yet. Tap + Student.' : 'No matches'}
+            icon={statuses.length === 0 ? Users : Search}
           />
+        }
+        renderItem={({ item, index }) => (
+          <ListGroupItem index={index} count={students.length}>
+            <ListRow
+              title={`${item.lastName}, ${item.firstName}`}
+              subtitle={
+                [item.note, item.ringText, item.alertsOff ? 'Alerts off on this phone' : null]
+                  .filter(Boolean)
+                  .join(' · ') || undefined
+              }
+              right={<StatusChip status={item.status} />}
+              onPress={() => router.push(`/student/${item.id}`)}
+            />
+          </ListGroupItem>
         )}
       />
       <View className="flex-row gap-2 border-t border-border p-4">
-        <Button className="flex-1" variant="outline" onPress={() => router.push('/roll-call')}>
+        <Button
+          className="flex-1"
+          variant="outline"
+          icon={ClipboardCheck}
+          onPress={() => router.push('/roll-call')}
+        >
           <Text>Roll call</Text>
         </Button>
         <Button className="flex-1" onPress={() => setAdding(true)}>

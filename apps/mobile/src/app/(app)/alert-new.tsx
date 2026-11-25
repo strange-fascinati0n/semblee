@@ -12,6 +12,7 @@ import {
   type AlertType,
 } from '@semblee/shared';
 import { Stack, useRouter } from 'expo-router';
+import { Building2, MessageSquareText, Siren, Gauge, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Field } from '@/components/field';
@@ -67,7 +68,7 @@ export default function AlertNew() {
   return (
     <Screen scroll>
       <Stack.Screen options={{ title: 'Trigger alert' }} />
-      <Text className="font-bold">Type</Text>
+      <Heading icon={Siren} text="Type" />
       <View className="flex-row flex-wrap gap-2">
         {ALERT_TYPES.map((item) => (
           <Pressable
@@ -89,7 +90,7 @@ export default function AlertNew() {
           </Pressable>
         ))}
       </View>
-      <Text className="font-bold">Severity</Text>
+      <Heading icon={Gauge} text="Severity" />
       <View className="flex-row gap-2">
         {ALERT_SEVERITIES.map((item) => {
           const meta = SEVERITY_META[item];
@@ -113,7 +114,7 @@ export default function AlertNew() {
           );
         })}
       </View>
-      <Text className="font-bold">Quick messages</Text>
+      <Heading icon={MessageSquareText} text="Quick messages" />
       {templates[type].map((template) => (
         <Button
           key={template}
@@ -134,7 +135,7 @@ export default function AlertNew() {
         textAlignVertical="top"
         hint={`Before launch, messages start with "${TEST_PREFIX.trim()}". ${message.length}/280`}
       />
-      <Text className="font-bold">Building (optional)</Text>
+      <Heading icon={Building2} text="Building (optional)" />
       <FilterRow options={buildings} value={target} onChange={setTarget} />
       <Button
         size="lg"
@@ -158,5 +159,17 @@ export default function AlertNew() {
         <SlideToSend disabled={send.isPending} onSend={() => send.mutate(undefined)} />
       </Sheet>
     </Screen>
+  );
+}
+
+function Heading({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
+  const theme = useTheme();
+  return (
+    <View className="flex-row items-center gap-2">
+      <Icon size={18} color={theme.text} />
+      <Text accessibilityRole="header" className="flex-1 font-bold">
+        {text}
+      </Text>
+    </View>
   );
 }

@@ -5,10 +5,27 @@ import {
   type CalmCounts,
   type SummaryClass,
 } from '@semblee/shared';
-import { TriangleAlert } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
+import {
+  BriefcaseMedical,
+  ChevronRight,
+  GraduationCap,
+  TriangleAlert,
+  User,
+  Users,
+} from 'lucide-react-native';
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import {
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { IconTile } from '@/components/list-row';
 import { statusColor } from '@/components/status-chip';
+import { AnimatedPressable, MotionView } from '@/components/ui/animated-pressable';
 import { Text } from '@/components/ui/text';
+import { layoutTransition } from '@/lib/motion';
 import { useTheme } from '@/lib/theme';
 
 const COUNT_LABELS: Record<(typeof SUMMARY_ORDER)[number], string> = {
@@ -20,15 +37,29 @@ const COUNT_LABELS: Record<(typeof SUMMARY_ORDER)[number], string> = {
   absent: 'Absent',
 };
 
+const GROW = { duration: 400, reduceMotion: ReduceMotion.System };
+
+/** Grows from 0 on first show; later count changes slide each segment to its new width. */
 function Bar({ counts }: { counts: AlertCounts }) {
   const theme = useTheme();
+  const grow = useSharedValue(0);
+  useEffect(() => {
+    grow.set(withTiming(1, GROW));
+  }, [grow]);
+  const width = useAnimatedStyle(() => ({ width: `${grow.value * 100}%` }));
   const total = SUMMARY_ORDER.reduce((sum, key) => sum + counts[key], 0);
   if (total === 0) return null;
   return (
-    <View className="h-3 flex-row overflow-hidden rounded-full" accessibilityElementsHidden>
-      {SUMMARY_ORDER.filter((key) => counts[key] > 0).map((key) => (
-        <View key={key} style={{ flex: counts[key], backgroundColor: statusColor(key, theme) }} />
-      ))}
+    <View className="h-3 overflow-hidden rounded-full" accessibilityElementsHidden>
+      <MotionView className="h-3 flex-row" style={width}>
+        {SUMMARY_ORDER.filter((key) => counts[key] > 0).map((key) => (
+          <MotionView
+            key={key}
+            layout={layoutTransition}
+            style={{ flex: counts[key], backgroundColor: statusColor(key, theme) }}
+          />
+        ))}
+      </MotionView>
     </View>
   );
 }
@@ -52,14 +83,20 @@ export function TotalsRow({
   title,
   alert,
   calm,
+  staff,
 }: {
   title: string;
   alert: AlertCounts | null;
   calm: CalmCounts | null;
+  staff?: boolean;
 }) {
+  const theme = useTheme();
   return (
     <View className="gap-2 rounded-xl bg-card p-4">
-      <Text className="font-bold">{title}</Text>
+      <View className="flex-row items-center gap-3">
+        <IconTile icon={staff ? BriefcaseMedical : Users} color={theme.tileTeal} />
+        <Text className="flex-1 font-bold">{title}</Text>
+      </View>
       {alert ? (
         <>
           <Bar counts={alert} />
@@ -76,16 +113,25 @@ export function ClassCard({ item, onPress }: { item: SummaryClass; onPress: () =
   const theme = useTheme();
   const missing = item.alert?.missing ?? 0;
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       onPress={onPress}
-      className="min-h-12 gap-2 rounded-xl bg-card p-4"
+      className="min-h-12 gap-2 rounded-xl bg-card p-4 active:bg-accent"
       style={missing > 0 ? { borderWidth: 2, borderColor: theme.red } : undefined}
     >
-      <Text className="font-bold">
-        {item.name}
-        {item.adviserName ? ` · ${item.adviserName}` : ''}
-      </Text>
+      <View className="flex-row items-center gap-3">
+        <IconTile icon={GraduationCap} color={theme.tileTeal} />
+        <View className="flex-1 gap-0.5">
+          <Text className="font-bold">{item.name}</Text>
+          {item.adviserName ? (
+            <View className="flex-row items-center gap-1">
+              <User size={14} color={theme.muted} />
+              <Text className="flex-1 text-sm text-muted-foreground">{item.adviserName}</Text>
+            </View>
+          ) : null}
+        </View>
+        <ChevronRight size={20} color={theme.muted} />
+      </View>
       {item.studentCount === 0 ? (
         <Text className="text-sm text-muted-foreground">No students yet</Text>
       ) : item.alert ? (
@@ -104,6 +150,6 @@ export function ClassCard({ item, onPress }: { item: SummaryClass; onPress: () =
           </Text>
         </View>
       ) : null}
-    </Pressable>
+    </AnimatedPressable>
   );
 }

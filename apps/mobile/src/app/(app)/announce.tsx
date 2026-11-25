@@ -1,5 +1,6 @@
 import { ClassListResponse, OkResponse } from '@semblee/shared';
 import { Stack, useRouter } from 'expo-router';
+import { Megaphone, Send } from 'lucide-react-native';
 import { useState } from 'react';
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { Field } from '@/components/field';
@@ -45,7 +46,10 @@ export default function Announce() {
     return (
       <Screen>
         <Stack.Screen options={{ title: 'Announce' }} />
-        <Empty title="No advisory class yet. Ask the health office to assign one." />
+        <Empty
+          title="No advisory class yet. Ask the health office to assign one."
+          icon={Megaphone}
+        />
       </Screen>
     );
   }
@@ -64,7 +68,7 @@ export default function Announce() {
         textAlignVertical="top"
         hint={`${text.length}/500`}
       />
-      <Button disabled={!text.trim()} onPress={() => setConfirming(true)}>
+      <Button icon={Send} disabled={!text.trim()} onPress={() => setConfirming(true)}>
         <Text>Send to {targetName}</Text>
       </Button>
       <ConfirmSheet

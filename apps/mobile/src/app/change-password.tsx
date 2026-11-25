@@ -1,10 +1,11 @@
 import { isValidNewPassword, PASSWORD_RULES } from '@semblee/shared';
 import { useRouter } from 'expo-router';
+import { Lock } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { BackHandler, View } from 'react-native';
+import { Field } from '@/components/field';
 import { Screen } from '@/components/screen';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { errorMessage } from '@/lib/api';
 import { useChangePassword } from '@/lib/session';
@@ -40,18 +41,16 @@ export default function ChangePassword() {
         { label: 'New password', value: next, set: setNext },
         { label: 'New password again', value: again, set: setAgain },
       ].map((field) => (
-        <View key={field.label} className="gap-2">
-          <Text className="font-semibold">{field.label}</Text>
-          <Input
-            value={field.value}
-            onChangeText={field.set}
-            secureTextEntry
-            autoCapitalize="none"
-            autoCorrect={false}
-            className="h-12"
-            accessibilityLabel={field.label}
-          />
-        </View>
+        <Field
+          key={field.label}
+          label={field.label}
+          icon={Lock}
+          value={field.value}
+          onChangeText={field.set}
+          secureTextEntry
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
       ))}
       {mismatch ? (
         <Text className="font-semibold text-destructive">Passwords don’t match.</Text>

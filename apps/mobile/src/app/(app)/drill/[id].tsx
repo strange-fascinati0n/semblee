@@ -7,6 +7,15 @@ import {
   type DrillReport,
 } from '@semblee/shared';
 import { Stack, useLocalSearchParams } from 'expo-router';
+import {
+  BellRing,
+  Building2,
+  ChartLine,
+  ClipboardList,
+  GraduationCap,
+  UserX,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Line, Polyline } from 'react-native-svg';
@@ -30,10 +39,24 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  icon: Icon,
+  children,
+}: {
+  title: string;
+  icon: LucideIcon;
+  children: React.ReactNode;
+}) {
+  const theme = useTheme();
   return (
     <View className="gap-2 rounded-xl bg-card p-4">
-      <Text className="text-lg font-bold">{title}</Text>
+      <View className="flex-row items-center gap-2">
+        <Icon size={20} color={theme.text} />
+        <Text accessibilityRole="header" className="flex-1 text-lg font-bold">
+          {title}
+        </Text>
+      </View>
       {children}
     </View>
   );
@@ -189,11 +212,11 @@ export default function DrillReportScreen() {
         />
       </View>
 
-      <Section title="Arrivals over time">
+      <Section title="Arrivals over time" icon={ChartLine}>
         <Curve report={report} />
       </Section>
 
-      <Section title="By class">
+      <Section title="By class" icon={GraduationCap}>
         {report.byClass.map((item) => (
           <View key={item.id} className="gap-0.5">
             <Text className="font-semibold">{item.name}</Text>
@@ -205,7 +228,7 @@ export default function DrillReportScreen() {
         ))}
       </Section>
 
-      <Section title="By home-room floor">
+      <Section title="By home-room floor" icon={Building2}>
         {report.byPlace.map((item) => (
           <View key={item.place ?? 'none'} className="gap-0.5">
             <Text className="font-semibold">{item.place ?? 'Home room not set'}</Text>
@@ -219,7 +242,7 @@ export default function DrillReportScreen() {
         </Text>
       </Section>
 
-      <Section title="Not accounted for">
+      <Section title="Not accounted for" icon={UserX}>
         {notAccounted.people.length === 0 && notAccounted.hiddenCount === 0 ? (
           <Text>Everyone expected was confirmed.</Text>
         ) : null}
@@ -235,7 +258,7 @@ export default function DrillReportScreen() {
         ) : null}
       </Section>
 
-      <Section title="Drill notification">
+      <Section title="Drill notification" icon={BellRing}>
         <Row label="Sent to phones" value={String(n.phones)} />
         <Row label="Accepted by Expo" value={String(n.accepted)} />
         <Row label="Handed to the phone service" value={String(n.delivered)} />
@@ -248,7 +271,7 @@ export default function DrillReportScreen() {
         </Text>
       </Section>
 
-      <Section title="Data quality">
+      <Section title="Data quality" icon={ClipboardList}>
         <Row label="Taps sent late (phone was offline)" value={String(quality.sentLate)} />
         <Row label="Confirmed without their own tap" value={String(quality.confirmedWithoutTap)} />
         <Row label="Tapped but never confirmed" value={String(quality.tappedNotConfirmed)} />

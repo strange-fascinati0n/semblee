@@ -10,6 +10,7 @@ import {
   type AlertSeverity,
 } from '@semblee/shared';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Send } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { ConfirmSheet } from '@/components/confirm-sheet';
@@ -114,6 +115,7 @@ export default function AlertDetail() {
       {active ? (
         <View className="gap-2">
           <Button
+            icon={Send}
             onPress={() => {
               setSeverity(alert.severity);
               setUpdating(true);
@@ -149,6 +151,7 @@ export default function AlertDetail() {
           textAlignVertical="top"
         />
         <Button
+          icon={Send}
           disabled={!message.trim() || update.isPending}
           onPress={() => update.mutate(undefined)}
         >

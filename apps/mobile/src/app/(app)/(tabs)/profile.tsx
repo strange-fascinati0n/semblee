@@ -3,7 +3,7 @@ import { ProfileBody } from '@/features/profile/profile-body';
 
 export default function Profile() {
   return (
-    <Screen scroll>
+    <Screen scroll title="Profile">
       <ProfileBody />
     </Screen>
   );
