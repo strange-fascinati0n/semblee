@@ -1,5 +1,12 @@
 import { HeaderHeightContext } from 'expo-router/react-navigation';
-import { createContext, useContext, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useRef,
+  type ComponentRef,
+  type ReactNode,
+} from 'react';
 import {
   KeyboardAvoidingView,
   RefreshControl,
@@ -9,10 +16,18 @@ import {
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui/text';
+import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
 /** Inside tabs the tab bar already sits above the navigation bar. */
 export const InsideTabs = createContext(false);
+
+/**
+ * The nearest scrolling screen, so the tour can bring a highlighted control into view: scrolls
+ * by `dy` from where the screen is now.
+ */
+export type ScrollRegistry = { scrollBy: (dy: number) => void };
+export const ScrollRegistryContext = createContext<ScrollRegistry | null>(null);
 
 type Props = {
   children: ReactNode;
@@ -57,9 +72,18 @@ export function Screen({
   title,
   subtitle,
 }: Props) {
+  const theme = useTheme();
   const insideTabs = useContext(InsideTabs);
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
   const showTitle = Boolean(title) && insideTabs;
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const offset = useRef(0);
+  const registry = useMemo<ScrollRegistry>(
+    () => ({
+      scrollBy: (dy) => scrollRef.current?.scrollTo({ y: Math.max(0, offset.current + dy) }),
+    }),
+    [],
+  );
   const safeEdges = edges ?? (insideTabs ? ['left', 'right'] : ['left', 'right', 'bottom']);
   return (
     <SafeAreaView edges={safeEdges} className="flex-1 bg-background">
@@ -71,18 +95,31 @@ export function Screen({
         keyboardVerticalOffset={headerHeight}
       >
         {scroll ? (
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerClassName={cn('grow gap-3 p-4', className)}
-            refreshControl={
-              onRefresh ? (
-                <RefreshControl refreshing={Boolean(refreshing)} onRefresh={onRefresh} />
-              ) : undefined
-            }
-          >
-            {showTitle ? <LargeTitle title={title!} subtitle={subtitle} padded={false} /> : null}
-            {children}
-          </ScrollView>
+          <ScrollRegistryContext.Provider value={registry}>
+            <ScrollView
+              ref={scrollRef}
+              scrollEventThrottle={64}
+              onScroll={(event) => {
+                offset.current = event.nativeEvent.contentOffset.y;
+              }}
+              keyboardShouldPersistTaps="handled"
+              contentContainerClassName={cn('grow gap-3 p-4', className)}
+              refreshControl={
+                onRefresh ? (
+                  <RefreshControl
+                    refreshing={Boolean(refreshing)}
+                    onRefresh={onRefresh}
+                    colors={[theme.brand]}
+                    progressBackgroundColor={theme.card}
+                    tintColor={theme.brand}
+                  />
+                ) : undefined
+              }
+            >
+              {showTitle ? <LargeTitle title={title!} subtitle={subtitle} padded={false} /> : null}
+              {children}
+            </ScrollView>
+          </ScrollRegistryContext.Provider>
         ) : (
           <View className={cn('flex-1', className)}>
             {showTitle ? <LargeTitle title={title!} subtitle={subtitle} padded /> : null}

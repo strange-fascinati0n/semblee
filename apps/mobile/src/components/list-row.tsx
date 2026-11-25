@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { AnimatedPressable } from '@/components/ui/animated-pressable';
 import { Text } from '@/components/ui/text';
 import { useTheme } from '@/lib/theme';
+import { CARD_CLASS, cardShadow } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
 const TILE = 32;
@@ -45,6 +46,9 @@ export function GroupItems({ children }: { children: ReactNode[] }) {
 
 /** 32dp rounded square, white icon on a solid theme color. */
 export function IconTile({ icon: Icon, color }: { icon: LucideIcon; color: string }) {
+  const theme = useTheme();
+  // Dark mode's lighter brand red needs a dark icon to stay readable.
+  const iconColor = color === theme.brand ? theme.onBrand : '#FFFFFF';
   return (
     <View
       className="items-center justify-center"
@@ -52,7 +56,7 @@ export function IconTile({ icon: Icon, color }: { icon: LucideIcon; color: strin
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Icon size={18} color="#FFFFFF" />
+      <Icon size={18} color={iconColor} />
     </View>
   );
 }
@@ -78,9 +82,13 @@ export function useGroupDivider(hasIcon: boolean) {
 /** Corner rounding for a row: its own card alone, flat in a section, first/last in a FlatList. */
 export function useGroupShape() {
   const group = useContext(GroupContext);
-  if (!group) return 'rounded-xl';
+  if (!group) return CARD_CLASS;
   if (!group.rounded) return '';
-  return cn(group.index === 0 && 'rounded-t-xl', group.index === group.count - 1 && 'rounded-b-xl');
+  return cn(
+    'border-x border-border',
+    group.index === 0 && 'rounded-t-card border-t',
+    group.index === group.count - 1 && 'rounded-b-card border-b',
+  );
 }
 
 type Props = {
@@ -114,11 +122,12 @@ export function ListRow({
   const theme = useTheme();
   const shape = useGroupShape();
   const divider = useGroupDivider(Boolean(icon));
+  const alone = !useContext(GroupContext);
   const className = cn('min-h-14 flex-row items-center gap-3 bg-card px-4 py-3', shape);
   const body = (
     <>
       {divider}
-      {icon ? <IconTile icon={icon} color={iconColor ?? theme.tileGray} /> : null}
+      {icon ? <IconTile icon={icon} color={iconColor ?? theme.brand} /> : null}
       <View className="flex-1 gap-0.5">
         <Text className={cn('font-semibold', titleClassName)}>{title}</Text>
         {subtitle ? <Text className="text-sm text-muted-foreground">{subtitle}</Text> : null}
@@ -135,7 +144,11 @@ export function ListRow({
   );
   if (!onPress) {
     return (
-      <View className={className} accessibilityLabel={accessibilityLabel}>
+      <View
+        className={className}
+        style={alone ? cardShadow(theme) : undefined}
+        accessibilityLabel={accessibilityLabel}
+      >
         {body}
       </View>
     );
@@ -146,6 +159,7 @@ export function ListRow({
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       className={cn(className, 'active:bg-accent')}
+      style={alone ? cardShadow(theme) : undefined}
     >
       {body}
     </AnimatedPressable>

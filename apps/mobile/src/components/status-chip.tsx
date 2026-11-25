@@ -4,7 +4,7 @@ import {
   CircleDashed,
   CircleHelp,
   Clock,
-  HeartPulse,
+  HandHelping,
   Minus,
   UserX,
   type LucideIcon,
@@ -34,7 +34,7 @@ export function statusColor(status: StatusKey, theme: Theme): string {
 /** One icon per status, always next to the text: the icon is extra, never the only signal. */
 export const STATUS_ICONS: Record<keyof typeof STATUS_LABELS, LucideIcon> = {
   missing: UserX,
-  needs_help: HeartPulse,
+  needs_help: HandHelping,
   overdue: Clock,
   found: Check,
   safe: Check,

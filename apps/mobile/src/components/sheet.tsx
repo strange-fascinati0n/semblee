@@ -104,7 +104,7 @@ export function Sheet({ open, onClose, title, children }: Props) {
         >
           <Animated.View style={[styles.panel, panel]}>
             <View
-              className="shrink rounded-t-2xl bg-card"
+              className="shrink rounded-t-[20px] bg-card"
               style={{ paddingBottom: Math.max(insets.bottom, 12) }}
             >
               <GestureDetector gesture={drag}>

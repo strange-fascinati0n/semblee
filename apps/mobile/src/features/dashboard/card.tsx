@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Button } from '@/components/ui/button';
+import { CARD_CLASS, cardShadow } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { useTheme } from '@/lib/theme';
 
@@ -22,12 +23,14 @@ export function DashCard({
         {Icon ? <Icon size={16} color={theme.muted} /> : null}
         <Text
           accessibilityRole="header"
-          className="flex-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground"
+          className="flex-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
         >
           {title}
         </Text>
       </View>
-      <View className="gap-3 rounded-xl bg-card p-4">{children}</View>
+      <View className={`gap-3 p-4 ${CARD_CLASS}`} style={cardShadow(theme)}>
+        {children}
+      </View>
     </View>
   );
 }

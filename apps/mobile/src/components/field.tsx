@@ -18,7 +18,7 @@ export function Field({ label, hint, icon: Icon, className, onFocus, onBlur, ...
       <View className="justify-center">
         <Input
           accessibilityLabel={label}
-          className={cn(className ?? 'h-12', Icon && 'pl-11', focused && 'border-2 border-ring')}
+          className={cn(className ?? 'h-12', Icon && 'pl-11', focused && 'border-2 border-brand')}
           onFocus={(event) => {
             setFocused(true);
             onFocus?.(event);

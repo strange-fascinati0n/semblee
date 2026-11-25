@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
@@ -27,17 +28,19 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
     progress.set(withTiming(active ? 1 : 0, FAST));
   }, [active, progress]);
   const fill = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(progress.value, [0, 1], [theme.card, theme.primary]),
+    backgroundColor: interpolateColor(progress.value, [0, 1], [theme.card, theme.brandTint]),
+    borderColor: interpolateColor(progress.value, [0, 1], [theme.border, theme.brand]),
   }));
   return (
     <AnimatedPressable
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       onPress={onPress}
-      className="min-h-12 justify-center rounded-full border border-border px-4"
+      className="min-h-12 flex-row items-center gap-1.5 rounded-full border px-4"
       style={fill}
     >
-      <Text className={cn('font-semibold', active && 'text-primary-foreground')}>{label}</Text>
+      {active ? <Check size={16} color={theme.brand} /> : null}
+      <Text className={cn('font-semibold', active && 'text-brand')}>{label}</Text>
     </AnimatedPressable>
   );
 }

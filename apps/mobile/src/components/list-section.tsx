@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { Children, isValidElement, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { GroupItems } from '@/components/list-row';
+import { CARD_CLASS, cardShadow } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
@@ -29,13 +30,16 @@ export function ListSection({ title, icon: Icon, footer, inset, children }: Prop
           {Icon ? <Icon size={16} color={theme.muted} /> : null}
           <Text
             accessibilityRole="header"
-            className="flex-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground"
+            className="flex-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
           >
             {title}
           </Text>
         </View>
       ) : null}
-      <View className={cn('overflow-hidden rounded-xl bg-card', inset && 'gap-3 p-4')}>
+      <View
+        className={cn('overflow-hidden', CARD_CLASS, inset && 'gap-3 p-4')}
+        style={cardShadow(theme)}
+      >
         {inset ? children : <GroupItems>{items}</GroupItems>}
       </View>
       {footer ? <Text className="px-1 text-sm text-muted-foreground">{footer}</Text> : null}
