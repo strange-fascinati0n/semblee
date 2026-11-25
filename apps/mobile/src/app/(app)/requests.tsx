@@ -7,6 +7,7 @@ import {
   type Point,
 } from '@semblee/shared';
 import { Stack } from 'expo-router';
+import { Check, Inbox } from 'lucide-react-native';
 import { useState } from 'react';
 import { Modal, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -79,7 +80,11 @@ export default function Requests() {
       ) : !list.data ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       ) : requests.length === 0 ? (
-        <Empty title="No requests" />
+        <Empty
+          title="No requests"
+          icon={Inbox}
+          hint="Meet-up point requests from advisers appear here."
+        />
       ) : (
         requests.map((item) => (
           <View key={item.id} className="gap-2 rounded-xl bg-card p-4">
@@ -90,6 +95,7 @@ export default function Requests() {
             {item.note ? <Text>{item.note}</Text> : null}
             <RequestSpot item={item} plan={map.plan} />
             <Button
+              icon={Check}
               disabled={review.isPending}
               onPress={() => review.mutate({ id: item.id, decision: 'approve' })}
             >

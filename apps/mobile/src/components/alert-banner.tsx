@@ -4,22 +4,14 @@ import {
   formatCountdown,
   formatTime,
   SEVERITY_META,
-  type AlertType,
 } from '@semblee/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import {
-  Activity,
-  ChevronDown,
-  ChevronUp,
-  Flame,
-  HeartPulse,
-  TriangleAlert,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { toast } from 'sonner-native';
+import { ALERT_ICONS } from '@/components/alert-icons';
 import { Field } from '@/components/field';
 import { Sheet } from '@/components/sheet';
 import { Button } from '@/components/ui/button';
@@ -28,13 +20,6 @@ import { errorMessage } from '@/lib/api';
 import { useLive } from '@/lib/live';
 import { sendOrQueue } from '@/lib/offline-queue';
 import { useTheme } from '@/lib/theme';
-
-const ICONS: Record<AlertType, LucideIcon> = {
-  fire: Flame,
-  earthquake: Activity,
-  medical: HeartPulse,
-  other: TriangleAlert,
-};
 
 function useNow(active: boolean) {
   const [now, setNow] = useState(() => Date.now());
@@ -82,7 +67,7 @@ export function AlertBanner() {
   }
 
   const severity = SEVERITY_META[alert.severity];
-  const Icon = ICONS[alert.type];
+  const Icon = ALERT_ICONS[alert.type];
   const title = `${ALERT_TYPE_LABELS[alert.type]} · ${severity.label}`.toUpperCase();
   const place = alert.targetBuildingName ? ` · ${alert.targetBuildingName}` : '';
   const my = live?.my;

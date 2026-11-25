@@ -1,5 +1,6 @@
 import { AnnouncementListResponse, formatDateTime } from '@semblee/shared';
 import { Stack } from 'expo-router';
+import { Megaphone } from 'lucide-react-native';
 import { View } from 'react-native';
 import { Screen } from '@/components/screen';
 import { Empty, ErrorState, Loading } from '@/components/states';
@@ -16,7 +17,7 @@ export default function Announcements() {
       ) : !list.data ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       ) : list.data.announcements.length === 0 ? (
-        <Empty title="No announcements" />
+        <Empty title="No announcements" icon={Megaphone} />
       ) : (
         list.data.announcements.map((item) => (
           <View key={item.id} className="gap-1 rounded-xl bg-card p-4">

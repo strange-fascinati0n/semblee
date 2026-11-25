@@ -5,12 +5,13 @@ import {
   type ClassItem,
 } from '@semblee/shared';
 import { Stack, useRouter } from 'expo-router';
+import { Plus, School, Users } from 'lucide-react-native';
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { z } from 'zod';
 import { Field } from '@/components/field';
 import { GradePicker } from '@/components/grade-picker';
-import { ListRow } from '@/components/list-row';
+import { ListGroupItem, ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
 import { Sheet } from '@/components/sheet';
 import { Empty, ErrorState, Loading } from '@/components/states';
@@ -19,8 +20,10 @@ import { Text } from '@/components/ui/text';
 import { api } from '@/lib/api';
 import { useApi, useSend } from '@/lib/hooks';
 import { useMe } from '@/lib/session';
+import { useTheme } from '@/lib/theme';
 
 export default function Classes() {
+  const theme = useTheme();
   const router = useRouter();
   const list = useApi(['classes'], '/api/classes', ClassListResponse);
   const teachers = useApi(['teachers'], '/api/teachers', TeacherListResponse);
@@ -72,14 +75,18 @@ export default function Classes() {
         <FlatList
           data={list.data.classes}
           keyExtractor={(item) => item.id}
-          contentContainerClassName="gap-2 p-4"
-          ListEmptyComponent={<Empty title="No classes yet" />}
-          renderItem={({ item }) => (
-            <ListRow
-              title={item.name}
-              subtitle={`${item.adviserName ?? 'No adviser'} · ${item.studentCount} students`}
-              onPress={() => setSelected(item)}
-            />
+          contentContainerClassName="p-4"
+          ListEmptyComponent={<Empty title="No classes yet" icon={School} />}
+          renderItem={({ item, index }) => (
+            <ListGroupItem index={index} count={list.data.classes.length}>
+              <ListRow
+                icon={School}
+                iconColor={theme.tileTeal}
+                title={item.name}
+                subtitle={`${item.adviserName ?? 'No adviser'} · ${item.studentCount} students`}
+                onPress={() => setSelected(item)}
+              />
+            </ListGroupItem>
           )}
         />
       )}
@@ -94,13 +101,14 @@ export default function Classes() {
             if (canAdd) create.mutate(undefined);
           }}
         />
-        <Button disabled={!canAdd} onPress={() => create.mutate(undefined)}>
+        <Button icon={Plus} disabled={!canAdd} onPress={() => create.mutate(undefined)}>
           <Text>Add class</Text>
         </Button>
       </Sheet>
       <Sheet open={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.name}>
         <Button
           variant="outline"
+          icon={Users}
           onPress={() => {
             const id = selected?.id;
             setSelected(null);

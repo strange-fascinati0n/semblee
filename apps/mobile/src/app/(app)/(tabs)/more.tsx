@@ -1,50 +1,113 @@
 import { useRouter, type Href } from 'expo-router';
+import {
+  Inbox,
+  Megaphone,
+  Phone,
+  PhoneForwarded,
+  School,
+  Settings,
+  User,
+  Users,
+  type LucideIcon,
+} from 'lucide-react-native';
+import { View } from 'react-native';
 import { ListRow } from '@/components/list-row';
+import { ListSection } from '@/components/list-section';
 import { Screen } from '@/components/screen';
 import { Text } from '@/components/ui/text';
 import { useLive } from '@/lib/live';
 import { useMe } from '@/lib/session';
-import { View } from 'react-native';
+import { useTheme, type Theme } from '@/lib/theme';
 
-const TEACHER: { title: string; href: Href }[] = [
-  { title: 'Announce', href: '/announce' },
-  { title: 'Hotlines', href: '/directory' },
-  { title: 'Profile', href: '/account' },
+type Item = { title: string; href: Href; icon: LucideIcon; color: (theme: Theme) => string };
+type Section = { title: string; items: Item[] };
+
+const REQUESTS: Item = {
+  title: 'Requests',
+  href: '/requests',
+  icon: Inbox,
+  color: (t) => t.tilePurple,
+};
+const TEACHERS: Item = {
+  title: 'Teachers',
+  href: '/teachers',
+  icon: Users,
+  color: (t) => t.tileTeal,
+};
+const CLASSES: Item = {
+  title: 'Classes',
+  href: '/classes',
+  icon: School,
+  color: (t) => t.tileTeal,
+};
+const ANNOUNCE: Item = {
+  title: 'Announce',
+  href: '/announce',
+  icon: Megaphone,
+  color: (t) => t.tilePurple,
+};
+const HOTLINES: Item = {
+  title: 'Hotlines',
+  href: '/directory',
+  icon: Phone,
+  color: (t) => t.tileGreen,
+};
+const HOTLINE_EDITOR: Item = {
+  title: 'Hotline editor',
+  href: '/hotline-editor',
+  icon: PhoneForwarded,
+  color: (t) => t.tileGreen,
+};
+const SETTINGS: Item = {
+  title: 'Settings',
+  href: '/settings',
+  icon: Settings,
+  color: (t) => t.tileGray,
+};
+const PROFILE: Item = { title: 'Profile', href: '/account', icon: User, color: (t) => t.tileGray };
+
+const TEACHER: Section[] = [
+  { title: 'School', items: [ANNOUNCE, HOTLINES] },
+  { title: 'You', items: [PROFILE] },
 ];
 
-const ADMIN: { title: string; href: Href }[] = [
-  { title: 'Requests', href: '/requests' },
-  { title: 'Teachers', href: '/teachers' },
-  { title: 'Classes', href: '/classes' },
-  { title: 'Announce', href: '/announce' },
-  { title: 'Hotline editor', href: '/hotline-editor' },
-  { title: 'Settings', href: '/settings' },
-  { title: 'Hotlines', href: '/directory' },
-  { title: 'Profile', href: '/account' },
+const ADMIN: Section[] = [
+  { title: 'Manage', items: [REQUESTS, TEACHERS, CLASSES] },
+  { title: 'School', items: [ANNOUNCE, HOTLINES, HOTLINE_EDITOR, SETTINGS] },
+  { title: 'You', items: [PROFILE] },
 ];
 
 export default function More() {
   const router = useRouter();
+  const theme = useTheme();
   const { data: me } = useMe();
   const { live } = useLive();
-  const items = me?.role === 'admin' ? ADMIN : TEACHER;
+  const sections = me?.role === 'admin' ? ADMIN : TEACHER;
+  const pending = live?.pendingRequests ?? 0;
   return (
-    <Screen scroll>
-      {items.map((item) => (
-        <ListRow
-          key={item.title}
-          title={item.title}
-          right={
-            item.title === 'Requests' && live?.pendingRequests ? (
-              <View className="min-w-7 items-center rounded-full bg-primary px-2 py-1">
-                <Text className="text-sm font-bold text-primary-foreground">
-                  {live.pendingRequests}
-                </Text>
-              </View>
-            ) : undefined
-          }
-          onPress={() => router.push(item.href)}
-        />
+    <Screen scroll title="More">
+      {sections.map((section) => (
+        <ListSection key={section.title} title={section.title}>
+          {section.items.map((item) => (
+            <ListRow
+              key={item.title}
+              title={item.title}
+              icon={item.icon}
+              iconColor={item.color(theme)}
+              accessibilityLabel={
+                item === REQUESTS && pending ? `Requests, ${pending} pending` : undefined
+              }
+              value={
+                item === REQUESTS && pending ? (
+                  <View className="min-w-7 items-center rounded-full bg-primary px-2 py-1">
+                    <Text className="text-sm font-bold text-primary-foreground">{pending}</Text>
+                  </View>
+                ) : undefined
+              }
+              onPress={() => router.push(item.href)}
+            />
+          ))}
+        </ListSection>
       ))}
     </Screen>
   );

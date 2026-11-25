@@ -1,7 +1,9 @@
 import { EvacuationArea, OkResponse, SettingsResponse } from '@semblee/shared';
 import { Stack } from 'expo-router';
+import { Clock, MapPin, Save } from 'lucide-react-native';
 import { useState } from 'react';
 import { Field } from '@/components/field';
+import { ListSection } from '@/components/list-section';
 import { Screen } from '@/components/screen';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -30,22 +32,30 @@ export default function Settings() {
   return (
     <Screen scroll>
       <Stack.Screen options={{ title: 'Settings' }} />
-      <Field
-        label="Check-in interval (minutes)"
-        keyboardType="number-pad"
-        value={minutes}
-        onChangeText={setTyped}
-        hint="School-wide. Students are Overdue after this long with no check-in."
-      />
-      <Field
-        label="Evacuation area"
-        value={area}
-        onChangeText={setTypedArea}
-        maxLength={40}
-        returnKeyType="done"
-        hint="Used in alert messages, e.g. “Go to the school grounds.”"
-      />
-      <Button disabled={!valid || save.isPending} onPress={() => save.mutate(undefined)}>
+      <ListSection title="Check-ins" icon={Clock} inset>
+        <Field
+          label="Check-in interval (minutes)"
+          keyboardType="number-pad"
+          value={minutes}
+          onChangeText={setTyped}
+          hint="School-wide. Students are Overdue after this long with no check-in."
+        />
+      </ListSection>
+      <ListSection title="Evacuation" icon={MapPin} inset>
+        <Field
+          label="Evacuation area"
+          value={area}
+          onChangeText={setTypedArea}
+          maxLength={40}
+          returnKeyType="done"
+          hint="Used in alert messages, e.g. “Go to the school grounds.”"
+        />
+      </ListSection>
+      <Button
+        icon={Save}
+        disabled={!valid || save.isPending}
+        onPress={() => save.mutate(undefined)}
+      >
         <Text>Save</Text>
       </Button>
     </Screen>

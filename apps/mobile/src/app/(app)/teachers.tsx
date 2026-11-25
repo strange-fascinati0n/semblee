@@ -8,13 +8,14 @@ import {
   type TeacherItem,
 } from '@semblee/shared';
 import { Stack } from 'expo-router';
+import { KeyRound, Plus, User, UserX } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { Field } from '@/components/field';
 import { FilterRow } from '@/components/filter-row';
 import { GradePicker } from '@/components/grade-picker';
-import { ListRow } from '@/components/list-row';
+import { ListGroupItem, ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
 import { Sheet } from '@/components/sheet';
 import { Empty, ErrorState, Loading } from '@/components/states';
@@ -25,8 +26,10 @@ import { AccountResultSheet } from '@/features/accounts/account-result-sheet';
 import { api } from '@/lib/api';
 import { useApi, useSend } from '@/lib/hooks';
 import { useMe } from '@/lib/session';
+import { useTheme } from '@/lib/theme';
 
 export default function Teachers() {
+  const theme = useTheme();
   const list = useApi(['teachers'], '/api/teachers', TeacherListResponse);
   const classes = useApi(['classes'], '/api/classes', ClassListResponse);
   const [search, setSearch] = useState('');
@@ -140,17 +143,21 @@ export default function Teachers() {
         <FlatList
           data={teachers}
           keyExtractor={(item) => item.id}
-          contentContainerClassName="gap-2 p-4"
+          contentContainerClassName="p-4"
           keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={<Empty title="No teachers yet" />}
-          renderItem={({ item }) => (
-            <ListRow
-              title={item.displayName}
-              subtitle={`${item.username} · ${item.className ?? 'No class'} · ${
-                item.active ? 'Active' : 'Turned off'
-              }`}
-              onPress={item.active ? () => setSelected(item) : undefined}
-            />
+          ListEmptyComponent={<Empty title="No teachers yet" icon={User} />}
+          renderItem={({ item, index }) => (
+            <ListGroupItem index={index} count={teachers.length}>
+              <ListRow
+                icon={User}
+                iconColor={item.active ? theme.tileTeal : theme.tileGray}
+                title={item.displayName}
+                subtitle={`${item.username} · ${item.className ?? 'No class'} · ${
+                  item.active ? 'Active' : 'Turned off'
+                }`}
+                onPress={item.active ? () => setSelected(item) : undefined}
+              />
+            </ListGroupItem>
           )}
         />
       )}
@@ -180,7 +187,7 @@ export default function Teachers() {
             />
           </>
         ) : null}
-        <Button disabled={!canAdd} onPress={() => create.mutate(undefined)}>
+        <Button icon={Plus} disabled={!canAdd} onPress={() => create.mutate(undefined)}>
           <Text>Add teacher</Text>
         </Button>
       </Sheet>
@@ -192,12 +199,13 @@ export default function Teachers() {
       >
         <Button
           variant="outline"
+          icon={KeyRound}
           disabled={reset.isPending}
           onPress={() => selected && reset.mutate(selected.id)}
         >
           <Text>Reset password</Text>
         </Button>
-        <Button variant="outline" onPress={() => setDeactivating(true)}>
+        <Button variant="outline" icon={UserX} onPress={() => setDeactivating(true)}>
           <Text>Deactivate</Text>
         </Button>
       </Sheet>

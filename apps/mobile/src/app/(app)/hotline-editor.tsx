@@ -1,11 +1,13 @@
 import { formatPhone, HotlineListResponse, OkResponse, type HotlineItem } from '@semblee/shared';
 import { Stack } from 'expo-router';
-import { ArrowDown, ArrowUp } from 'lucide-react-native';
+import { Archive, ArrowDown, ArrowUp, Phone, Plus, Save } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { Field } from '@/components/field';
 import { ListRow } from '@/components/list-row';
+import { ListSection } from '@/components/list-section';
+import { AnimatedPressable } from '@/components/ui/animated-pressable';
 import { Screen } from '@/components/screen';
 import { Sheet } from '@/components/sheet';
 import { Empty, ErrorState, Loading } from '@/components/states';
@@ -57,7 +59,7 @@ export default function HotlineEditor() {
   return (
     <Screen scroll>
       <Stack.Screen options={{ title: 'Hotline editor' }} />
-      <Button onPress={() => setForm(BLANK)}>
+      <Button icon={Plus} onPress={() => setForm(BLANK)}>
         <Text>Add hotline</Text>
       </Button>
       {list.isPending ? (
@@ -65,48 +67,52 @@ export default function HotlineEditor() {
       ) : !list.data ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       ) : hotlines.length === 0 ? (
-        <Empty title="No hotlines yet." />
+        <Empty title="No hotlines yet." icon={Phone} hint="Add the school's emergency numbers." />
       ) : (
-        hotlines.map((item, index) => (
-          <ListRow
-            key={item.id}
-            title={item.name}
-            subtitle={formatPhone(item.number)}
-            onPress={() =>
-              setForm({
-                id: item.id,
-                name: item.name,
-                number: item.number,
-                description: item.description ?? '',
-              })
-            }
-            right={
-              <View className="flex-row">
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Move ${item.name} up`}
-                  className="h-12 w-12 items-center justify-center"
-                  disabled={index === 0}
-                  onPress={() => move(index, -1)}
-                >
-                  <ArrowUp color={index === 0 ? theme.border : theme.text} size={20} />
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Move ${item.name} down`}
-                  className="h-12 w-12 items-center justify-center"
-                  disabled={index === hotlines.length - 1}
-                  onPress={() => move(index, 1)}
-                >
-                  <ArrowDown
-                    color={index === hotlines.length - 1 ? theme.border : theme.text}
-                    size={20}
-                  />
-                </Pressable>
-              </View>
-            }
-          />
-        ))
+        <ListSection footer="Everyone sees them in this order.">
+          {hotlines.map((item, index) => (
+            <ListRow
+              key={item.id}
+              icon={Phone}
+              iconColor={theme.tileGreen}
+              title={item.name}
+              subtitle={formatPhone(item.number)}
+              onPress={() =>
+                setForm({
+                  id: item.id,
+                  name: item.name,
+                  number: item.number,
+                  description: item.description ?? '',
+                })
+              }
+              right={
+                <View className="flex-row">
+                  <AnimatedPressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Move ${item.name} up`}
+                    className="h-12 w-12 items-center justify-center"
+                    disabled={index === 0}
+                    onPress={() => move(index, -1)}
+                  >
+                    <ArrowUp color={index === 0 ? theme.border : theme.text} size={20} />
+                  </AnimatedPressable>
+                  <AnimatedPressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Move ${item.name} down`}
+                    className="h-12 w-12 items-center justify-center"
+                    disabled={index === hotlines.length - 1}
+                    onPress={() => move(index, 1)}
+                  >
+                    <ArrowDown
+                      color={index === hotlines.length - 1 ? theme.border : theme.text}
+                      size={20}
+                    />
+                  </AnimatedPressable>
+                </View>
+              }
+            />
+          ))}
+        </ListSection>
       )}
       <Sheet
         open={Boolean(form) && !archiving}
@@ -130,13 +136,14 @@ export default function HotlineEditor() {
           onChangeText={(description) => setForm((old) => old && { ...old, description })}
         />
         <Button
+          icon={Save}
           disabled={!form?.name.trim() || !form?.number.trim() || save.isPending}
           onPress={() => form && save.mutate(form)}
         >
           <Text>Save</Text>
         </Button>
         {form?.id ? (
-          <Button variant="outline" onPress={() => setArchiving(true)}>
+          <Button variant="outline" icon={Archive} onPress={() => setArchiving(true)}>
             <Text>Archive</Text>
           </Button>
         ) : null}
