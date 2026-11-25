@@ -102,3 +102,28 @@ describe('can', () => {
     expect(can(student, 'location.view', scope, { alertActive: true })).toBe(false);
   });
 });
+
+describe('dashboard.view permission', () => {
+  const student = { id: 's', role: 'student' as const };
+  const teacher = { id: 't', role: 'teacher' as const, classId: 'c1' };
+  const admin = { id: 'a', role: 'admin' as const };
+
+  it('students never', () => {
+    expect(can(student, 'dashboard.view')).toBe(false);
+    expect(can(student, 'dashboard.view', { kind: 'class', classId: 'c1' })).toBe(false);
+  });
+
+  it('teachers only their own class', () => {
+    expect(can(teacher, 'dashboard.view')).toBe(true);
+    expect(can(teacher, 'dashboard.view', { kind: 'class', classId: 'c1' })).toBe(true);
+    expect(can(teacher, 'dashboard.view', { kind: 'class', classId: 'c2' })).toBe(false);
+    expect(
+      can({ ...teacher, classId: null }, 'dashboard.view', { kind: 'class', classId: 'c1' }),
+    ).toBe(false);
+  });
+
+  it('admins the whole school', () => {
+    expect(can(admin, 'dashboard.view', { kind: 'all' })).toBe(true);
+    expect(can(admin, 'dashboard.view', { kind: 'class', classId: 'c2' })).toBe(true);
+  });
+});
