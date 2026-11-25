@@ -266,6 +266,7 @@ describe('homeCards', () => {
   it('admin: full dashboard; requests only when pending', () => {
     expect(homeCards('admin', { ...calm, hasClasses: true })).toEqual([
       'all_clear',
+      'messages',
       'today',
       'trend',
       'classes',
@@ -280,12 +281,17 @@ describe('homeCards', () => {
   });
 
   it('admin with no classes gets the empty state', () => {
-    expect(homeCards('admin', { ...calm, hasClasses: false })).toEqual(['all_clear', 'no_classes']);
+    expect(homeCards('admin', { ...calm, hasClasses: false })).toEqual([
+      'all_clear',
+      'messages',
+      'no_classes',
+    ]);
   });
 
   it('teacher with and without a class', () => {
     expect(homeCards('teacher', { ...calm, hasClass: true })).toEqual([
       'all_clear',
+      'messages',
       'today',
       'trend',
       'attention',
@@ -294,6 +300,7 @@ describe('homeCards', () => {
     ]);
     expect(homeCards('teacher', { ...calm, hasClass: false })).toEqual([
       'all_clear',
+      'messages',
       'no_class',
       'school',
     ]);

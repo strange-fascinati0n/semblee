@@ -7,6 +7,7 @@ import {
 } from '@semblee/shared';
 import { useRouter, type Href } from 'expo-router';
 import { MapPin, Phone, UserRound } from 'lucide-react-native';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { HotlineRow } from '@/components/hotline-row';
 import { ListRow } from '@/components/list-row';
@@ -14,6 +15,7 @@ import { ListSection } from '@/components/list-section';
 import { Loading } from '@/components/states';
 import { StatusChip } from '@/components/status-chip';
 import { Text } from '@/components/ui/text';
+import { ReplySheet } from '@/features/chat/reply-sheet';
 import { AnnouncementCard } from '@/features/summary/summary-list';
 import { useApi } from '@/lib/hooks';
 import { useLive } from '@/lib/live';
@@ -54,7 +56,15 @@ function LatestAnnouncement() {
     AnnouncementListResponse,
   );
   const latest = list.data?.announcements[0];
-  if (latest) return <AnnouncementCard announcement={latest} />;
+  const [replying, setReplying] = useState(false);
+  if (latest) {
+    return (
+      <>
+        <AnnouncementCard announcement={latest} onReply={() => setReplying(true)} />
+        <ReplySheet announcement={replying ? latest : null} onClose={() => setReplying(false)} />
+      </>
+    );
+  }
   return (
     <DashCard title="Latest announcement">
       {list.isPending ? (

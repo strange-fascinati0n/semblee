@@ -7,7 +7,7 @@ import {
   type SummaryFilter,
 } from '@semblee/shared';
 import { useRouter } from 'expo-router';
-import { Megaphone, School, ShieldCheck } from 'lucide-react-native';
+import { Megaphone, Reply, School, ShieldCheck } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { FilterRow } from '@/components/filter-row';
@@ -65,21 +65,38 @@ export function AllClearCard({
 }
 
 /** The newest announcement a student can see. */
-export function AnnouncementCard({ announcement }: { announcement: AnnouncementItem }) {
+export function AnnouncementCard({
+  announcement,
+  onReply,
+  heading = true,
+}: {
+  announcement: AnnouncementItem;
+  /** "Latest announcement" above it; off in the full list. */
+  heading?: boolean;
+  /** Students only: a private reply to the sender. Not shown during an alert. */
+  onReply?: () => void;
+}) {
   const theme = useTheme();
   return (
     <View className="gap-1 rounded-xl bg-card p-4">
-      <View className="flex-row items-center gap-2">
-        <Megaphone size={18} color={theme.text} />
-        <Text accessibilityRole="header" className="flex-1 font-bold">
-          Latest announcement
-        </Text>
-      </View>
+      {heading ? (
+        <View className="flex-row items-center gap-2">
+          <Megaphone size={18} color={theme.text} />
+          <Text accessibilityRole="header" className="flex-1 font-bold">
+            Latest announcement
+          </Text>
+        </View>
+      ) : null}
       <Text className="text-sm text-muted-foreground">
         {announcement.className} · {announcement.senderName} ·{' '}
         {formatDateTime(announcement.createdAt)}
       </Text>
       <Text>{announcement.text}</Text>
+      {onReply ? (
+        <Button variant="outline" icon={Reply} className="mt-2 self-start" onPress={onReply}>
+          <Text>Reply</Text>
+        </Button>
+      ) : null}
     </View>
   );
 }
