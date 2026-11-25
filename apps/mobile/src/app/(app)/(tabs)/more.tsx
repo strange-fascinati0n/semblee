@@ -6,6 +6,7 @@ import {
   Phone,
   School,
   Settings,
+  Sparkles,
   SquarePen,
   User,
   Users,
@@ -17,11 +18,18 @@ import { ListSection } from '@/components/list-section';
 import { MessagesRow } from '@/features/chat/messages-row';
 import { Screen } from '@/components/screen';
 import { Text } from '@/components/ui/text';
+import { useTour } from '@/features/tour/tour-provider';
 import { useLive } from '@/lib/live';
 import { useMe } from '@/lib/session';
 import { useTheme, type Theme } from '@/lib/theme';
 
-type Item = { title: string; href: Href; icon: LucideIcon; color: (theme: Theme) => string };
+type Item = {
+  title: string;
+  /** A screen to open, or 'tour' for the App tour. */
+  href: Href | 'tour';
+  icon: LucideIcon;
+  color: (theme: Theme) => string;
+};
 type Section = { title: string; items: Item[] };
 
 const REQUESTS: Item = {
@@ -73,16 +81,17 @@ const SETTINGS: Item = {
   color: (t) => t.brand,
 };
 const PROFILE: Item = { title: 'Profile', href: '/account', icon: User, color: (t) => t.brand };
+const TOUR: Item = { title: 'App tour', href: 'tour', icon: Sparkles, color: (t) => t.brand };
 
 const TEACHER: Section[] = [
   { title: 'School', items: [ANNOUNCE, HOTLINES] },
-  { title: 'You', items: [PROFILE] },
+  { title: 'You', items: [PROFILE, TOUR] },
 ];
 
 const ADMIN: Section[] = [
   { title: 'Manage', items: [REQUESTS, REPORTED, TEACHERS, CLASSES] },
   { title: 'School', items: [ANNOUNCE, HOTLINES, HOTLINE_EDITOR, SETTINGS] },
-  { title: 'You', items: [PROFILE] },
+  { title: 'You', items: [PROFILE, TOUR] },
 ];
 
 export default function More() {
@@ -90,6 +99,7 @@ export default function More() {
   const theme = useTheme();
   const { data: me } = useMe();
   const { live } = useLive();
+  const tour = useTour();
   const sections = me?.role === 'admin' ? ADMIN : TEACHER;
   const pending = live?.pendingRequests ?? 0;
   return (
@@ -113,7 +123,7 @@ export default function More() {
                   </View>
                 ) : undefined
               }
-              onPress={() => router.push(item.href)}
+              onPress={() => (item.href === 'tour' ? tour.start() : router.push(item.href))}
             />
           ))}
         </ListSection>

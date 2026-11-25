@@ -1,5 +1,6 @@
-import { can } from '@semblee/shared';
+import { can, type TabName } from '@semblee/shared';
 import { Tabs } from 'expo-router';
+import { PlatformPressable } from 'expo-router/react-navigation';
 import {
   Bell,
   Ellipsis,
@@ -12,7 +13,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { AppState, View, type ColorValue } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -25,6 +26,7 @@ import { AlertBanner } from '@/components/alert-banner';
 import { AlertsOffBar, OfflineBar } from '@/components/banners';
 import { DrillBanner } from '@/components/drill-banner';
 import { InsideTabs } from '@/components/screen';
+import { TourTarget } from '@/features/tour/tour-target';
 import { useLive } from '@/lib/live';
 import { haptic, PRESS_SPRING } from '@/lib/motion';
 import { notificationsAllowed } from '@/lib/notifications';
@@ -60,6 +62,27 @@ const icon = (Icon: LucideIcon) =>
   function TabBarIcon(props: { color: ColorValue; size: number; focused: boolean }) {
     return <TabIcon Icon={Icon} {...props} />;
   };
+
+/** The real tab button, wrapped so the tour can find and highlight it. */
+const buttons = new Map<TabName, (props: ComponentProps<typeof PlatformPressable>) => ReactNode>();
+function tourButton(name: TabName) {
+  let button = buttons.get(name);
+  if (!button) {
+    button = function TabButton(props) {
+      return (
+        <TourTarget id={`tab.${name}`} style={{ flex: 1 }}>
+          <PlatformPressable {...props} />
+        </TourTarget>
+      );
+    };
+    buttons.set(name, button);
+  }
+  return button;
+}
+
+/** Hidden tabs keep `href: null`; visible ones get the tour wrapper (the two can't mix). */
+const show = (name: TabName, visible: boolean) =>
+  visible ? { tabBarButton: tourButton(name) } : { href: null };
 
 export const unstable_settings = { initialRouteName: 'home' };
 
@@ -103,18 +126,24 @@ export default function TabsLayout() {
             tabBarStyle: { backgroundColor: theme.card, borderTopColor: theme.border },
           }}
         >
-          <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: icon(House) }} />
+          <Tabs.Screen
+            name="home"
+            options={{ title: 'Home', tabBarIcon: icon(House), ...show('home', true) }}
+          />
           <Tabs.Screen
             name="alerts"
-            options={{ title: 'Alerts', tabBarIcon: icon(Bell), href: isAdmin ? undefined : null }}
+            options={{ title: 'Alerts', tabBarIcon: icon(Bell), ...show('alerts', isAdmin) }}
           />
-          <Tabs.Screen name="map" options={{ title: 'Map', tabBarIcon: icon(MapIcon) }} />
+          <Tabs.Screen
+            name="map"
+            options={{ title: 'Map', tabBarIcon: icon(MapIcon), ...show('map', true) }}
+          />
           <Tabs.Screen
             name="my-class"
             options={{
               title: 'My Class',
               tabBarIcon: icon(Users),
-              href: isTeacher ? undefined : null,
+              ...show('my-class', isTeacher),
             }}
           />
           <Tabs.Screen
@@ -124,7 +153,7 @@ export default function TabsLayout() {
               tabBarIcon: icon(Footprints),
               // Drills are always blue, never the brand red.
               tabBarActiveTintColor: theme.drillLine,
-              href: isStudent ? null : undefined,
+              ...show('drills', !isStudent),
             }}
           />
           <Tabs.Screen
@@ -132,7 +161,7 @@ export default function TabsLayout() {
             options={{
               title: 'Hotlines',
               tabBarIcon: icon(Phone),
-              href: isStudent ? undefined : null,
+              ...show('hotlines', isStudent),
             }}
           />
           <Tabs.Screen
@@ -140,7 +169,7 @@ export default function TabsLayout() {
             options={{
               title: 'Messages',
               tabBarIcon: icon(MessageCircle),
-              href: isStudent ? undefined : null,
+              ...show('messages', isStudent),
               tabBarBadge: live?.unreadMessages ? live.unreadMessages : undefined,
             }}
           />
@@ -149,7 +178,7 @@ export default function TabsLayout() {
             options={{
               title: 'Profile',
               tabBarIcon: icon(User),
-              href: isStudent ? undefined : null,
+              ...show('profile', isStudent),
             }}
           />
           <Tabs.Screen
@@ -157,7 +186,7 @@ export default function TabsLayout() {
             options={{
               title: 'More',
               tabBarIcon: icon(Ellipsis),
-              href: isStudent ? null : undefined,
+              ...show('more', !isStudent),
               // Staff read messages from More, so its badge counts both.
               tabBarBadge: (live?.pendingRequests ?? 0) + (live?.unreadMessages ?? 0) || undefined,
             }}

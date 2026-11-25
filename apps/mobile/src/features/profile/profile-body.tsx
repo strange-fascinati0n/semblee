@@ -12,6 +12,7 @@ import {
   Phone,
   Save,
   Smartphone,
+  Sparkles,
   Sun,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -29,6 +30,7 @@ import {
   EMPTY_CONTACT,
   type ContactForm,
 } from '@/features/profile/contact-fields';
+import { useOptionalTour } from '@/features/tour/tour-provider';
 import { api } from '@/lib/api';
 import { useApi, useSend } from '@/lib/hooks';
 import { haptic } from '@/lib/motion';
@@ -46,6 +48,8 @@ export function ProfileBody() {
   const router = useRouter();
   const { data: me } = useMe();
   const colors = useTheme();
+  // Profile also opens from More for staff, where More has its own App tour row.
+  const tour = useOptionalTour();
   const contact = useApi(['contact'], '/api/me/contact', MaybeContactResponse);
   const [theme, setTheme] = useState<ThemeChoice>('system');
   const [allowed, setAllowed] = useState<boolean | null>(null);
@@ -135,6 +139,12 @@ export function ProfileBody() {
           </Card>
         ))}
       </View>
+
+      {me?.role === 'student' && tour ? (
+        <ListSection title="Help">
+          <ListRow icon={Sparkles} title="App tour" onPress={tour.start} />
+        </ListSection>
+      ) : null}
 
       <ListSection title="About SEMBLEE" icon={Info} inset>
         <Text className="text-sm text-muted-foreground">
