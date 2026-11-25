@@ -1,5 +1,15 @@
-import { Pressable, ScrollView, View } from 'react-native';
+import { useEffect } from 'react';
+import { ScrollView, View } from 'react-native';
+import {
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { AnimatedPressable } from '@/components/ui/animated-pressable';
 import { Text } from '@/components/ui/text';
+import { FAST, haptic } from '@/lib/motion';
+import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
 type Props<T extends string> = {
@@ -10,26 +20,40 @@ type Props<T extends string> = {
   wrap?: boolean;
 };
 
+function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  const theme = useTheme();
+  const progress = useSharedValue(active ? 1 : 0);
+  useEffect(() => {
+    progress.set(withTiming(active ? 1 : 0, FAST));
+  }, [active, progress]);
+  const fill = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(progress.value, [0, 1], [theme.card, theme.primary]),
+  }));
+  return (
+    <AnimatedPressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      onPress={onPress}
+      className="min-h-12 justify-center rounded-full border border-border px-4"
+      style={fill}
+    >
+      <Text className={cn('font-semibold', active && 'text-primary-foreground')}>{label}</Text>
+    </AnimatedPressable>
+  );
+}
+
 export function FilterRow<T extends string>({ options, value, onChange, wrap }: Props<T>) {
-  const chips = options.map((option) => {
-    const active = option.value === value;
-    return (
-      <Pressable
-        key={option.value}
-        accessibilityRole="button"
-        accessibilityState={{ selected: active }}
-        onPress={() => onChange(option.value)}
-        className={cn(
-          'min-h-12 justify-center rounded-full border border-border px-4',
-          active ? 'bg-primary' : 'bg-card',
-        )}
-      >
-        <Text className={cn('font-semibold', active && 'text-primary-foreground')}>
-          {option.label}
-        </Text>
-      </Pressable>
-    );
-  });
+  const chips = options.map((option) => (
+    <Chip
+      key={option.value}
+      label={option.label}
+      active={option.value === value}
+      onPress={() => {
+        if (option.value !== value) haptic.selection();
+        onChange(option.value);
+      }}
+    />
+  ));
   if (wrap) return <View className="flex-row flex-wrap gap-2">{chips}</View>;
   return (
     <ScrollView

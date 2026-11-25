@@ -1,7 +1,12 @@
+import { AnimatedPressable } from '@/components/ui/animated-pressable';
 import { TextClassContext } from '@/components/ui/text';
+import { haptic as haptics, type HapticKind } from '@/lib/motion';
+import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Platform, Pressable } from 'react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import type { ComponentProps } from 'react';
+import { Platform } from 'react-native';
 
 const buttonVariants = cva(
   cn(
@@ -88,18 +93,55 @@ const buttonTextVariants = cva(
   },
 );
 
-type ButtonProps = React.ComponentProps<typeof Pressable> &
-  React.RefAttributes<typeof Pressable> &
-  VariantProps<typeof buttonVariants>;
+type ButtonProps = ComponentProps<typeof AnimatedPressable> &
+  VariantProps<typeof buttonVariants> & {
+    /** Drawn at 20dp left of the label, in the label's color unless iconColor says otherwise. */
+    icon?: LucideIcon;
+    iconColor?: string;
+    /** Off by default: only key actions buzz. Fires before onPress, so nothing waits. */
+    haptic?: HapticKind;
+  };
 
-function Button({ className, variant, size, ...props }: ButtonProps) {
+function Button({
+  className,
+  variant,
+  size,
+  icon: Icon,
+  iconColor,
+  haptic,
+  onPress,
+  children,
+  ...props
+}: ButtonProps) {
+  const theme = useTheme();
+  const color =
+    iconColor ??
+    (variant === 'destructive'
+      ? '#FFFFFF'
+      : !variant || variant === 'default'
+        ? theme.onPrimary
+        : theme.text);
   return (
     <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
-      <Pressable
+      <AnimatedPressable
         className={cn(props.disabled && 'opacity-50', buttonVariants({ variant, size }), className)}
         role="button"
+        onPress={
+          onPress &&
+          ((event) => {
+            if (haptic) haptics[haptic]();
+            onPress(event);
+          })
+        }
         {...props}
-      />
+      >
+        {(state) => (
+          <>
+            {Icon ? <Icon size={20} color={color} /> : null}
+            {typeof children === 'function' ? children(state) : children}
+          </>
+        )}
+      </AnimatedPressable>
     </TextClassContext.Provider>
   );
 }

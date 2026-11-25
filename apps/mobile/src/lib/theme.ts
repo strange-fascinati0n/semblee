@@ -35,6 +35,14 @@ export const lightTheme = {
   danger: '#C62828',
   /** Drill-blue chart lines; dark mode needs a lighter blue to stand out from the card. */
   drillLine: '#1565C0',
+  /** Icon tiles: white icon on a solid color. Red and drill blue stay reserved for their meaning. */
+  tileGray: '#5A6470',
+  tileGreen: '#2E7D32',
+  tilePurple: '#6A1B9A',
+  tileTeal: '#00796B',
+  /** "All clear" card: soft green fill, green text that keeps 4.5:1 on it. */
+  safeTint: '#E8F5E9',
+  safeText: '#2E7D32',
 };
 
 export const darkTheme: typeof lightTheme = {
@@ -53,6 +61,13 @@ export const darkTheme: typeof lightTheme = {
   mapLine: '#262D35',
   danger: '#EF9A9A',
   drillLine: '#64B5F6',
+  tileGray: '#5A6470',
+  tileGreen: '#2E7D32',
+  tilePurple: '#6A1B9A',
+  tileTeal: '#00796B',
+  safeTint: '#16291B',
+  /** #2E7D32 only reaches 3.2:1 on dark cards, so dark mode uses a lighter green. */
+  safeText: '#81C784',
 };
 
 export type Theme = typeof lightTheme;
