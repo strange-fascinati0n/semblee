@@ -91,6 +91,7 @@ export default function AlertDetail() {
   if (stats.isPending) {
     return (
       <Screen>
+        <Stack.Screen options={{ title: 'Alert' }} />
         <Loading />
       </Screen>
     );
@@ -135,9 +136,12 @@ export default function AlertDetail() {
               icon={HAZARD_ICONS[report.type]}
               iconColor={theme.tileGray}
               title={HAZARD_TYPE_LABELS[report.type]}
-              subtitle={[report.where, report.reporterName].filter(Boolean).join(' · ')}
               onPress={() => router.push(`/hazard/${report.id}` as Href)}
-            />
+            >
+              <Text className="text-sm text-muted-foreground" numberOfLines={2}>
+                {[report.where, report.reporterName].filter(Boolean).join(' · ')}
+              </Text>
+            </ListRow>
           ))}
         </ListSection>
       ) : null}

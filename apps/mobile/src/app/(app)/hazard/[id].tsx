@@ -111,6 +111,7 @@ export default function HazardReport() {
   if (detail.isPending) {
     return (
       <Screen>
+        <Stack.Screen options={{ title: 'Hazard report' }} />
         <Loading />
       </Screen>
     );

@@ -105,10 +105,11 @@ export default function AlertNew() {
     <Screen scroll>
       <Stack.Screen options={{ title: 'Trigger alert' }} />
       {report ? (
-        <Callout
-          icon={TriangleAlert}
-          title={`From a hazard report by ${report.reporterName ?? 'a reporter'}: ${report.where}`}
-        />
+        <Callout icon={TriangleAlert} title="From a hazard report">
+          <Text numberOfLines={3}>
+            {report.reporterName ? `${report.reporterName}: ${report.where}` : report.where}
+          </Text>
+        </Callout>
       ) : null}
       <Heading icon={Siren} text="Type" />
       <View className="flex-row flex-wrap gap-2">

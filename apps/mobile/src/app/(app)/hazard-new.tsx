@@ -1,5 +1,6 @@
 import {
   can,
+  formatPhone,
   HAZARD_SHORT_LABELS,
   HAZARD_TYPES,
   HazardCreatedResponse,
@@ -87,7 +88,7 @@ export default function HazardNew() {
       accessibilityLabel={`Call ${hotline.name}`}
       onPress={() => void callHotline(hotline)}
     >
-      <Text>Call {hotline.number}</Text>
+      <Text>Call {formatPhone(hotline.number)}</Text>
     </Button>
   ) : null;
 
