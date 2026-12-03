@@ -105,6 +105,8 @@ Delivery is usually seconds but not guaranteed. Battery saver, phone-maker restr
 
 iPhone support (Apple account), distribution to student phones (Play Store or managed install), a preview setup, backups and restore, wiping production test data, setting `APP_STAGE=live`, and replacing the consent placeholder after the school reviews it.
 
+Before launch: wipe test data. Production test data includes `hazard_report` rows (they reference users, classes and alerts, so delete them before those).
+
 ## Test results so far
 
 - 2026-11-06, emulator with the production APK: a TEST alert arrived with the app closed, and tapping it opened the banner. Delivery time was not measured. Run with `npx tsx scripts/test-alert.ts` in `apps/api`, which waits 30 s so one device can receive with the app closed. Swipe the app away; a force-stopped app gets no push. `npx tsx scripts/test-ring.ts` does the same for a ring, signed in as the adviser.

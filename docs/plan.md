@@ -38,6 +38,8 @@ Nothing waiting.
 
 ## Shipped
 
+- Hazard reports: students and advisers report a hazard (type, building and floor from the map, where, note) from Hotlines, Home or More; admins review them (Hazard reports in More, a Home card and badge), escalate one through Trigger alert or link it to the active alert, resolve or close it; reporters follow the status, advisers see their class's reports; new `hazards-v1` push channel for admins, 2026-12-03. Migration 0007 (additive). JS update, no new build. Owner to-dos: none; older admin builds get hazard pushes on Android's Miscellaneous channel until they take the update.
+
 - Look overhaul and first run: SEMBLEE-red accent with dark-ink buttons, card-style lists, a stepped onboarding (Welcome, Privacy, Password, Alerts, Contact, You're all set), a spotlight tour per role (App tour in Profile/More), and Light/Dark/System applying at once, 2026-11-26. No migration, no API change. App update needed (not yet published). Look-checked on the emulator only for admin (onboarding, tour, More, Profile, Classes, roster, light/dark/System, 1.3x text); teacher, student, fresh-account onboarding, contact step, sheets, reduce motion and alert/drill/ring states not checked. Owner to-do: publish the update, then run the phone checklist.
 
 - PC pass on Messages and the sign-in logo: look-checked on the emulator; fixed the chat composer hiding behind the keyboard on screens with a header, and a student Home crash whenever an announcement existed (announcement Reply), 2026-11-25. No migration. Published with Messages and the sign-in logo in update 01a21325 (Android, build 166f93a5). Owner to-do: check on the phone.
