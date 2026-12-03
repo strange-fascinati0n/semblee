@@ -60,6 +60,7 @@ export default function Home() {
     hasClass: teacher ? Boolean(teacher.class) : Boolean(me?.classId),
     hasClasses: admin ? admin.counts.classes > 0 : true,
     pendingRequests: live?.pendingRequests ?? 0,
+    pendingHazards: live?.pendingHazards ?? 0,
   });
   const failed = staff && !dashboard.data;
   let order = 0;

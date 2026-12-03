@@ -5,16 +5,27 @@ import {
   ALERT_TYPES,
   AlertCreatedResponse,
   alertTitle,
+  alertDraftFromReport,
+  HazardDetailResponse,
+  hazardPlaceNames,
   MapResponse,
   SEVERITY_META,
   TEST_PREFIX,
   type AlertSeverity,
   type AlertType,
 } from '@semblee/shared';
-import { Stack, useRouter } from 'expo-router';
-import { Building2, MessageSquareText, Siren, Gauge, type LucideIcon } from 'lucide-react-native';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import {
+  Building2,
+  MessageSquareText,
+  Siren,
+  Gauge,
+  TriangleAlert,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { Callout } from '@/components/callout';
 import { Field } from '@/components/field';
 import { FilterRow } from '@/components/filter-row';
 import { Screen } from '@/components/screen';
@@ -40,6 +51,27 @@ export default function AlertNew() {
   const [target, setTarget] = useState('all');
   const [confirming, setConfirming] = useState(false);
 
+  // Escalating a hazard report: start from its draft once, then everything stays editable.
+  const { hazardReportId } = useLocalSearchParams<{ hazardReportId?: string }>();
+  const source = useApi(
+    ['hazard', hazardReportId],
+    `/api/hazard-reports/${hazardReportId}`,
+    HazardDetailResponse,
+    { enabled: Boolean(hazardReportId) },
+  );
+  const report = source.data?.report ?? null;
+  const [prefilled, setPrefilled] = useState(false);
+  if (report && !prefilled && (map.data || map.isError)) {
+    const plan = map.data?.plan ?? null;
+    const names = hazardPlaceNames(plan, report.buildingId, report.levelId);
+    const draft = alertDraftFromReport(report, names.buildingName, names.levelName);
+    setType(draft.type);
+    setSeverity(draft.severity);
+    setMessage(draft.message);
+    setTarget(names.buildingName && report.buildingId ? report.buildingId : 'all');
+    setPrefilled(true);
+  }
+
   const buildings = [
     { value: 'all', label: 'Whole school' },
     ...(map.data?.plan?.buildings ?? []).map((item) => ({ value: item.id, label: item.name })),
@@ -54,10 +86,14 @@ export default function AlertNew() {
           severity,
           message,
           targetBuildingId: target === 'all' ? null : target,
+          hazardReportId: hazardReportId || undefined,
         },
       }),
     {
-      success: 'Alert sent',
+      success: ({ hazardLinked }) =>
+        hazardLinked === false
+          ? 'Alert sent. The report was already handled by another admin.'
+          : 'Alert sent',
       onDone: ({ alert }) => {
         setConfirming(false);
         router.replace(`/alert/${alert.id}`);
@@ -68,6 +104,12 @@ export default function AlertNew() {
   return (
     <Screen scroll>
       <Stack.Screen options={{ title: 'Trigger alert' }} />
+      {report ? (
+        <Callout
+          icon={TriangleAlert}
+          title={`From a hazard report by ${report.reporterName ?? 'a reporter'}: ${report.where}`}
+        />
+      ) : null}
       <Heading icon={Siren} text="Type" />
       <View className="flex-row flex-wrap gap-2">
         {ALERT_TYPES.map((item) => (

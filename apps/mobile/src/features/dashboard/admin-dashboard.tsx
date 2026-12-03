@@ -7,7 +7,7 @@ import {
   type HomeCard,
 } from '@semblee/shared';
 import { useRouter, type Href } from 'expo-router';
-import { BellOff, Footprints, Inbox, School, Siren } from 'lucide-react-native';
+import { BellOff, Footprints, Inbox, School, Siren, TriangleAlert } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { ALERT_ICONS } from '@/components/alert-icons';
 import { ListRow } from '@/components/list-row';
@@ -107,6 +107,20 @@ export function AdminCard({ card, data }: { card: HomeCard; data: AdminDashboard
           )}
           <CardNote>{month}</CardNote>
         </DashCard>
+      );
+    }
+    case 'hazards': {
+      const open = live?.pendingHazards ?? 0;
+      return (
+        <ListSection>
+          <ListRow
+            title={`${plural(open, 'open hazard report')}`}
+            icon={TriangleAlert}
+            iconColor={theme.orangeStrong}
+            value="Review"
+            onPress={() => router.push('/hazards' as Href)}
+          />
+        </ListSection>
       );
     }
     case 'requests': {

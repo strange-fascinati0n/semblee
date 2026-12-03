@@ -6,7 +6,7 @@ import {
   type HomeCard,
 } from '@semblee/shared';
 import { useRouter, type Href } from 'expo-router';
-import { MapPin, Phone, UserRound } from 'lucide-react-native';
+import { MapPin, Phone, TriangleAlert, UserRound } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { HotlineRow } from '@/components/hotline-row';
@@ -14,6 +14,7 @@ import { ListRow } from '@/components/list-row';
 import { ListSection } from '@/components/list-section';
 import { Loading } from '@/components/states';
 import { StatusChip } from '@/components/status-chip';
+import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { ReplySheet } from '@/features/chat/reply-sheet';
 import { AnnouncementCard } from '@/features/summary/summary-list';
@@ -151,6 +152,14 @@ export function StudentCard({ card }: { card: HomeCard }) {
       );
     case 'contact':
       return <EmergencyContact />;
+    case 'report_hazard':
+      return (
+        <DashCard title="See something unsafe?" icon={TriangleAlert}>
+          <Button variant="outline" onPress={() => router.push('/hazard-new' as Href)}>
+            <Text>Report a hazard</Text>
+          </Button>
+        </DashCard>
+      );
     default:
       return null;
   }

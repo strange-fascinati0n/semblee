@@ -2,12 +2,14 @@ import { useRouter, type Href } from 'expo-router';
 import {
   Flag,
   Inbox,
+  ListChecks,
   Megaphone,
   Phone,
   School,
   Settings,
   Sparkles,
   SquarePen,
+  TriangleAlert,
   User,
   Users,
   type LucideIcon,
@@ -83,13 +85,26 @@ const SETTINGS: Item = {
 const PROFILE: Item = { title: 'Profile', href: '/account', icon: User, color: (t) => t.brand };
 const TOUR: Item = { title: 'App tour', href: 'tour', icon: Sparkles, color: (t) => t.brand };
 
+const HAZARDS: Item = {
+  title: 'Hazard reports',
+  href: '/hazards' as Href,
+  icon: ListChecks,
+  color: (t) => t.tileGray,
+};
+const REPORT_HAZARD: Item = {
+  title: 'Report a hazard',
+  href: '/hazard-new' as Href,
+  icon: TriangleAlert,
+  color: (t) => t.orangeStrong,
+};
+
 const TEACHER: Section[] = [
-  { title: 'School', items: [ANNOUNCE, HOTLINES] },
+  { title: 'School', items: [ANNOUNCE, HOTLINES, REPORT_HAZARD, HAZARDS] },
   { title: 'You', items: [PROFILE, TOUR] },
 ];
 
 const ADMIN: Section[] = [
-  { title: 'Manage', items: [REQUESTS, REPORTED, TEACHERS, CLASSES] },
+  { title: 'Manage', items: [HAZARDS, REQUESTS, REPORTED, TEACHERS, CLASSES] },
   { title: 'School', items: [ANNOUNCE, HOTLINES, HOTLINE_EDITOR, SETTINGS] },
   { title: 'You', items: [PROFILE, TOUR] },
 ];
@@ -102,30 +117,37 @@ export default function More() {
   const tour = useTour();
   const sections = me?.role === 'admin' ? ADMIN : TEACHER;
   const pending = live?.pendingRequests ?? 0;
+  // Teachers get no badge for hazards: only admins review them.
+  const hazards = me?.role === 'admin' ? (live?.pendingHazards ?? 0) : 0;
+  const badges = new Map<Item, { count: number; label: string }>([
+    [REQUESTS, { count: pending, label: `Requests, ${pending} pending` }],
+    [HAZARDS, { count: hazards, label: `Hazard reports, ${hazards} open` }],
+  ]);
   return (
     <Screen scroll title="More">
       <MessagesRow />
       {sections.map((section) => (
         <ListSection key={section.title} title={section.title}>
-          {section.items.map((item) => (
-            <ListRow
-              key={item.title}
-              title={item.title}
-              icon={item.icon}
-              iconColor={item.color(theme)}
-              accessibilityLabel={
-                item === REQUESTS && pending ? `Requests, ${pending} pending` : undefined
-              }
-              value={
-                item === REQUESTS && pending ? (
-                  <View className="min-w-7 items-center rounded-full bg-brand px-2 py-1">
-                    <Text className="text-sm font-bold text-brand-foreground">{pending}</Text>
-                  </View>
-                ) : undefined
-              }
-              onPress={() => (item.href === 'tour' ? tour.start() : router.push(item.href))}
-            />
-          ))}
+          {section.items.map((item) => {
+            const badge = badges.get(item);
+            return (
+              <ListRow
+                key={item.title}
+                title={item.title}
+                icon={item.icon}
+                iconColor={item.color(theme)}
+                accessibilityLabel={badge?.count ? badge.label : undefined}
+                value={
+                  badge?.count ? (
+                    <View className="min-w-7 items-center rounded-full bg-brand px-2 py-1">
+                      <Text className="text-sm font-bold text-brand-foreground">{badge.count}</Text>
+                    </View>
+                  ) : undefined
+                }
+                onPress={() => (item.href === 'tour' ? tour.start() : router.push(item.href))}
+              />
+            );
+          })}
         </ListSection>
       ))}
     </Screen>

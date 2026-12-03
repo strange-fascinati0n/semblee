@@ -4,18 +4,23 @@ import {
   ALERT_TYPE_LABELS,
   AlertStats,
   formatDateTime,
+  HAZARD_TYPE_LABELS,
+  HazardListResponse,
   SEVERITY_META,
   STATUS_LABELS,
   SUMMARY_ORDER,
   type AlertSeverity,
 } from '@semblee/shared';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Send } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { Field } from '@/components/field';
 import { FilterRow } from '@/components/filter-row';
+import { HAZARD_ICONS } from '@/components/hazard-chip';
+import { ListRow } from '@/components/list-row';
+import { ListSection } from '@/components/list-section';
 import { Screen } from '@/components/screen';
 import { Sheet } from '@/components/sheet';
 import { ErrorState, Loading } from '@/components/states';
@@ -23,6 +28,8 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { api } from '@/lib/api';
 import { useApi, useSend } from '@/lib/hooks';
+import { useMe } from '@/lib/session';
+import { useTheme } from '@/lib/theme';
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
@@ -39,6 +46,14 @@ export default function AlertDetail() {
   const stats = useApi(['alert', id], `/api/alerts/${id}`, AlertStats, {
     refetchInterval: 5_000,
   });
+  const theme = useTheme();
+  const { data: me } = useMe();
+  const linked = useApi(
+    ['hazards', 'alert', id],
+    `/api/hazard-reports?alertId=${id}`,
+    HazardListResponse,
+    { enabled: me?.role === 'admin' },
+  );
   const [updating, setUpdating] = useState(false);
   const [message, setMessage] = useState('');
   const [severity, setSeverity] = useState<AlertSeverity>('critical');
@@ -112,6 +127,20 @@ export default function AlertDetail() {
       <Text className="text-xs text-muted-foreground">
         Received counts only phones that could report back. It may be lower than real delivery.
       </Text>
+      {linked.data && linked.data.reports.length > 0 ? (
+        <ListSection title="From hazard reports">
+          {linked.data.reports.map((report) => (
+            <ListRow
+              key={report.id}
+              icon={HAZARD_ICONS[report.type]}
+              iconColor={theme.tileGray}
+              title={HAZARD_TYPE_LABELS[report.type]}
+              subtitle={[report.where, report.reporterName].filter(Boolean).join(' · ')}
+              onPress={() => router.push(`/hazard/${report.id}` as Href)}
+            />
+          ))}
+        </ListSection>
+      ) : null}
       {active ? (
         <View className="gap-2">
           <Button

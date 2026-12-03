@@ -188,7 +188,10 @@ export default function TabsLayout() {
               tabBarIcon: icon(Ellipsis),
               ...show('more', !isStudent),
               // Staff read messages from More, so its badge counts both.
-              tabBarBadge: (live?.pendingRequests ?? 0) + (live?.unreadMessages ?? 0) || undefined,
+              tabBarBadge:
+                (live?.pendingRequests ?? 0) +
+                  (live?.unreadMessages ?? 0) +
+                  (live?.pendingHazards ?? 0) || undefined,
             }}
           />
         </Tabs>

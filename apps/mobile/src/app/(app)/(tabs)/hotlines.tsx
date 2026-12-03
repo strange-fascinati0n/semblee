@@ -1,38 +1,62 @@
 import { HotlineListResponse } from '@semblee/shared';
-import { useRouter } from 'expo-router';
-import { Phone, Plus } from 'lucide-react-native';
+import { useRouter, type Href } from 'expo-router';
+import { ListChecks, Phone, Plus, TriangleAlert } from 'lucide-react-native';
 import { HotlineRow } from '@/components/hotline-row';
+import { ListRow } from '@/components/list-row';
 import { ListSection } from '@/components/list-section';
 import { Screen } from '@/components/screen';
 import { Empty, ErrorState, Loading } from '@/components/states';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { useHazards } from '@/features/hazards/hooks';
 import { useApi } from '@/lib/hooks';
 import { useMe } from '@/lib/session';
+import { useTheme } from '@/lib/theme';
+
+/** Report a hazard and My reports. Shown always: during an alert, a drill or a ring too. */
+function HazardRows() {
+  const router = useRouter();
+  const theme = useTheme();
+  const open = useHazards('open');
+  const count = open.data?.reports.length;
+  return (
+    <ListSection>
+      <ListRow
+        title="Report a hazard"
+        icon={TriangleAlert}
+        iconColor={theme.orangeStrong}
+        onPress={() => router.push('/hazard-new' as Href)}
+      />
+      <ListRow
+        title="My reports"
+        subtitle={count === undefined ? undefined : count ? `${count} open` : 'None open'}
+        icon={ListChecks}
+        iconColor={theme.tileGray}
+        onPress={() => router.push('/hazards' as Href)}
+      />
+    </ListSection>
+  );
+}
 
 export default function Hotlines() {
   const router = useRouter();
   const { data: me } = useMe();
   const list = useApi(['hotlines'], '/api/hotlines', HotlineListResponse);
+  const isAdmin = me?.role === 'admin';
 
-  if (list.isPending) {
-    return (
-      <Screen title="Hotlines">
+  return (
+    <Screen
+      scroll
+      title="Hotlines"
+      refreshing={list.isRefetching}
+      onRefresh={() => void list.refetch()}
+    >
+      {me?.role === 'admin' ? null : <HazardRows />}
+      {list.isPending ? (
         <Loading />
-      </Screen>
-    );
-  }
-  if (!list.data) {
-    return (
-      <Screen title="Hotlines">
+      ) : !list.data ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
-      </Screen>
-    );
-  }
-  if (list.data.hotlines.length === 0) {
-    const isAdmin = me?.role === 'admin';
-    return (
-      <Screen title="Hotlines">
+      ) : list.data.hotlines.length === 0 ? (
         <Empty
           title="No hotlines yet."
           icon={Phone}
@@ -48,21 +72,13 @@ export default function Hotlines() {
             </Button>
           ) : null}
         </Empty>
-      </Screen>
-    );
-  }
-  return (
-    <Screen
-      scroll
-      title="Hotlines"
-      refreshing={list.isRefetching}
-      onRefresh={() => void list.refetch()}
-    >
-      <ListSection>
-        {list.data.hotlines.map((hotline) => (
-          <HotlineRow key={hotline.id} hotline={hotline} />
-        ))}
-      </ListSection>
+      ) : (
+        <ListSection title="Emergency numbers">
+          {list.data.hotlines.map((hotline) => (
+            <HotlineRow key={hotline.id} hotline={hotline} />
+          ))}
+        </ListSection>
+      )}
     </Screen>
   );
 }
