@@ -181,7 +181,7 @@ export default function Onboarding() {
       label: 'Turn on alerts',
       run: () => {
         void markNotificationsAsked();
-        void createChannels()
+        void createChannels(user?.role ?? 'student')
           .then(requestNotifications)
           .then((granted) => {
             void registerDevice();

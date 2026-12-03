@@ -7,7 +7,7 @@ import { AnimatedPressable } from '@/components/ui/animated-pressable';
 import { Text } from '@/components/ui/text';
 import { useTheme } from '@/lib/theme';
 
-async function call(hotline: HotlineItem) {
+export async function callHotline(hotline: HotlineItem) {
   try {
     await Linking.openURL(`tel:${hotline.number}`);
   } catch {
@@ -28,7 +28,7 @@ export function HotlineRow({ hotline }: { hotline: HotlineItem }) {
         <AnimatedPressable
           accessibilityRole="button"
           accessibilityLabel={`Call ${hotline.name}`}
-          onPress={() => void call(hotline)}
+          onPress={() => void callHotline(hotline)}
           className="h-12 w-12 items-center justify-center rounded-full"
           style={{ backgroundColor: theme.green }}
         >

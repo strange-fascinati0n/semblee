@@ -1,4 +1,4 @@
-import { correctDeviceTime, DeviceInput, OkResponse } from '@semblee/shared';
+import { correctDeviceTime, DeviceInput, OkResponse, type Role } from '@semblee/shared';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance as I, AndroidNotificationVisibility as V } from 'expo-notifications';
@@ -14,15 +14,27 @@ export const CHANNELS = {
   drills: 'drills-v1',
   general: 'general-v1',
   messages: 'messages-v1',
+  hazards: 'hazards-v1',
 } as const;
 
 const BACKGROUND_TASK = 'semblee-push-received';
 const CHECKIN_ID = 'semblee-checkin';
 
 /** Sounds are fixed once a channel exists: change them only by adding a new versioned id. */
-export async function createChannels(): Promise<void> {
+export async function createChannels(role: Role): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Promise.all([
+    // Admins only: hazard reports come to the health office. Reuses the bundled ring sound.
+    // Private on a locked screen, because the body names the student who reported.
+    role === 'admin'
+      ? Notifications.setNotificationChannelAsync(CHANNELS.hazards, {
+          name: 'Hazard reports',
+          importance: I.MAX,
+          sound: 'ring.wav',
+          vibrationPattern: [0, 500, 200, 500],
+          lockscreenVisibility: V.PRIVATE,
+        })
+      : null,
     Notifications.setNotificationChannelAsync(CHANNELS.alerts, {
       name: 'Emergency alerts',
       importance: I.MAX,
@@ -96,6 +108,7 @@ export type PushData = {
   ended?: string;
   conversationId?: string;
   chatReport?: string;
+  hazardReportId?: string;
 };
 
 export function listenForNotifications(

@@ -55,7 +55,7 @@ export function LiveProvider({ me, children }: { me: Me; children: ReactNode }) 
   });
 
   useEffect(() => {
-    void createChannels();
+    void createChannels(me.role);
     void syncClock();
     void registerDevice();
     const stop = listenForNotifications(
@@ -66,6 +66,7 @@ export function LiveProvider({ me, children }: { me: Me; children: ReactNode }) 
         // Message and report pushes open their screen; everything else opens the app as before.
         if (data.conversationId) router.push(`/chat/${data.conversationId}` as Href);
         else if (data.chatReport && me.role === 'admin') router.push('/chat-reports' as Href);
+        else if (data.hazardReportId) router.push(`/hazard/${data.hazardReportId}` as Href);
       },
     );
     const disconnect = connectRealtime({
