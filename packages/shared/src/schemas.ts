@@ -71,6 +71,8 @@ export const AlertInput = z.object({
   severity: z.enum(ALERT_SEVERITIES),
   message: z.string().trim().min(1).max(280),
   targetBuildingId: z.string().nullish(),
+  /** Escalating a hazard report: it is marked escalated once the alert exists. */
+  hazardReportId: uuid.optional(),
 });
 export type AlertInput = z.infer<typeof AlertInput>;
 

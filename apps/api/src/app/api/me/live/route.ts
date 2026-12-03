@@ -152,5 +152,6 @@ export const GET = route(async (request): Promise<LiveState> => {
     meetup: meetup ?? null,
     latestAnnouncementId: latest?.id ?? null,
     pendingRequests: pending?.total ?? 0,
+    pendingHazards: 0,
   };
 });

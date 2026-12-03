@@ -35,6 +35,9 @@ export const ACTIONS = [
   'dashboard.view',
   'chat.use',
   'chat.review',
+  'hazard.report',
+  'hazard.view',
+  'hazard.review',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -64,6 +67,7 @@ const EVERYONE: Record<Role, Rule> = {
 };
 const CLASS_STAFF: Record<Role, Rule> = { student: null, teacher: 'class', admin: 'all' };
 const ADMIN_ONLY: Record<Role, Rule> = { student: null, teacher: null, admin: 'all' };
+const CLASS_STAFF_AND_OWN: Record<Role, Rule> = { student: 'own', teacher: 'class', admin: 'all' };
 
 const TABLE: Record<Action, Record<Role, Rule>> = {
   'profile.edit': OWN_ONLY,
@@ -103,6 +107,11 @@ const TABLE: Record<Action, Record<Role, Rule>> = {
   'chat.use': EVERYONE,
   /** Reading a reported chat you're not in. */
   'chat.review': ADMIN_ONLY,
+  /** Filing a hazard report: students and advisers. Admins trigger alerts directly. */
+  'hazard.report': { student: 'own', teacher: 'own', admin: null },
+  /** Reading reports; an adviser's own reports are narrowed in hazards/queries.ts. */
+  'hazard.view': CLASS_STAFF_AND_OWN,
+  'hazard.review': ADMIN_ONLY,
 };
 
 /**

@@ -212,7 +212,11 @@ export const AlertStats = z.object({
 });
 export type AlertStats = z.infer<typeof AlertStats>;
 export const AlertHistoryResponse = z.object({ alerts: z.array(AlertView) });
-export const AlertCreatedResponse = z.object({ alert: AlertView });
+export const AlertCreatedResponse = z.object({
+  alert: AlertView,
+  /** Only when sent from a hazard report: false if another admin handled it first. */
+  hazardLinked: z.boolean().optional(),
+});
 
 export const RingView = z.object({
   id: z.string(),
@@ -397,6 +401,8 @@ export const LiveResponse = z.object({
   pendingRequests: z.number(),
   /** Unread chat messages; older API deployments don't send it. */
   unreadMessages: z.number().default(0),
+  /** Admins: open hazard reports (new + seen); others 0. Older API deployments don't send it. */
+  pendingHazards: z.number().default(0),
 });
 export type LiveState = z.infer<typeof LiveResponse>;
 

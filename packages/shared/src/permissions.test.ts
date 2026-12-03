@@ -137,3 +137,36 @@ describe('chat permissions', () => {
     expect(can({ id: 'a', role: 'admin' }, 'chat.review', { kind: 'all' })).toBe(true);
   });
 });
+
+describe('hazard reports', () => {
+  const other: Actor = { id: 't2', role: 'teacher', classId: 'c2' };
+
+  it('students and advisers file their own; admins do not', () => {
+    expect(can(student, 'hazard.report', { kind: 'own', userId: 's1' })).toBe(true);
+    expect(can(student, 'hazard.report', { kind: 'own', userId: 's2' })).toBe(false);
+    expect(can(teacher, 'hazard.report', { kind: 'own', userId: 't1' })).toBe(true);
+    expect(can(admin, 'hazard.report')).toBe(false);
+  });
+
+  it('students see their own, advisers their class, admins all', () => {
+    expect(can(student, 'hazard.view', { kind: 'own', userId: 's1' })).toBe(true);
+    expect(can(student, 'hazard.view', { kind: 'own', userId: 's2' })).toBe(false);
+    expect(can(student, 'hazard.view', { kind: 'class', classId: 'c1' })).toBe(false);
+    expect(can(teacher, 'hazard.view', { kind: 'class', classId: 'c1' })).toBe(true);
+    expect(can(other, 'hazard.view', { kind: 'class', classId: 'c1' })).toBe(false);
+    expect(can(admin, 'hazard.view', { kind: 'all' })).toBe(true);
+  });
+
+  it('only admins review', () => {
+    expect(can(student, 'hazard.review')).toBe(false);
+    expect(can(teacher, 'hazard.review')).toBe(false);
+    expect(can(admin, 'hazard.review')).toBe(true);
+  });
+
+  it('an archived user is denied', () => {
+    const gone = new Date();
+    expect(can({ ...student, archivedAt: gone }, 'hazard.report')).toBe(false);
+    expect(can({ ...teacher, archivedAt: gone }, 'hazard.view')).toBe(false);
+    expect(can({ ...admin, archivedAt: gone }, 'hazard.review')).toBe(false);
+  });
+});

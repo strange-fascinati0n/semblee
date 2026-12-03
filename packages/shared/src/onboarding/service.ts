@@ -125,7 +125,7 @@ const TAB_STEPS: Record<Role, TourStep[]> = {
       id: 'hotlines',
       target: 'tab.hotlines',
       title: 'Hotlines',
-      text: 'Call emergency numbers with one tap.',
+      text: 'Call emergency numbers with one tap, or report a hazard.',
     },
     {
       id: 'messages',

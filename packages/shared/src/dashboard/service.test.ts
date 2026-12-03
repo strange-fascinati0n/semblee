@@ -280,6 +280,29 @@ describe('homeCards', () => {
     );
   });
 
+  it('admin: hazards card only with open reports, before requests, and not during an alert', () => {
+    expect(homeCards('admin', { ...calm, hasClasses: true, pendingHazards: 0 })).not.toContain(
+      'hazards',
+    );
+    const cards = homeCards('admin', {
+      ...calm,
+      hasClasses: true,
+      pendingHazards: 1,
+      pendingRequests: 1,
+    });
+    expect(cards.indexOf('hazards')).toBeGreaterThan(-1);
+    expect(cards.indexOf('hazards')).toBeLessThan(cards.indexOf('requests'));
+    expect(
+      homeCards('admin', { ...calm, alertActive: true, hasClasses: true, pendingHazards: 4 }),
+    ).toEqual(['summary']);
+  });
+
+  it('student: report card after hotlines when calm, never during an alert', () => {
+    const cards = homeCards('student', calm);
+    expect(cards.indexOf('report_hazard')).toBe(cards.indexOf('hotlines') + 1);
+    expect(homeCards('student', { ...calm, alertActive: true })).not.toContain('report_hazard');
+  });
+
   it('admin with no classes gets the empty state', () => {
     expect(homeCards('admin', { ...calm, hasClasses: false })).toEqual([
       'all_clear',
@@ -312,6 +335,7 @@ describe('homeCards', () => {
       'my_status',
       'announcement',
       'hotlines',
+      'report_hazard',
       'go_to',
       'contact',
       'school_link',

@@ -222,7 +222,9 @@ export type HomeCard =
   | 'go_to'
   | 'contact'
   | 'school_link'
-  | 'messages';
+  | 'messages'
+  | 'report_hazard'
+  | 'hazards';
 
 export type HomeState = {
   alertActive: boolean;
@@ -232,6 +234,8 @@ export type HomeState = {
   /** Admin: the school has at least one class. */
   hasClasses?: boolean;
   pendingRequests?: number;
+  /** Admin: open hazard reports (new + seen). */
+  pendingHazards?: number;
 };
 
 /**
@@ -245,6 +249,7 @@ export function homeCards(role: Role, state: HomeState): HomeCard[] {
   if (role === 'admin') {
     if (!state.hasClasses) return [...cards, 'no_classes'];
     cards.push('today', 'trend', 'classes', 'drills', 'alerts');
+    if ((state.pendingHazards ?? 0) > 0) cards.push('hazards');
     if ((state.pendingRequests ?? 0) > 0) cards.push('requests');
     return [...cards, 'counts', 'school_link'];
   }
@@ -252,7 +257,16 @@ export function homeCards(role: Role, state: HomeState): HomeCard[] {
     if (!state.hasClass) return [...cards, 'no_class', 'school'];
     return [...cards, 'today', 'trend', 'attention', 'last_drill', 'school'];
   }
-  return [...cards, 'my_status', 'announcement', 'hotlines', 'go_to', 'contact', 'school_link'];
+  return [
+    ...cards,
+    'my_status',
+    'announcement',
+    'hotlines',
+    'report_hazard',
+    'go_to',
+    'contact',
+    'school_link',
+  ];
 }
 
 /** Teacher's NEEDS ATTENTION rows: absent today or alerts off, reasons joined. */
