@@ -269,6 +269,120 @@ async function main() {
     .values(NATIONAL_HOTLINES.map((item, i) => ({ ...item, sortOrder: i, schoolId: srccId })));
   await db.insert(s.setting).values({ schoolId: srccId });
 
+  // Hazard reports, one per row of the case table. Ana (student 0) has 2 open, so a third
+  // filing reaches the limit of 3.
+  const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000);
+  const [pastAlert] = await db
+    .insert(s.alert)
+    .values({
+      type: 'fire',
+      severity: 'critical',
+      message: applyStagePrefix(
+        'Smoke reported at Chem lab. Follow staff directions.',
+        'prelaunch',
+      ),
+      state: 'ended',
+      startedBy: adminId,
+      startedAt: hoursAgo(50),
+      endedAt: hoursAgo(49),
+      endedBy: adminId,
+    })
+    .returning();
+  const secondFloor = main.levels[1]!;
+  const tagsciSchool = DEFAULT_SCHOOL_ID;
+  const ana = studentIds[0]!;
+  const hazard = (
+    row: Partial<typeof s.hazardReport.$inferInsert> &
+      Pick<typeof s.hazardReport.$inferInsert, 'reporterId' | 'type' | 'where'>,
+  ) => ({ schoolId: tagsciSchool, classId: classOf[row.reporterId] ?? null, ...row });
+  await db.insert(s.hazardReport).values([
+    hazard({
+      reporterId: ana,
+      type: 'smoke',
+      where: 'Chem lab, near the fume hood',
+      note: 'Smells like burning plastic.',
+      buildingId: main.id,
+      levelId: secondFloor.id,
+      createdAt: hoursAgo(0.2),
+    }),
+    hazard({
+      reporterId: ana,
+      type: 'electrical',
+      where: 'Socket by the back door of Room 101',
+      buildingId: main.id,
+      levelId: main.levels[0]!.id,
+      status: 'seen',
+      seenAt: hoursAgo(0.5),
+      seenBy: adminId,
+      createdAt: hoursAgo(0.8),
+    }),
+    hazard({
+      reporterId: studentIds[1]!,
+      type: 'fire',
+      where: 'Chem lab',
+      buildingId: main.id,
+      levelId: secondFloor.id,
+      status: 'escalated',
+      seenAt: hoursAgo(50),
+      seenBy: adminId,
+      reviewedAt: hoursAgo(50),
+      reviewedBy: adminId,
+      alertId: pastAlert!.id,
+      createdAt: hoursAgo(50.1),
+    }),
+    hazard({
+      reporterId: ana,
+      type: 'flooding',
+      where: 'Girls’ restroom, ground floor',
+      status: 'resolved',
+      reviewNote: 'Maintenance fixed the pipe. Thank you for telling us.',
+      seenAt: hoursAgo(26),
+      seenBy: adminId,
+      reviewedAt: hoursAgo(25),
+      reviewedBy: adminId,
+      createdAt: hoursAgo(27),
+    }),
+    ...(['no_action', 'duplicate', 'false_report'] as const).map((closeReason, i) =>
+      hazard({
+        reporterId: studentIds[21 + i]!,
+        type: 'other',
+        where: `Covered court, bleachers row ${i + 1}`,
+        status: 'closed',
+        closeReason,
+        reviewNote: i === 0 ? 'We checked: it was a loose tarp.' : null,
+        seenAt: hoursAgo(30),
+        seenBy: adminId,
+        reviewedAt: hoursAgo(29),
+        reviewedBy: adminId,
+        createdAt: hoursAgo(31 + i),
+      }),
+    ),
+    hazard({
+      reporterId: reyesId,
+      classId: newton!.id,
+      type: 'structural',
+      where: 'Cracked ceiling panel above the Newton room door',
+      createdAt: hoursAgo(3),
+    }),
+    hazard({
+      reporterId: studentIds[3]!,
+      type: 'gas',
+      // 120 characters: the longest "where" allowed.
+      where:
+        'Science building annex, third floor laboratory storage room beside the eyewash station, behind the locked metal cabinets',
+      note: 'Strong chemical smell since second period; a few classmates felt dizzy and went to the clinic already.',
+      createdAt: hoursAgo(1.5),
+    }),
+  ]);
+  await db.insert(s.hazardReport).values({
+    schoolId: srccId,
+    reporterId: penarandaId,
+    classId: rizal!.id,
+    type: 'injury',
+    where: 'SRCC gym, near the stage',
+    createdAt: hoursAgo(2),
+  });
+
   if (process.argv.includes('--scenario') && process.argv.includes('alert')) {
     const startedAt = new Date(Date.now() - 8 * 60_000);
     const [row] = await db

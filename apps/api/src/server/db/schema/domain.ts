@@ -1,4 +1,10 @@
-import type { DrillSnapshot, FloorPlan } from '@semblee/shared';
+import type {
+  CloseReason,
+  DrillSnapshot,
+  FloorPlan,
+  HazardStatus,
+  HazardType,
+} from '@semblee/shared';
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -391,5 +397,36 @@ export const announcement = pgTable(
   (t) => [
     index('announcement_class_idx').on(t.classId, t.createdAt),
     index('announcement_school_idx').on(t.schoolId),
+  ],
+);
+
+/** A hazard someone reported to the health office. Never deleted; reviewed by admins. */
+export const hazardReport = pgTable(
+  'hazard_report',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    reporterId: userRef('reporter_id').notNull(),
+    /** The reporter's class when filed (a student's class, or an adviser's advisory class). */
+    classId: uuid('class_id').references(() => schoolClass.id),
+    type: text('type').notNull().$type<HazardType>(),
+    buildingId: text('building_id'),
+    levelId: text('level_id'),
+    where: text('where').notNull(),
+    note: text('note'),
+    status: text('status').notNull().default('new').$type<HazardStatus>(),
+    closeReason: text('close_reason').$type<CloseReason>(),
+    reviewNote: text('review_note'),
+    seenAt: stamp('seen_at'),
+    seenBy: userRef('seen_by'),
+    reviewedAt: stamp('reviewed_at'),
+    reviewedBy: userRef('reviewed_by'),
+    alertId: uuid('alert_id').references(() => alert.id),
+    createdAt: created(),
+    schoolId: schoolRef(),
+  },
+  (t) => [
+    index('hazard_school_status_idx').on(t.schoolId, t.status, t.createdAt),
+    index('hazard_reporter_idx').on(t.reporterId, t.createdAt),
+    index('hazard_alert_idx').on(t.alertId),
   ],
 );
