@@ -5,6 +5,7 @@ import { drillForClass, getActiveDrills } from '@/features/drills/queries';
 import { getPublishedPlan } from '@/features/plan/queries';
 import { attendanceToday, getCheckinInterval, loadStatuses } from '@/features/status/queries';
 import { unreadTotal } from '@/features/chat/queries';
+import { pendingHazardCount } from '@/features/hazards/queries';
 import { requireUser } from '@/server/authz';
 import { db } from '@/server/db';
 import {
@@ -140,6 +141,10 @@ export const GET = route(async (request): Promise<LiveState> => {
     // A chat problem must never break the poll that carries real alerts.
   }).catch(() => 0);
 
+  // Like chat, a hazard count problem must never break the poll that carries real alerts.
+  const pendingHazards =
+    user.role === 'admin' ? await pendingHazardCount(user.schoolId).catch(() => 0) : 0;
+
   return {
     serverTime: Date.now(),
     unreadMessages,
@@ -152,6 +157,6 @@ export const GET = route(async (request): Promise<LiveState> => {
     meetup: meetup ?? null,
     latestAnnouncementId: latest?.id ?? null,
     pendingRequests: pending?.total ?? 0,
-    pendingHazards: 0,
+    pendingHazards,
   };
 });

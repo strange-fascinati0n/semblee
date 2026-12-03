@@ -10,7 +10,7 @@ let client: ReturnType<typeof createHttpClient> | null = null;
 const rest = () => (client ??= createHttpClient({ key: env.ABLY_API_KEY }));
 
 export type ChangeKind =
-  'summary' | 'roster' | 'alert' | 'plan' | 'pins' | 'requests' | 'announcement';
+  'summary' | 'roster' | 'alert' | 'plan' | 'pins' | 'requests' | 'announcement' | 'hazards';
 
 /** A small "changed" signal with no names or locations; apps refetch from the API. */
 export async function publishChange(channels: string[], kind: ChangeKind): Promise<void> {

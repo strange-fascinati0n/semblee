@@ -10,6 +10,7 @@ import { env } from '@/env';
 import { hasActiveAlert } from '@/features/alerts/active';
 import { toAlertView } from '@/features/alerts/queries';
 import { interruptDrills } from '@/features/drills/queries';
+import { escalateReport, hazardsChanged } from '@/features/hazards/queries';
 import { requirePermission } from '@/server/authz';
 import { classChanged } from '@/server/changes';
 import { db } from '@/server/db';
@@ -70,5 +71,13 @@ export const POST = route(async (request) => {
   await interruptDrills(row!.id, actor.schoolId).catch(() =>
     console.error('Stopping drills failed'),
   );
-  return { alert: view };
+  if (!input.hazardReportId) return { alert: view };
+
+  // The alert is out. Linking its hazard report comes last and never fails the alert.
+  const hazardLinked = await escalateReport(input.hazardReportId, row!.id, actor).catch(() => {
+    console.error('Linking the hazard report failed');
+    return false;
+  });
+  if (hazardLinked) await hazardsChanged(actor.schoolId);
+  return { alert: view, hazardLinked };
 });
