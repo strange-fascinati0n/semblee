@@ -42,7 +42,15 @@ function PhoneIcon() {
   );
 }
 
-function DownloadButton({ available, wide }: { available: boolean; wide?: boolean }) {
+function DownloadButton({
+  available,
+  wide,
+  label = 'Download for Android',
+}: {
+  available: boolean;
+  wide?: boolean;
+  label?: string;
+}) {
   if (!available) {
     return (
       <span
@@ -56,7 +64,7 @@ function DownloadButton({ available, wide }: { available: boolean; wide?: boolea
   return (
     <a className={`${styles.button} ${wide ? styles.buttonWide : ''}`} href="/download">
       <DownloadIcon />
-      Download for Android
+      {label}
     </a>
   );
 }
@@ -192,7 +200,7 @@ export default async function Home() {
               <PhoneIcon />
               <h3>Android</h3>
               <p>For students, advisers and the health office.</p>
-              <DownloadButton available={available} wide />
+              <DownloadButton available={available} wide label="Download APK" />
             </div>
             <div className={`${styles.platform} ${styles.platformLater}`}>
               <PhoneIcon />
