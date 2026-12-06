@@ -1,0 +1,83 @@
+/* Colours mirror apps/mobile/src/lib/theme.ts. */
+:root {
+  --red: #d32f2f;
+  --red-hover: #b71c1c;
+  --green: #2e7d32;
+  --drill: #1565c0;
+  --orange-strong: #bf5b00;
+  --ink: #14171a;
+  --night: #0f1216;
+  --night-card: #1a1f26;
+  --night-border: #303842;
+  --night-muted: #a7b0ba;
+  --night-text: #f1f3f5;
+
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --text: #14171a;
+  --muted: #5a6470;
+  --border: #d9dee3;
+  --brand: #d32f2f;
+  --brand-tint: #fef2f2;
+  --safe-tint: #e8f5e9;
+  --safe-text: #2e7d32;
+  --drill-tint: #e3f0fc;
+  --drill-text: #1565c0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1216;
+    --card: #1a1f26;
+    --text: #f1f3f5;
+    --muted: #a7b0ba;
+    --border: #303842;
+    --brand: #ff6b6b;
+    --brand-tint: #3a1f23;
+    --safe-tint: #16291b;
+    --safe-text: #81c784;
+    --drill-tint: #13243a;
+    --drill-text: #64b5f6;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
