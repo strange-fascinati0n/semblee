@@ -108,6 +108,50 @@ const features = [
   },
 ] as const;
 
+const research = [
+  {
+    kind: 'Paper',
+    title: 'Research paper',
+    text: 'The full study: the problem, how SEMBLEE was built, and what the tests found.',
+    cta: 'Read the paper',
+    href: 'https://docs.google.com/document/d/16LuKrNwY1UzVIsAl8zbK7LHArA7K3kTk/edit?usp=sharing',
+  },
+  {
+    kind: 'Summary',
+    title: 'Extended abstract',
+    text: 'The short version of the research, in a few pages.',
+    cta: 'Read the abstract',
+    href: 'https://docs.google.com/document/d/1x-lO8Tcwy2ENctA0Sf3xHG34CXYynUJa/edit?usp=sharing',
+  },
+  {
+    kind: 'Video',
+    title: 'Ad video',
+    text: 'See SEMBLEE in action.',
+    cta: 'Watch the video',
+    href: 'https://drive.google.com/file/d/19cOCW6QuKZ5jiz8lTtUDdeEO7g9gYBdJ/view?usp=sharing',
+  },
+] as const;
+
+function ExternalIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M14 4h6v6" />
+      <path d="M20 4 11 13" />
+      <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </svg>
+  );
+}
+
 export default async function Home() {
   await connection();
   const available = apkDownloadState(new Date(), currentApk) === 'available';
@@ -128,6 +172,7 @@ export default async function Home() {
         </a>
         <nav className={styles.links} aria-label="Sections">
           <a href="#features">Features</a>
+          <a href="#research">Research</a>
           <a href="#privacy">Privacy</a>
           <a href="#install">Install</a>
         </nav>
@@ -271,6 +316,31 @@ export default async function Home() {
                 <span className={styles.tag}>{f.tag}</span>
                 <h3>{f.title}</h3>
                 <p>{f.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className={styles.section} id="research" aria-labelledby="research-title">
+          <h2 className={styles.sectionTitle} id="research-title">
+            The research behind it
+          </h2>
+          <div className={styles.research}>
+            {research.map((r) => (
+              <article key={r.title} className={styles.researchCard}>
+                <span className={styles.tag}>{r.kind}</span>
+                <h3>{r.title}</h3>
+                <p>{r.text}</p>
+                <a
+                  className={`${styles.button} ${styles.buttonWide} ${styles.buttonInk}`}
+                  href={r.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {r.cta}
+                  <ExternalIcon />
+                  <span className={styles.srOnly}> (opens in a new tab)</span>
+                </a>
               </article>
             ))}
           </div>

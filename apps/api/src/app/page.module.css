@@ -578,3 +578,58 @@
   color: var(--night-text);
   border-color: var(--red);
 }
+
+/* Research links: dark-ink buttons, so big red stays for the download. */
+.research {
+  display: grid;
+  gap: 20px;
+}
+
+@media (min-width: 860px) {
+  .research {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.researchCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 28px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.researchCard .tag {
+  align-self: flex-start;
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+
+.researchCard p {
+  flex: 1;
+  margin-bottom: 20px;
+}
+
+.buttonInk,
+.buttonInk:hover {
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: none;
+  font-size: 1.05rem;
+  min-height: 52px;
+}
+
+.buttonInk:hover {
+  opacity: 0.88;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
