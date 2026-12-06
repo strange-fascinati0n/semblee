@@ -38,6 +38,8 @@ Nothing waiting.
 
 ## Shipped
 
+- Landing Research section: buttons to the research paper, extended abstract and ad video on Google Drive (opened in a new tab; the files must stay shared as anyone with the link), plus a Research link in the top bar, 2026-12-06. No migration. API only.
+
 - Landing copy: footer says Grade 12, the iPhone card explains the Mac and Apple Developer cost, and a secret link at the very bottom opens a rickroll on YouTube, 2026-12-06. No migration. API only.
 
 - Landing page: `semblee-api.vercel.app/` (dark hero, Download for Android, platform cards, install steps, features, privacy; light/dark, phone-first, `noindex`) and `/download`, which redirects to the production APK (build d24290db) until its EAS link expires 2026-12-09 14:45 UTC, then shows "New download coming soon"; booth QR in `expo-print/` (not committed), 2026-12-06. No migration, no app change. API only. Owner to-dos: before Dec 9, make a new production build or pick a permanent host and update `apps/api/src/features/landing/apk.ts`; the APK is now public, while sign-in still needs a school account.
