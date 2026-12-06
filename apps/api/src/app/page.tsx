@@ -205,7 +205,14 @@ export default async function Home() {
             <div className={`${styles.platform} ${styles.platformLater}`}>
               <PhoneIcon />
               <h3>iPhone</h3>
-              <p>Planned for a later release.</p>
+              <p className={styles.confession}>
+                Planned for when any of us researchers can afford a Mac that we can use for Xcode.
+                We tried our best, but the $99 a year subscription for Apple Developer is also
+                really expensive, okay!?
+              </p>
+              <p className={styles.confession}>
+                Pretend this card says “Coming soon” for formality.
+              </p>
               <span
                 className={`${styles.button} ${styles.buttonOff} ${styles.buttonWide}`}
                 aria-disabled="true"
@@ -301,8 +308,16 @@ export default async function Home() {
         </div>
         <p>Smart alerts. Safe campuses.</p>
         <p className={styles.footerMuted}>
-          A Grade 11–12 STEM research project · Piloting at Taguig Science High School
+          A Grade 12 STEM research project · Piloting at Taguig Science High School
         </p>
+        <a
+          className={styles.secret}
+          href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          psst… you scrolled all the way down. Tap here.
+        </a>
       </footer>
     </>
   );

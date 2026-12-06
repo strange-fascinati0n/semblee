@@ -545,3 +545,36 @@
     margin-left: auto;
   }
 }
+
+/* iPhone card: the long, honest version, set smaller so the card keeps its height. */
+.platform p.confession {
+  margin-bottom: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  max-width: 30rem;
+}
+
+.platform p.confession + p.confession {
+  margin: 4px 0 16px;
+  font-style: italic;
+}
+
+/* Easter egg at the very bottom: quiet, but still a full-size tap target. */
+.secret {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 28px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px dashed #303842;
+  color: #7b8693;
+  font-size: 0.8rem;
+  text-decoration: none;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.secret:hover {
+  color: var(--night-text);
+  border-color: var(--red);
+}
