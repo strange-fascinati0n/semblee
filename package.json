@@ -8,9 +8,9 @@
   },
   "devDependencies": {
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.0",
-    "prettier": "^3.9.10",
-    "tsx": "^4.23.15"
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16"
   },
   "scripts": {
     "dev": "pnpm --parallel --filter @semblee/api --filter @semblee/mobile dev",
